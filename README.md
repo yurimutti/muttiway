@@ -6,17 +6,41 @@ The skills follow the [Agent Skills](https://agentskills.io) format. A project c
 
 ## Install
 
-In the folder where you work, or with `-g` for every folder:
+Once per computer. While this repository is private, Git must have access to it.
+
+**Claude Code**
 
 ```sh
-npx skills add yurimutti/muttiway --skill '*'
+claude plugin marketplace add yurimutti/muttiway
+claude plugin install muttiway@muttiway
 ```
 
-Install all of them, because they refer to each other by name. Then ask for what you want:
+**Codex**
+
+```sh
+codex plugin marketplace add yurimutti/muttiway
+codex plugin add muttiway@muttiway
+```
+
+**Any other tool**
+
+```sh
+npx skills add yurimutti/muttiway --skill '*' -g
+```
+
+Then open a new session and ask for what you want:
 
 > Create a project for support tickets, with an API and a Vite frontend.
 
-Without installing, tell the LLM to read `AGENTS.md` in this folder. In Claude Code, `/plugin marketplace add yurimutti/muttiway` and then `/plugin install muttiway@muttiway` also work.
+In Claude Code you can also call a skill by name, such as `/muttiway:create-project`. Without installing, tell the LLM to read `AGENTS.md` in this folder.
+
+### Update
+
+| Tool | Command |
+| --- | --- |
+| Claude Code | `claude plugin marketplace update muttiway && claude plugin update muttiway@muttiway` |
+| Codex | `codex plugin marketplace upgrade muttiway && codex plugin add muttiway@muttiway` |
+| Any other | `npx skills update -g` |
 
 ## Skills
 
