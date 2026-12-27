@@ -1,6 +1,6 @@
 ---
 name: grow-project
-description: Decides whether a project needs a new capability and adds the smallest version, such as sign-in, payments, a second frontend, shared UI, end-to-end tests, deployment, billing or single sign-on. Use when the user wants something that does not fit in one feature.
+description: Decides whether a project needs a new capability and adds the smallest version, such as sign-in, payments, a second frontend, shared UI, end-to-end tests, deployment, billing or single sign-on, or needs to scale to more modules and teams with Turborepo and CODEOWNERS. Use when the user wants something that does not fit in one feature, or when the repository gets slow or crowded.
 ---
 
 # Grow a project
@@ -19,6 +19,9 @@ Add a capability when its trigger is real, not before.
 | It needs to be online | Deployment | Ship the whole workspace, or bundle the API. `pnpm deploy` alone fails, because Node does not run `.ts` files inside `node_modules`. Set `HOST=0.0.0.0` in a container, serve the Vite app and `/trpc` from one address, and run migrations as their own step. |
 | Customers pay for access | Billing, and isolation between customers | Test that one customer cannot reach another's data. |
 | A company asks for it in a contract | Single sign-on, roles or an audit log | Add only what the contract names. |
+| Modules keep causing conflicts in `composition.ts` | One composition file per module | [A large repository](references/large-repository.md) has the steps. |
+| Waiting for `pnpm check` slows people down | Parallel CI jobs, then Turborepo | A wrong cache shows an old green result. [A large repository](references/large-repository.md) shows how to prove it. |
+| More than one team changes the repository | `CODEOWNERS`, by module | [A large repository](references/large-repository.md) has the file. |
 | The code becomes public | The `open-source-repository` skill | Search the Git history for secrets first. |
 
 ## Steps

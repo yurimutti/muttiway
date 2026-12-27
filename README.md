@@ -6,7 +6,7 @@ The skills follow the [Agent Skills](https://agentskills.io) format. A project c
 
 ## Install
 
-Once per computer. While this repository is private, Git must have access to it.
+Once per computer.
 
 **Claude Code**
 
@@ -39,7 +39,7 @@ In Claude Code you can also call a skill by name, such as `/muttiway:create-proj
 | Tool | Command |
 | --- | --- |
 | Claude Code | `claude plugin marketplace update muttiway && claude plugin update muttiway@muttiway` |
-| Codex | `codex plugin marketplace upgrade muttiway && codex plugin add muttiway@muttiway` |
+| Codex | `codex plugin marketplace upgrade muttiway` |
 | Any other | `npx skills update -g` |
 
 ## Skills
