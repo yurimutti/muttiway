@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Packages that only work together are updated together.
+    groups:
+      trpc:
+        patterns: ["@trpc/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      drizzle:
+        patterns: ["drizzle-*"]
+      tooling:
+        patterns:
+          ["ox*", "knip", "lefthook", "vitest", "@commitlint/*", "dependency-cruiser"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

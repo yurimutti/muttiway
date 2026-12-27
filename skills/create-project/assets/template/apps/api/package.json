@@ -1,0 +1,27 @@
+{
+  "name": "@acme/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/router.ts"
+    }
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env --watch src/main.ts",
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+    "@acme/db": "workspace:*",
+    "@acme/orders": "workspace:*",
+    "@acme/payments": "workspace:*",
+    "@trpc/server": "catalog:",
+    "fastify": "^5.12.10",
+    "inversify": "^8.3.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@trpc/client": "catalog:"
+  }
+}
