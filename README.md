@@ -79,3 +79,7 @@ A project gets Fastify, tRPC, Zod and Inversify in vertical slices, Postgres wit
 Run `node scripts/test.ts` after any change. It checks the skills, creates all four kinds of project and runs every check in each, in about a minute and a half.
 
 Add a rule only after the same problem has happened twice.
+
+## License
+
+[MIT](LICENSE). Use it in your projects, teams and tools.
