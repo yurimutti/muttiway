@@ -17,8 +17,7 @@ export function generate(configuration: Configuration, install: boolean): string
       ...flags(configuration),
       ...(install ? [] : ["--no-install"]),
     ],
-    // Why: pnpm refuses to change a lockfile when CI is set, which proves the stored one is exact.
-    { stdio: "pipe", env: { ...process.env, CI: "1" } },
+    { stdio: "pipe" },
   );
   return folder;
 }

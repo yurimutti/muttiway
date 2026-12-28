@@ -35,7 +35,7 @@ If that file does not exist, run the same version from the repository:
 npx --yes github:yurimutti/muttiway#v0.1.0 <folder> --starter <vite|nextjs|tanstack-start> [options]
 ```
 
-It composes the starter, installs the locked dependencies and formats the result. The project it writes does not depend on this toolkit.
+It composes the starter, installs the dependencies and formats the result. The project it writes does not depend on this toolkit.
 
 **Finished when** `pnpm check`, `pnpm test` and `pnpm build` pass in the new folder.
 

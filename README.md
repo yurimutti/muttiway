@@ -90,8 +90,8 @@ Not covered yet: sign-in, billing, single sign-on, background jobs and file stor
 | `starters/base/` | What every project gets |
 | `starters/<starter>/` | A frontend, copied over the base |
 | `starters/addons/` | The optional site and the open-source files |
-| `starters/lockfiles/`, `starters/licenses/` | A lockfile for each starter, with and without the site, and licence texts |
-| `scripts/` | The generator's TypeScript source, its build and the lockfile update |
+| `starters/licenses/` | Licence texts |
+| `scripts/` | The generator's TypeScript source and its build |
 | `dist/` | The generator as JavaScript, committed so it runs without installing anything |
 | `tests/` | Checks for the skills, the generator and every supported configuration |
 
@@ -100,7 +100,6 @@ A starter is a composition of plain layers. A file whose content depends on an o
 ```sh
 pnpm install
 pnpm build       # after changing scripts/
-pnpm lockfiles   # after changing a dependency in starters/
 pnpm test        # generates every supported configuration and runs its checks
 ```
 

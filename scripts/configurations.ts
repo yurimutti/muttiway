@@ -25,12 +25,8 @@ export const CONFIGURATIONS: Configuration[] = shapes.flatMap((shape) =>
   ),
 );
 
-export function lockfileName({ frontend, backend, database, site }: Configuration): string {
-  return [frontend, backend, database, site && "site"].filter(Boolean).join("+");
-}
-
-export function label(configuration: Configuration): string {
-  return [lockfileName(configuration), configuration.openSource && "open-source"]
+export function label({ frontend, backend, database, site, openSource }: Configuration): string {
+  return [frontend, backend, database, site && "site", openSource && "open-source"]
     .filter(Boolean)
     .join("+");
 }

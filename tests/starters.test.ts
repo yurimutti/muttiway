@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { CONFIGURATIONS, label, lockfileName } from "../scripts/configurations.ts";
+import { CONFIGURATIONS, label } from "../scripts/configurations.ts";
 import { NAME, deadLinks, generate, root, textFiles } from "./project.ts";
 
 const turboCache = fs.mkdtempSync(path.join(os.tmpdir(), "muttiway-turbo-"));
@@ -32,13 +32,6 @@ test("the distributed JavaScript is built from the current source", () => {
     fs.readFileSync(fresh, "utf8"),
     "run `pnpm build`",
   );
-});
-
-test("every configuration has a lockfile", () => {
-  for (const configuration of CONFIGURATIONS) {
-    const lockfile = `${lockfileName(configuration)}.yaml`;
-    assert.ok(fs.existsSync(path.join(root, "starters/lockfiles", lockfile)), lockfile);
-  }
 });
 
 test("the generator refuses what it cannot build", () => {
@@ -81,7 +74,6 @@ for (const configuration of CONFIGURATIONS) {
       [],
       "template text left behind",
     );
-    assert.doesNotMatch(fs.readFileSync(path.join(folder, "pnpm-lock.yaml"), "utf8"), /@acme\//);
     assert.deepEqual(deadLinks(folder), [], "links to files that do not exist");
 
     for (const name of names.filter((name) => path.basename(name) === "AGENTS.md")) {

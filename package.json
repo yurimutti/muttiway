@@ -19,8 +19,7 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.ts",
-    "lockfiles": "node scripts/lockfiles.ts"
+    "test": "node --test tests/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

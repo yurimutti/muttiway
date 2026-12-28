@@ -4,7 +4,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import Handlebars from "handlebars";
-import { lockfileName } from "./configurations.ts";
 import { BACKENDS, DATABASES, FRONTENDS } from "./starters.ts";
 
 const starters = path.resolve(import.meta.dirname, "../starters");
@@ -105,13 +104,6 @@ for (const layer of layers) {
   });
 }
 
-const lockfile = path.join(
-  starters,
-  "lockfiles",
-  `${lockfileName({ frontend, backend, database, site, openSource })}.yaml`,
-);
-if (fs.existsSync(lockfile)) fs.copyFileSync(lockfile, path.join(target, "pnpm-lock.yaml"));
-
 const licenceText = path.join(starters, "licenses", `${values.license}.txt.hbs`);
 const hasLicenceText = openSource && fs.existsSync(licenceText);
 if (hasLicenceText) fs.copyFileSync(licenceText, path.join(target, "LICENSE.hbs"));
@@ -163,8 +155,7 @@ for (const entry of walk().filter((entry) => entry.isFile())) {
     fs.rmSync(file);
     file = file.slice(0, -".hbs".length);
   }
-  if (entry.name === "pnpm-lock.yaml") text = text.replaceAll("@acme/", `@${name}/`);
-  else if (path.basename(file) !== "LICENSE") text = rename(text);
+  if (path.basename(file) !== "LICENSE") text = rename(text);
   fs.writeFileSync(file, text);
 }
 

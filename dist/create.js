@@ -6006,26 +6006,6 @@ var FRONTENDS = ["vite", "nextjs", "tanstack-start"];
 var BACKENDS = ["fastify"];
 var DATABASES = ["postgres-drizzle"];
 
-// scripts/configurations.ts
-var shapes = [
-  ...FRONTENDS.map((frontend2) => ({ frontend: frontend2 })),
-  ...BACKENDS.map((backend2) => ({ backend: backend2 })),
-  ...BACKENDS.flatMap((backend2) => DATABASES.map((database2) => ({ backend: backend2, database: database2 }))),
-  ...FRONTENDS.flatMap(
-    (frontend2) => BACKENDS.flatMap(
-      (backend2) => DATABASES.map((database2) => ({ frontend: frontend2, backend: backend2, database: database2 }))
-    )
-  )
-];
-var CONFIGURATIONS = shapes.flatMap(
-  (shape) => (shape.frontend ? [false, true] : [false]).flatMap(
-    (site2) => [false, true].map((openSource2) => ({ ...shape, site: site2, openSource: openSource2 }))
-  )
-);
-function lockfileName({ frontend: frontend2, backend: backend2, database: database2, site: site2 }) {
-  return [frontend2, backend2, database2, site2 && "site"].filter(Boolean).join("+");
-}
-
 // scripts/create.ts
 var starters = path.resolve(import.meta.dirname, "../starters");
 var licences = fs.readdirSync(path.join(starters, "licenses")).map((file) => path.basename(file, ".txt.hbs"));
@@ -6117,12 +6097,6 @@ for (const layer of layers) {
     filter: (source) => path.basename(source) !== ".DS_Store"
   });
 }
-var lockfile = path.join(
-  starters,
-  "lockfiles",
-  `${lockfileName({ frontend, backend, database, site, openSource })}.yaml`
-);
-if (fs.existsSync(lockfile)) fs.copyFileSync(lockfile, path.join(target, "pnpm-lock.yaml"));
 var licenceText = path.join(starters, "licenses", `${values.license}.txt.hbs`);
 var hasLicenceText = openSource && fs.existsSync(licenceText);
 if (hasLicenceText) fs.copyFileSync(licenceText, path.join(target, "LICENSE.hbs"));
@@ -6162,8 +6136,7 @@ for (const entry of walk().filter((entry2) => entry2.isFile())) {
     fs.rmSync(file);
     file = file.slice(0, -".hbs".length);
   }
-  if (entry.name === "pnpm-lock.yaml") text = text.replaceAll("@acme/", `@${name}/`);
-  else if (path.basename(file) !== "LICENSE") text = rename(text);
+  if (path.basename(file) !== "LICENSE") text = rename(text);
   fs.writeFileSync(file, text);
 }
 for (const entry of walk().toReversed()) {
