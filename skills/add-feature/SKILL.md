@@ -16,8 +16,8 @@ Read the project's `AGENTS.md` first, when it has one, and the code around the c
 5. **Test through a real entry point:** the success and each refusal. If it touches a user's data, also test that another user cannot reach it. Break the code once and watch the test fail.
 6. **Run every check** the project has.
 7. **Correct the documentation** that is no longer true.
-8. **Review the diff** before reporting, tests included, and fix what you find. The **code-review** skill has the lenses.
+8. **Review the diff** before reporting, tests and migrations included, and fix what you find. The **code-review** skill has the lenses. Say in the report what the review covered and what it changed.
 
-**Finished when** the checks pass, you have seen the behaviour work and not only its tests, and your report names each convention that did not fit this project.
+**Finished when** the checks pass, you have seen the behaviour work and not only its tests, and your report says which conventions did not fit this project, or that all did.
 
 A capability that is not one behaviour, such as sign-in, payments, background jobs or file storage, is not a feature. Add it when it is needed, from the library's official guidance, in the place the architecture skills give it. With cookie-based sign-in, add the CSRF protection the library's documentation recommends.

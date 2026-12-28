@@ -11,7 +11,7 @@ description: Which check answers which question in a repository, and the rules f
 - A structural rule, such as which folder may import which, is a check and not a sentence in a document. Each rule carries its reason, so a failure says why.
 - A rule about intent is written in the nearest `AGENTS.md` and held by review. Do not approximate it with a pattern: a false positive on a legitimate case is worse than an unenforced rule.
 - When a rule fails, change the code. Change the rule only when the architecture changed.
-- Rules that list modules read the folders. A new module is protected on its first day.
+- Rules that list modules read the folders where the tool allows it, so a new module is protected on its first day.
 - Before trusting a new check or a new test, break the code once and watch it fail.
 - Hooks are fast and see only what changed. The full suite belongs to CI, because a hook that takes a minute is a hook people disable.
 - CI runs the same commands as a laptop, with one job per kind of evidence.

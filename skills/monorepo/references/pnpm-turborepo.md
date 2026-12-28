@@ -13,10 +13,10 @@ Where the [monorepo conventions](../SKILL.md) live with pnpm workspaces, Turbore
 
 ## A package
 
-- The workspace globs `apps/*`, `libs/*` and `libs/infra/*`, so a new folder needs no registration there.
+- The workspace globs `apps/*`, `libs/*`, `libs/infra/*` and `packages/*`, so a new folder needs no registration there.
 - A library is consumed as TypeScript source. Its `package.json` points `main`, `types` and `exports` at `./index.ts`. There is no build step and no `dist/` in a library: the apps compile it.
 - `exports` is the public surface. A business module exports only `.`.
-- A technical library's package is named `infra-<name>`, so an import shows which side of the boundary it is on.
+- The root package is named `<project>` and every other one `@<project>/<folder>`. A technical library is `@<project>/infra-<name>`, so an import shows which side of the boundary it is on.
 - A new package registers in `paths` of the root `tsconfig.json`, and as `workspace:*` in the dependencies of every package that imports it. It also goes in `aliases` of `vitest.shared.ts` when a test imports it from a package that does not declare it.
 - Its own `vitest.config.ts` makes it a test project. The root configuration globs the workspace folders.
 - What a package must not depend on is declared with `no-restricted-imports` in `.oxlintrc.json`, scoped to its files, with the reason in the message. A boundary between folders is a rule in `.dependency-cruiser.cjs`, with the reason in the rule's `comment`.

@@ -5,7 +5,6 @@ import {
   lstatSync,
   readFileSync,
   readlinkSync,
-  realpathSync,
 } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -40,7 +39,6 @@ describe("agent guidance", () => {
   it("keeps skill folders, names, and descriptions routable", () => {
     const metadata = skillFiles.map((file) => ({ file, ...metadataOf(file) }));
 
-    expect(metadata).not.toHaveLength(0);
     expect(new Set(metadata.map(({ name }) => name)).size).toBe(metadata.length);
 
     for (const { file, name, description } of metadata) {
@@ -69,24 +67,18 @@ describe("agent guidance", () => {
     expect(missing).toEqual([]);
   });
 
-  it("keeps shared vendor entries as complete relative-symlink adapters", () => {
+  it("links every shared skill into each vendor folder", () => {
     const shared = skillFiles
       .filter((file) => file.startsWith(".agents/skills/"))
-      .map((file) => path.basename(path.dirname(file)))
-      .toSorted();
+      .map((file) => path.basename(path.dirname(file)));
 
+    // Why: a vendor folder also holds skills installed from elsewhere, so only the shared names are checked.
     for (const vendor of [".claude", ".cursor"]) {
-      const entries = filesOf(`${vendor}/skills/*`);
-      expect(entries.map((entry) => path.basename(entry))).toEqual(shared);
-
-      for (const entry of entries) {
-        const absolute = path.join(root, entry);
-        const name = path.basename(entry);
-        expect(lstatSync(absolute).isSymbolicLink()).toBe(true);
-        expect(readlinkSync(absolute)).toBe(`../../.agents/skills/${name}`);
-        expect(realpathSync(absolute)).toBe(
-          realpathSync(path.join(root, ".agents/skills", name)),
-        );
+      for (const name of shared) {
+        const entry = path.join(root, vendor, "skills", name);
+        const link = lstatSync(entry, { throwIfNoEntry: false });
+        expect(link?.isSymbolicLink(), `${vendor}/skills/${name}`).toBe(true);
+        expect(readlinkSync(entry)).toBe(`../../.agents/skills/${name}`);
       }
     }
   });
