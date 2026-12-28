@@ -1,0 +1,25 @@
+{
+  "name": "acme",
+  "dockerComposeFile": ["../docker/docker-compose.dev.yml"],
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "node",
+  "forwardPorts": [3000, {{#if site}}3001, {{/if}}5173, 5434],
+  "portsAttributes": {
+    "3000": { "label": "api (pnpm --filter @acme/server dev)" },
+{{#if site}}
+    "3001": { "label": "site (pnpm dev:site)" },
+{{/if}}
+    "5173": { "label": "web (pnpm dev:web)" },
+    "5434": { "label": "postgres" }
+  },
+  "postCreateCommand": "[ -f .env.local ] || printf 'DATABASE_URL=postgres://acme:acme@postgres:5432/acme\\n' > .env.local; pnpm install --frozen-lockfile && pnpm db:migrate",
+  "containerEnv": {
+    "ACME_BASE_URL": "http://localhost:5173"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["oxc.oxc-vscode"]
+    }
+  }
+}

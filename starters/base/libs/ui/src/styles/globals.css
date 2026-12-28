@@ -1,0 +1,5 @@
+@import "./theme.css";
+
+/* Tailwind ignores node_modules, and this package is reached by symlink. */
+@source "../**/*.{ts,tsx}";
+@source "../../../../apps/web/**/*.{ts,tsx}";

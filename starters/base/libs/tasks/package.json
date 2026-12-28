@@ -1,0 +1,17 @@
+{
+  "name": "@acme/tasks",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "vitest run"
+  },
+  "type": "module",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "dependencies": {
+    "@acme/infra-db": "workspace:*"
+  },
+  "exports": {
+    ".": "./index.ts"
+  }
+}

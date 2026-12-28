@@ -1,0 +1,191 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-08-21 15:19+0200\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/landing/landing-page.tsx:56
+msgid "© Acme. Open-source task tracking."
+msgstr "© Acme. Open-source task tracking."
+
+#: src/landing/landing-page.tsx:44
+msgid "A clear view of what is open and what is completed."
+msgstr "A clear view of what is open and what is completed."
+
+#: src/app/layout.tsx:43
+#: src/app/manifest.ts:8
+#: src/landing/landing-header.tsx:12
+#: src/landing/landing-page.tsx:24
+msgid "Acme"
+msgstr "Acme"
+
+#: src/app/layout.tsx:21
+msgid "Acme - Keep track of your tasks"
+msgstr "Acme - Keep track of your tasks"
+
+#: src/landing/landing-page.tsx:34
+msgid "Acme tasks list showing each task and its status"
+msgstr "Acme tasks list showing each task and its status"
+
+#: src/landing/landing-header.tsx:17
+msgid "Close navigation"
+msgstr "Close navigation"
+
+#: src/landing/landing-page.tsx:41
+msgid "Complete"
+msgstr "Complete"
+
+#: src/landing/landing-page.tsx:42
+msgid "Complete a task you have done and keep it in the list."
+msgstr "Complete a task you have done and keep it in the list."
+
+#: src/landing/landing-page.tsx:49
+msgid "Contribute"
+msgstr "Contribute"
+
+#: src/landing/landing-page.tsx:37
+msgid "Create"
+msgstr "Create"
+
+#: src/app/layout.tsx:22
+msgid "Create a task, see every task in one list, and complete the ones you have done."
+msgstr "Create a task, see every task in one list, and complete the ones you have done."
+
+#: src/landing/landing-page.tsx:31
+msgid "Create a task, see every task in one list, and complete the ones you have done. Acme keeps each task next to its status."
+msgstr "Create a task, see every task in one list, and complete the ones you have done. Acme keeps each task next to its status."
+
+#: src/landing/landing-header.tsx:21
+msgid "Dark"
+msgstr "Dark"
+
+#: src/landing/landing-page.tsx:53
+msgid "Documentation"
+msgstr "Documentation"
+
+#: src/landing/landing-page.tsx:36
+msgid "Every step works on the same list of tasks."
+msgstr "Every step works on the same list of tasks."
+
+#: src/landing/landing-page.tsx:46
+msgid "Every task sits on one row with its status, so a completed task stays visible."
+msgstr "Every task sits on one row with its status, so a completed task stays visible."
+
+#: src/landing/landing-page.tsx:43
+msgid "Every task, in one list."
+msgstr "Every task, in one list."
+
+#: src/landing/landing-page.tsx:35
+msgid "From creating to completing."
+msgstr "From creating to completing."
+
+#: src/landing/landing-header.tsx:15
+msgid "Get Started"
+msgstr "Get Started"
+
+#: src/landing/landing-page.tsx:48
+msgid "GitHub"
+msgstr "GitHub"
+
+#: src/landing/landing-page.tsx:38
+msgid "Give the task a title."
+msgstr "Give the task a title."
+
+#: src/landing/landing-header.tsx:14
+msgid "How it works"
+msgstr "How it works"
+
+#: src/app/manifest.ts:9
+#: src/landing/landing-page.tsx:30
+msgid "Keep track of your tasks."
+msgstr "Keep track of your tasks."
+
+#: src/landing/landing-page.tsx:51
+msgid "Keep your tasks in one place."
+msgstr "Keep your tasks in one place."
+
+#: src/landing/landing-page.tsx:54
+msgid "License"
+msgstr "License"
+
+#: src/landing/landing-header.tsx:20
+msgid "Light"
+msgstr "Light"
+
+#: src/landing/landing-page.tsx:39
+msgid "List"
+msgstr "List"
+
+#: src/landing/landing-header.tsx:16
+msgid "Open navigation"
+msgstr "Open navigation"
+
+#: src/landing/landing-page.tsx:32
+msgid "Open the app"
+msgstr "Open the app"
+
+#: src/landing/landing-page.tsx:52
+msgid "Open the app and create your first task."
+msgstr "Open the app and create your first task."
+
+#: src/landing/landing-header.tsx:13
+#: src/landing/landing-page.tsx:25
+msgid "Product"
+msgstr "Product"
+
+#: src/landing/landing-page.tsx:27
+msgid "Project"
+msgstr "Project"
+
+#: src/landing/landing-page.tsx:29
+msgid "Public Beta 🎉"
+msgstr "Public Beta 🎉"
+
+#: src/landing/landing-page.tsx:28
+msgid "Resources"
+msgstr "Resources"
+
+#: src/landing/landing-page.tsx:45
+msgid "See every task and its status."
+msgstr "See every task and its status."
+
+#: src/landing/landing-page.tsx:40
+msgid "See every task with its status."
+msgstr "See every task with its status."
+
+#: src/landing/landing-page.tsx:50
+msgid "Self-host"
+msgstr "Self-host"
+
+#: src/landing/landing-header.tsx:19
+msgid "System"
+msgstr "System"
+
+#: src/landing/landing-page.tsx:55
+msgid "Task tracking for your own tasks."
+msgstr "Task tracking for your own tasks."
+
+#: src/landing/landing-page.tsx:26
+msgid "Tasks"
+msgstr "Tasks"
+
+#: src/landing/landing-header.tsx:18
+msgid "Toggle theme"
+msgstr "Toggle theme"
+
+#: src/landing/landing-page.tsx:33
+msgid "Try Acme"
+msgstr "Try Acme"
+
+#: src/landing/landing-page.tsx:47
+msgid "View your tasks"
+msgstr "View your tasks"

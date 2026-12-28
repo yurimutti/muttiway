@@ -1,0 +1,48 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["dom", "dom.iterable", "ES2023"],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    // `process.env.FOO` is an index access wearing a property's clothes:
+    // it types as string when it can be undefined. These make that visible.
+    "noPropertyAccessFromIndexSignature": true,
+    "exactOptionalPropertyTypes": true,
+    "useUnknownInCatchVariables": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@acme/ui/*": ["./libs/ui/src/*"],
+      "@acme/fixtures": ["./libs/fixtures/index.ts"],
+      "@acme/fixtures/*": ["./libs/fixtures/*"],
+      "@acme/infra-logger": ["./libs/infra/logger/src/index.ts"],
+      "@acme/infra-logger/*": ["./libs/infra/logger/src/*"],
+      "@acme/infra-db": ["./libs/infra/db/index.ts"],
+      "@acme/infra-db/*": ["./libs/infra/db/*"],
+      "@acme/tasks": ["./libs/tasks/index.ts"],
+      "@acme/test-utils": ["./libs/test-utils/index.ts"],
+      "@acme/test-utils/*": ["./libs/test-utils/*"]
+    }
+  },
+  "include": [
+    "libs/**/*.ts",
+    "libs/**/*.tsx",
+    "libs/**/*.mts",
+    "apps/**/*.ts",
+    "tests/**/*.ts",
+    "e2e/**/*.ts",
+    "tools/**/*.ts"
+  ],
+  "exclude": ["node_modules", "**/node_modules", "apps/web", "apps/site"]
+}

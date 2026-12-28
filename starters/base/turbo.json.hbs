@@ -1,0 +1,87 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  // Every package reads both files, and neither belongs to a package.
+  "globalDependencies": ["tsconfig.json", "vitest.shared.ts"],
+  "tasks": {
+    // Packages are consumed as source, with no build step in between. This
+    // task does nothing except link each package to the ones it depends on,
+    // so a change in a library invalidates the cached test and typecheck
+    // results of everything that imports it.
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "test": {
+      "dependsOn": ["transit"]
+    },
+    "//#test:root": {
+      "env": ["DATABASE_URL"]
+    },
+    "@acme/infra-db#test": {
+      "dependsOn": ["transit"],
+      "env": ["DATABASE_URL"]
+    },
+    "@acme/server#test": {
+      "dependsOn": ["transit"],
+      "env": ["DATABASE_URL"]
+    },
+    "@acme/web#test": {
+      "dependsOn": ["transit"],
+      "env": ["LINGUI_CONFIG"]
+    },
+{{#if site}}
+    "@acme/site#test": {
+      "dependsOn": ["transit", "@acme/site#build"],
+      "env": ["LINGUI_CONFIG"]
+    },
+    "@acme/site#lighthouse": {
+      "dependsOn": ["@acme/site#test"],
+      "passThroughEnv": ["CHROME_PATH"],
+      "cache": false
+    },
+{{/if}}
+    "typecheck": {
+      "dependsOn": ["transit"]
+    },
+    "@acme/web#typecheck": {
+      "dependsOn": ["transit", "@acme/web#build"]
+    },
+{{#if site}}
+    "@acme/site#typecheck": {
+      "dependsOn": ["transit", "@acme/site#build"]
+    },
+{{/if}}
+    "//#typecheck:root": {},
+    "//#lint:root": {},
+    "build": {
+      "dependsOn": ["transit"],
+      "outputs": ["dist/**"]
+    },
+    "@acme/web#build": {
+      "dependsOn": ["transit"],
+      // The router writes the route tree during the build, and typecheck
+      // reads it: without it here a cached build leaves typecheck with no
+      // file to read.
+      "outputs": ["dist/**", "src/routeTree.gen.ts"]
+    },
+{{#if site}}
+    "@acme/site#build": {
+      "dependsOn": ["transit"],
+      "outputs": [".next/**", "out/**"]
+    },
+{{/if}}
+    "start": {
+      "cache": false,
+      "persistent": true
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "db:generate": {
+      "cache": false
+    },
+    "db:migrate": {
+      "cache": false
+    }
+  }
+}

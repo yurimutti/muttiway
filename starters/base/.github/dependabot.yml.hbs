@@ -1,0 +1,53 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    # One PR per ecosystem beats ten PRs for ten dev tools that always
+    # move together, and CI still has to pass for the group.
+    groups:
+      dev-tooling:
+        patterns:
+          - "oxlint"
+          - "oxfmt"
+          - "knip"
+          - "vitest"
+          - "typescript"
+          - "lefthook"
+          - "@commitlint/*"
+          - "@types/*"
+      tanstack:
+        patterns:
+          - "@tanstack/*"
+      # @lingui/react pins its own @lingui/core exactly, so a PR that
+      # bumps one package alone lands two copies of the I18n class and
+      # fails typecheck. The family only merges together.
+      lingui:
+        patterns:
+          - "@lingui/*"
+
+{{#if site}}
+    ignore:
+      # Pinned to an exact 6.6.0 in apps/site, and held there. The 6.7.0
+      # WASM build is compiled against an swc_core the Next 16.3.4 plugin
+      # runner (swc_plugin_runner 30.0.1) cannot deserialize, so it fails
+      # the apps/site build outright. 6.6.0 peer-resolves against
+      # @lingui/core 6.8.0 without complaint, so the skew is fine.
+      #
+      # Declared here rather than left as an `@dependabot ignore this
+      # minor version` comment: that only covers 6.7.x and lives in
+      # Dependabot's own state, so 6.8.0 would arrive inside the `lingui`
+      # group above and redden the whole family's PR.
+      #
+      # Revisit when Next ships an swc_plugin_runner the plugin supports;
+      # until then a bump here cannot pass CI.
+      - dependency-name: "@lingui/swc-plugin"
+        versions: [">=6.7.0"]
+{{/if}}
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

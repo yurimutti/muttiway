@@ -1,7 +1,0 @@
-{
-  "extends": ["//"],
-  "tasks": {
-    "build": { "outputs": ["dist/**", "src/routeTree.gen.ts"] },
-    "typecheck": { "dependsOn": ["transit", "build"] }
-  }
-}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" fill="none" role="img" aria-label="Acme">
+  <rect width="45" height="45" rx="8" fill="#0B1020"/>
+  <g transform="translate(6.3 6.3) scale(0.72)">
+    <rect x="8" y="11" width="24" height="24" rx="6" fill="#F4F6FA"/>
+    <circle cx="36" cy="9.5" r="2.5" fill="#F1E67A"/>
+  </g>
+</svg>

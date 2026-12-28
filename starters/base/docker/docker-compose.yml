@@ -1,0 +1,64 @@
+# Run from the repo root: docker compose -f docker/docker-compose.yml up
+name: acme
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: acme
+      POSTGRES_PASSWORD: acme
+      POSTGRES_DB: acme
+    ports:
+      # Loopback only: the API reaches Postgres over the compose network.
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - acme_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U acme"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Applies pending migrations, then exits; the api waits for it.
+  migrate:
+    build:
+      context: ..
+      dockerfile: apps/server/Dockerfile
+    restart: "no"
+    command: ["pnpm", "--filter", "@acme/infra-db", "db:migrate"]
+    environment:
+      DATABASE_URL: postgres://acme:acme@postgres:5432/acme
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/server/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://acme:acme@postgres:5432/acme
+      PORT: "3000"
+      ACME_BASE_URL: ${ACME_BASE_URL:?set the public URL, e.g. http://localhost:5173}
+      ACME_TRUSTED_ORIGINS: ${ACME_TRUSTED_ORIGINS:-}
+    ports:
+      # Host port overridable; point VITE_API_TARGET at it.
+      - "${ACME_API_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  acme_pgdata:

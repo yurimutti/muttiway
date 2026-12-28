@@ -1,4 +1,0 @@
-@import "./theme.css";
-
-@source "../**/*.{ts,tsx}";
-@source "../../../../apps/*/src/**/*.{ts,tsx}";

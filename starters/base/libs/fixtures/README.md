@@ -1,0 +1,19 @@
+# @acme/fixtures
+
+The shared test-data library. It contains the named records and scenarios used
+by tests; behavior, harnesses, mocks, and production code should not live here.
+
+## Dependencies
+
+- Internal: none.
+- External runtime: none.
+
+## Usage / Development
+
+Bootstrap from the monorepo root with `pnpm install`.
+
+- Validate from the root: `pnpm typecheck`, `pnpm lint`, `pnpm test`
+
+## Documentation
+
+See [Fixtures module](../../docs/explanation/modules/fixtures.md).
