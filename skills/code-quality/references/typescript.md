@@ -17,7 +17,8 @@ The tool that owns each question of the [code quality conventions](../SKILL.md).
 - `pnpm check` runs typecheck, lint, architecture and knip. Formatting is apart, because `pnpm fmt` is the fixer.
 - Hooks are in `lefthook.yml`, and `pnpm install` installs them.
 - Import rules live only in dependency-cruiser, with one exception: oxlint also stops a library from importing an app, so the editor shows it.
-- The comment rule is `comments/only-why`, an oxlint plugin in `tools/comments.ts`, tested in `tests/comments.test.ts`.
+- The comment rule is `comments/only-why`, an oxlint plugin in `tools/comments.ts`, tested in `tests/comments.test.ts`. Both are in this skill's `assets/`.
+- A cast or a non-null assertion needs a concrete reason, such as a verified limitation of a third-party type. Prefer narrowing, a schema or the library's own type.
 - Lint: `correctness` and `suspicious` are errors. No `any`, no `@ts-ignore`, and `@ts-expect-error` needs a description. No `todo` or `fixme` comments. An `oxlint-disable` needs `-- <reason>`, and an unused one is an error.
 - Queries and API tests run on PGlite, an in-memory Postgres, with the real migrations. Screen tests replace the network with MSW.
 - CI is one workflow, `.github/workflows/ci.yml`: static checks, tests and build, the browser suite, and the database suite on a real Postgres. A newer push cancels the older run, and permissions start at `contents: read`. Node and pnpm versions come from `.node-version` and `packageManager`, through the composite action `.github/actions/setup`.

@@ -23,8 +23,6 @@ description: What a public repository needs and what to check before making one 
 | `CODE_OF_CONDUCT.md` | The expected behaviour and who receives reports |
 | Issue and discussion templates | What a useful report contains |
 
-The `create-project` skill adds them to a new project when it is created as open source.
-
 ## Before making a repository public
 
 1. Search the whole Git history for secrets, personal data and internal names. Deleting a file does not remove it from the history.

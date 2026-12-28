@@ -1,60 +1,60 @@
 ---
 name: create-project
-description: The procedure for starting a new web project from a tested starter, by running a deterministic generator. It produces a monorepo with the parts the project needs: a React frontend in Vite, Next.js or TanStack Start, a Fastify and tRPC API, a Postgres database, with checks, CI and documentation. Use when the user wants to start, scaffold or bootstrap a project, an app, an API, an MVP or a proof of concept.
+description: The procedure for starting a new project, in any stack. The framework's official generator writes the first files, and the conventions decide the layout, the boundaries and the checks from the first commit. Use when the user wants to start, scaffold or bootstrap a project, an app, an API, an MVP or a proof of concept.
 ---
 
 # Create a project
 
-The generator writes the project. Do not write by hand what it writes.
+Do not write by hand what a generator writes. Do not keep what the generator wrote where the conventions put it elsewhere.
 
 ## 1. Agree on the shape
 
 Ask only what is missing:
 
 - What is the first thing a user can do?
-- The name: lowercase letters, digits and hyphens. It becomes the package scope, the database name and the prefix of environment variables.
-- Which parts it has: a frontend, an API, or both. An API may have a database, and a frontend with an API always has one.
-- The frontend's framework: `vite`, `nextjs` or `tanstack-start`. The three have the same architecture, so the choice is the user's.
-- Will the repository be public? If so, `--open-source`, with the licence and the GitHub owner. The licence is a legal choice: ask, never pick.
+- Which parts it has: a frontend, an API, a database. Start with the parts the first behaviour needs.
+- The stack of each part. The choice is the user's.
+- Will the repository be public? The licence is a legal choice: ask, never pick.
 
-A proof of concept, an MVP and a product start from the same starter. The conventions do not change with size.
+A proof of concept, an MVP and a product start the same way. The conventions do not change with size.
 
 **Finished when** the user has confirmed the answers and the folder.
 
-## 2. Generate
+## 2. Generate with the official tools
 
-It needs Node 24, pnpm and git. If this skill was installed with the whole toolkit, the generator is two folders up:
+Create each part with its framework's own generator, in its current version, and each shared configuration with the tool's own `init` command. Read the generator's options before running it, and prefer its minimal output to a demo.
 
-```sh
-node <this skill's folder>/../../dist/create.js <folder> [--frontend <vite|nextjs|tanstack-start>] [--backend fastify] [--database postgres-drizzle] [--name <name>] [--open-source --license <SPDX id> --owner <owner>]
-```
+When the project has more than one part, or will have, make it one repository with the apps and libraries apart. The **monorepo** skill has the layout.
 
-If that file does not exist, run the same version from the repository:
+**Finished when** each part starts with its own command, untouched.
 
-```sh
-npx --yes github:yurimutti/muttiway#v0.1.0 <folder> [options]
-```
+## 3. Apply the conventions
 
-It composes the starter, installs the dependencies and formats the result. The project it writes does not depend on this toolkit.
+Move and wire what was generated. Do not rewrite it.
 
-**Finished when** `pnpm check`, `pnpm test` and `pnpm build` pass in the new folder.
+| Decide | With |
+| --- | --- |
+| Apps, libraries and which way dependencies point | The **monorepo** skill |
+| Where backend code belongs | The **backend-architecture** skill |
+| Where frontend code belongs | The **frontend-architecture** skill |
+| Which checks exist, hooks and CI | The **code-quality** skill |
+| README, `AGENTS.md` and `docs/` | The **project-docs** skill |
+| The files of a public repository | The **open-source-repository** skill |
 
-## 3. Build the first behaviour
+Add a check with the rule it protects, and break the code once to watch it fail.
 
-A project with a database has `tasks`, an example that shows every convention once. Build the user's first real behaviour with the `add-feature` skill, following the project's own `AGENTS.md` and `docs/`. Then delete the example: its module, table, procedures, screens and tests, and generate the migrations again before anything is deployed.
+**Finished when** every check passes from the root, and a clean checkout starts from the README alone.
 
-**Finished when** a search for `tasks` finds only what the product needs, and the checks pass.
+## 4. Build the first behaviour
 
-## 4. Make the documents true
+Build it as one vertical slice, from persistence to the screen, with its tests. The **add-feature** skill has the steps. Do not keep the generator's demo beside it.
 
-Write the README's first sentence, and correct `AGENTS.md` and `docs/` for the real product. The `project-docs` skill says what belongs where.
-
-**Finished when** someone with a clean checkout can start the project from the README alone.
+**Finished when** you have seen the behaviour work, not only its tests.
 
 ## 5. Offer the official skills
 
-The references of the `frontend-architecture`, `backend-architecture`, `code-quality` and `monorepo` skills name the official skill or documentation of each library in the stack. Offer them, and install only the ones the user accepts.
+Each library in the stack may ship a skill, inside its installed package or in its repository. Offer them, and install only the ones the user accepts, after reading them.
 
-## Another stack
+## Without the other skills
 
-There is no starter. Use that framework's official generator, then apply the `engineering-principles`, `backend-architecture`, `frontend-architecture`, `monorepo`, `code-quality` and `project-docs` skills. Their conventions hold in any stack, and the framework decides the mechanics.
+If only this skill is installed, the conventions it relies on are these: group code by business module and by request, never by technical layer; keep business rules free of the framework; wire dependencies in one place; give each module one public entry point; turn each important rule into a check.

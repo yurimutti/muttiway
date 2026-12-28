@@ -9,13 +9,18 @@ description: Where code belongs in a backend and what may depend on what, in any
 
 - Business code lives in modules, one per vocabulary. Each use case has its own folder. There are no `controllers`, `services`, `repositories` or `utils` folders: a folder is named for what the code does.
 - A use case is a plain function, `useCase(deps, input)`. It declares the functions it needs as narrow types of its own. It never receives the database, the framework or a container.
+- Repeating a dependency's type in each use case that needs it is expected. Repeating its implementation is not.
 - A use case returns a named outcome for every result the caller can act on, refusals included. Bugs and outages throw, and the client sees only a generic error.
 - Everything that knows the database lives in one infra library: schema, migrations and queries. A query is a function that takes the database as its first argument.
+- Prefer the library's or the platform's own primitive to a wrapper, and write no abstraction over a provider for an implementation that does not exist. A constraint, a transaction or a policy in the database is the truth. A sentence in a document does not replace it.
 - One composition root, inside the app, joins modules to infra. It has one builder per use case, which closes over the database and returns that use case's dependencies. A dependency-injection container is imported only there.
-- Transport is thin: validate, call the use case, map each outcome to the protocol. Framework imports stay in the app.
+- Configuration enters through the composition root, validated. A library receives it as an argument and never reads the environment.
+- Transport is thin: validate, call the use case, map each outcome to the protocol. Framework imports stay in the app. The transport of a module receives that module's dependencies and nothing else.
 - The API contract is one type or schema that the server exports. A client imports only that.
-- Validate at every untrusted edge: request input and output, and environment variables. Inside, trust the types.
-- A module's entry point is its only public surface. A use case never imports another use case. A module never imports another module: one declares a function type, and composition passes the other's function.
+- Validate at every untrusted edge: request input and output, environment variables, and what a provider returns. Inside, trust the types. A type written on a column or on a query is a claim, not a check.
+- A value changes shape in one named place, owned by the module that owns the concept.
+- Every read and write is scoped to the user it belongs to. Identity comes from the session, never from a value the client sends.
+- A module's entry point is its only public surface, and it is not a convenience barrel: an export exists because the transport calls it or the composition root needs it. A use case never imports another use case. A module never imports another module: one declares a function type, and composition passes the other's function.
 - A check enforces the import table below.
 
 ## Where code lives
@@ -49,7 +54,9 @@ Work from the inside out, and finish each step with its test.
 | Two use cases look alike? | Leave them |
 | Which failures are outcomes? | The ones a caller can act on |
 | A check before a write? | Prefer one statement that does both, so two requests cannot race |
-| The transport needs a value list the database owns? | It keeps its own copy, since transport does not import infra, and a test compares the two |
+| The transport needs a value list the database owns? | It keeps its own copy, since transport does not import infra, and a test compares the two. Any other copy is duplication to remove. |
+| A response states a conversion, such as a date to text? | The schema performs it and the handler calls it, so reading and writing cannot disagree |
+| The transport needs something a module does not export? | The module's entry point grows an explicit export, or the behaviour belongs elsewhere. Never a deeper import. |
 | An external provider? | An infra library of its own. The use case declares a function type, and the provider's responses are validated at that edge. |
 
 ## Who may import what

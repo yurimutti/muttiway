@@ -15,6 +15,7 @@ description: Which check answers which question in a repository, and the rules f
 - Hooks are fast and see only what changed. The full suite belongs to CI, because a hook that takes a minute is a hook people disable.
 - CI runs the same commands as a laptop, with one job per kind of evidence.
 - Tool versions come from the files that pin them, never from the workflow.
+- Everything committed is in English: code, comments, documents, test names, commit messages and the source text of the interface.
 
 ## Questions
 
@@ -61,11 +62,22 @@ Only the last form is accepted, as one line that is never beside code and never 
 - Do not mock the database or the project's own modules. A use case's dependencies are the one seam, and they are plain functions.
 - Assert on what the caller observes: the response, or the screen. Not on a table the response already describes, and not on a request a screen made.
 - Cover refusals: invalid input, each named outcome, and not found.
-- Test data that several packages share lives in one library. So do shared test helpers.
+- Test data that several packages share lives in one library. So do shared test helpers. A fixture is evidence only of the fields it contains.
 
 ## Commits
 
 Conventional Commits. The scope is a workspace folder name, or one of a short fixed list for what has no folder (`docs`, `ci`, `deps`, `repo`). A change across several packages may have no scope.
+
+## Assets
+
+Ready-made checks for a TypeScript monorepo with this layout. Copy one, adapt its paths, and break the code once to watch it fail.
+
+| File | Check |
+| --- | --- |
+| `assets/dependency-cruiser.cjs` | The import rules of the backend and frontend conventions, with the reason in each rule. It reads the module folders, so a new module needs no edit. |
+| `assets/comments.ts` | The comment rule, as an oxlint plugin |
+| `assets/comments.test.ts` | Proof that the comment rule rejects and accepts what it should |
+| `assets/commitlint.config.mjs` | Commit scopes read from the workspace folders |
 
 ## Library guidance
 

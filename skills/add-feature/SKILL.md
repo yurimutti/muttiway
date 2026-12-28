@@ -10,7 +10,7 @@ Read the project's `AGENTS.md` first. It wins over this skill.
 1. **Name the behaviour** with a verb and a noun, such as `complete-task`. Two verbs usually mean two slices.
 2. **Find its module.** Use the one that owns the data it changes. Create a module only when none does.
 3. **List the outcomes** before writing code: the success, and every refusal the caller must handle.
-4. **Build from the inside out:** persistence, use case, wiring, transport, screen. Follow the project's own how-to guides. For where a piece belongs, use the `backend-architecture` and `frontend-architecture` skills. For how to call a library, use its official skill or documentation.
+4. **Build from the inside out:** persistence, use case, wiring, transport, screen. Follow the project's own how-to guides. For where a piece belongs, use the **backend-architecture** skill and the **frontend-architecture** skill. For how to call a library, use its official skill or documentation.
 5. **Test through a real entry point:** the success and each refusal. If it touches a user's data, also test that another user cannot reach it.
 6. **Run every check** the project has.
 7. **Correct the documentation** that is no longer true.

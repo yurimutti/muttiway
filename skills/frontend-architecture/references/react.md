@@ -9,12 +9,19 @@ Where the [frontend conventions](../SKILL.md) live in a React app. Paths are ins
 | Facades | `libs/<library>.ts`, one per third-party client library |
 | Server-state cache | `query/` creates the query client. A domain's queries, and its mapping from data names to screen names, are in `<domain>/queries.ts`. |
 | URL state | A schema in `<domain>/filters.ts`, applied by the route |
-| Client-only state | A module-level store for what outlives every screen. A store per instance, reached through a `use-*.ts` hook, for what several components of one screen share. |
-| Forms | The form library holds the values. The validation schema is built inside the component, so its messages are translated. |
-| Messages | `i18n/` and `locales/`. A message is declared in the file that uses it. |
-| App frame | `app-shell/`. Structure enters a layout through a slot, and content through children. |
+| Client-only state | A module-level store for what outlives every screen, such as a preference. A store per instance for what belongs to one screen but to more than one component in it, reached through the domain's `use-*.ts` hook: a component never imports the store or the state library. Use the second only when a `useState` would have to be passed down the tree. |
+| Forms | The form library holds the values. The validation schema is built inside the component, so its messages are translated. A field shows its errors through the UI library's error component, which receives all of them. |
+| Messages | `i18n/` and `locales/`. A message is declared in the file that uses it. `aria-label`, `title` and `placeholder` are messages too. Numbers and dates are formatted by the locale. Extract the catalogue after touching copy. |
 | Tests | `<domain>/tests/`. Shared render helpers and network handlers are in `test/`. |
 | Shared components and tokens | `libs/ui`, outside the app. The app declares no theme. |
+
+## Inside a component
+
+- Two things never enter a store: data a query already owns, and a result another owner produced. Either would make one fact answerable from two places.
+- A query that several parts of a screen read is subscribed to by each consumer, with the `select` that names what it draws. Never once at the top and passed down.
+- An event handler stays inline only while it does one thing. When it reads a second value, awaits or branches, it becomes a named `handleXxx` function.
+- Optional content is `condition && <Component />`. Exclusive branches are two explicit conditions, `{ok && <A />}` beside `{!ok && <B />}`. No nested ternary in JSX. A conditional that produces a value is a named function with early returns.
+- Tailwind: token utilities only. No arbitrary value, no `dark:` in a screen, and no class built by concatenation, because Tailwind reads the source as text.
 
 ## Enforced by
 

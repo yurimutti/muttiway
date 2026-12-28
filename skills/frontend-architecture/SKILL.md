@@ -9,15 +9,16 @@ description: Where code belongs in a frontend and what may depend on what, in an
 
 - Organise source by what the code does: one folder per business domain, named for the user's job. Never by technical type, so there are no `components`, `hooks`, `utils` or `shared` folders.
 - Infrastructure that several domains use is a folder of its own, named for what it does, such as `api` or `query`.
-- Each folder exposes one public entry point. Code outside imports only that.
-- Keep routing separate from business logic. A route file composes screens and holds no rules.
+- Each folder exposes one public entry point. Code outside imports only that. A folder inside a domain is internal: its entry point is a contract toward its domain, not toward the app.
+- Keep routing separate from business logic. A route file composes screens and holds no rules. Work a route exists to do starts when the route loads, not in an effect after the screen renders.
 - Configure the API client in one place. A domain reaches the network only through it.
-- The type the server exports is the API contract. Do not validate a response a second time.
+- The type the server exports is the API contract. Do not validate a response a second time. Where a shape must be declared again, tie the copy to the contract's type, so a drift fails the type check.
 - Import a third-party client library through one facade file, so a version bump or a swap touches one file. A facade holds no business logic.
-- Each kind of state has one owner, and owners do not overlap: data from the API in the server-state cache, selection and filters in the URL, client-only state that several components of a screen share in a store, and what dies with a component inside it. Derive a value instead of keeping a second copy.
+- Each kind of state has one owner, and owners do not overlap: data from the API in the server-state cache, selection and filters in the URL, client-only state that several components of a screen share in a store, and what dies with a component inside it. Derive a value instead of keeping a second copy: nothing is copied from the server-state cache into a store, and no effect keeps two copies in step.
 - Data keeps the domain's name. Screens, routes and folders are named after the user's job. One file per domain maps one vocabulary to the other.
-- Shared presentational components live in the shared UI library. It owns the design tokens and depends on no business domain, data or route.
-- Before writing a component, look for one in the UI library, then a combination of those, then the component registry. A new one starts beside the screen that uses it.
+- Shared presentational components live in the shared UI library. It owns the design tokens and depends on no business domain, data or route. A screen styles with those tokens only. A one-off value in a screen means a token is missing.
+- Structure enters a layout through a slot, and content through children. A screen returns content and never positions itself.
+- Before writing a component, look for one in the UI library, then a combination of those, then the component registry. The **ui-before-you-build** skill has the full order.
 - No literal text in a screen. Every string a user reads goes through the message catalogue.
 - A screen that asks for data shows four states: loading, error, empty and data.
 - Colocate tests with the behaviour they verify. A test acts as the user would and replaces the network at the boundary, never one of the app's own modules.
@@ -30,6 +31,6 @@ Use official skills and version-matched documentation for how a framework or a l
 ## References
 
 - [React](references/react.md): where each convention lives in a React app.
-- [TanStack Start](references/tanstack-start.md): what the framework changes.
+- [TanStack Start](references/tanstack-start.md): what the framework adds.
 
 In another framework, apply the conventions and use that framework's native structure for routing and state. Do not reproduce React.

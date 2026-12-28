@@ -38,7 +38,7 @@ description: Where each kind of project knowledge is written here, covering Diá
 
 - A procedure that applies only to some tasks is a skill, `.agents/skills/<name>/SKILL.md`, with `name` and `description` in its front matter. The description says when to use it.
 - `.claude/skills/<name>` and `.cursor/skills/<name>` are symbolic links to `../../.agents/skills/<name>`. The content exists once.
-- `tests/agent-guidance.test.ts` checks the names, the descriptions, the local links and the symbolic links.
+- A test checks the names, the descriptions, the local links and the symbolic links. `assets/agent-guidance.test.ts` is that test for Vitest, placed in the root `tests/`.
 - For how a library works, point to its own documentation or official skill. Do not restate it.
 
 ## Rules

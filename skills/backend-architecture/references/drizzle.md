@@ -12,6 +12,8 @@ Where the [backend conventions](../SKILL.md) live when persistence is Drizzle on
 - A business module imports types from `libs/infra/db`, never a query. The composition root passes each query to the use case that declared the need.
 - A query is tested in `libs/infra/db/tests/` against an in-memory Postgres with the real migrations, from `libs/test-utils`.
 - Nothing outside `libs/infra/db` imports Drizzle or writes SQL.
+- `$type<>()` on a column and `sql<T>` on a projection are compile-time claims. A `jsonb` column a caller reads inside, or a `text` column that holds a closed set with no constraint behind it, is `unknown` until the module that owns the concept validates it.
+- A database enum is derived from the options of the schema that validates it, and a test in `libs/infra/db/tests/` compares the two.
 
 ## Official guidance
 

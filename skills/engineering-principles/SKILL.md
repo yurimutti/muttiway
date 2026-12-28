@@ -1,6 +1,6 @@
 ---
 name: engineering-principles
-description: The principles and working rules behind every other skill here, for any language or framework, including how to reuse a library's official guidance instead of restating it. Use before designing or reviewing a project, when applying this way of working to another stack, or when two good options conflict.
+description: Engineering principles and working rules for any language or framework, including how to build on a library's official skill and documentation instead of restating or replacing them. Use before designing or reviewing a project, when working in a stack that has no convention written for it, or when two good options conflict.
 ---
 
 # Engineering principles
@@ -23,11 +23,12 @@ They hold in any language and framework.
 
 ## Reuse the ecosystem
 
-A library teaches how to use its API. These skills teach where, when and under which conventions to use it in a project.
+A library teaches how to use its API. A project's conventions say where, when and under which rules to use it. The conventions complement the ecosystem's standards. They never replace them.
 
-- For how a framework or a library works, the source of truth is its official skill, its version-matched documentation and its native conventions. Look inside the installed package first, then in its repository, then on its website.
-- Do not restate that guidance in a project's documents or skills. Link to it.
-- Do not write a wrapper, an abstraction or a tool for a problem the ecosystem already solves well.
+- For how a framework or a library works, the source of truth is its official skill, its version-matched documentation and its native conventions. Look in this order: inside the installed package, in its repository, on its website.
+- When official guidance and a convention disagree about how to call an API, the official guidance wins. When they disagree about where code lives or what may depend on what, the convention wins.
+- Do not restate official guidance in a project's documents or skills. Link to it.
+- Do not write a wrapper, an abstraction or a tool for a problem the ecosystem already solves well. Use the framework's own generator, router, injection and configuration.
 - A skill is a set of instructions an agent will follow. Read one before installing it, and commit it with the project.
 
 ## While working
