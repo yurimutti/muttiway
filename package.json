@@ -1,6 +1,31 @@
 {
   "name": "muttiway",
+  "version": "0.1.0",
   "private": true,
+  "description": "Opinionated engineering toolkit for AI coding agents.",
+  "license": "MIT",
+  "repository": "github:yurimutti/muttiway",
   "type": "module",
-  "engines": { "node": ">=24" }
+  "bin": {
+    "muttiway": "dist/create.js"
+  },
+  "files": [
+    "dist",
+    "starters"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "lockfiles": "node scripts/lockfiles.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "handlebars": "^4.7.10",
+    "typescript": "^7.1.2"
+  }
 }
