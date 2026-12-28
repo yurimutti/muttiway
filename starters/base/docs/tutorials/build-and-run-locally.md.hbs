@@ -3,7 +3,9 @@
 In this tutorial, you will start Acme on your computer using host
 development processes and a PostgreSQL container. When you finish, the
 API and database will be running and ready for development.
+{{#if frontend}}
 So will the web application.
+{{/if}}
 
 ## Before you begin
 
@@ -118,6 +120,7 @@ You now have evidence that the main services are working:
 - PostgreSQL reports healthy in Docker Compose.
 - The API readiness endpoint returns `"status":"ready"`.
 
+{{#if frontend}}
 ## 8. Start and open the web application
 
 In another terminal, start the web application:
@@ -132,6 +135,7 @@ Open <http://localhost:5173> in a browser.
 
 **Checkpoint:** The browser shows the Acme tasks screen.
 
+{{/if}}
 For other ways to run the processes, including the Dev Container, see
 [Run Acme locally](../how-to/run-locally.md).
 

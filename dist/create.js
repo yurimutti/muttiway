@@ -6132,6 +6132,7 @@ var context = {
   backend: Boolean(backend),
   database: Boolean(database),
   fullstack: Boolean(frontend && backend),
+  capture: Boolean(site && backend),
   vite: frontend === "vite",
   nextjs: frontend === "nextjs",
   tanstackStart: frontend === "tanstack-start",
@@ -6173,7 +6174,9 @@ for (const entry of walk().toReversed()) {
 for (const entry of walk()) {
   if (entry.name !== "package.json") continue;
   const file = path.join(entry.parentPath, entry.name);
-  const packageJson = JSON.parse(fs.readFileSync(file, "utf8"));
+  const packageJson = JSON.parse(
+    fs.readFileSync(file, "utf8").replaceAll(/,(\s*[}\]])/g, "$1")
+  );
   for (const group of ["dependencies", "devDependencies"]) {
     if (!packageJson[group]) continue;
     packageJson[group] = Object.fromEntries(

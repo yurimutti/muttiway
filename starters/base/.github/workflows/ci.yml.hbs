@@ -8,7 +8,7 @@ on:
 # A newer push makes the older run pointless. Agents and humans both push
 # in quick succession; paying for superseded runs helps neither.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: $\{{ github.workflow }}-$\{{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -54,8 +54,8 @@ jobs:
         if: github.event_name == 'pull_request'
         run: >
           pnpm exec commitlint
-          --from ${{ github.event.pull_request.base.sha }}
-          --to ${{ github.event.pull_request.head.sha }}
+          --from $\{{ github.event.pull_request.base.sha }}
+          --to $\{{ github.event.pull_request.head.sha }}
           --verbose
 
   # The slow, honest one: real migrations over PGlite. Nothing is mocked
@@ -76,6 +76,7 @@ jobs:
       - name: Build
         run: pnpm build
 
+{{#if frontend}}
   # The browser one: a real Chromium running the web app. Only the HTTP the
   # screen reads is staged, so it needs no service container.
   tasks-e2e:
@@ -98,6 +99,7 @@ jobs:
           name: playwright-tasks
           path: .playwright/test-results
           if-no-files-found: ignore
+{{/if}}
 
   # PGlite stands in for Postgres everywhere else. This runs the database
   # suite on the postgres-js driver, against the Postgres the compose file

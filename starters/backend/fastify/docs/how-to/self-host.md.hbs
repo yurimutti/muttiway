@@ -26,10 +26,12 @@ This is the origin the **browser** uses, and CORS compares it exactly — a
 request from an origin that is not trusted gets no permission to read the
 answer. Two ways to meet that in practice:
 
+{{#if frontend}}
 - Developing with `pnpm dev`? The browser is on the Vite server
   (`http://localhost:5173`, which proxies `/api` onto the API), so that
   is the base URL — not the API's own port. `127.0.0.1:5173` is a
   _different_ origin from `localhost:5173`; pick one and stay on it.
+{{/if}}
 - A separate web origin in front of the API? List it in
   `ACME_TRUSTED_ORIGINS` (comma-separated). Otherwise only the base
   URL's own origin is trusted.

@@ -12,13 +12,17 @@ thing it is meant to be checking.
 |              | The seam a test controls | What it is allowed to know          |
 | ------------ | ------------------------ | ----------------------------------- |
 | **Backend**  | an HTTP request          | the database                        |
+{{#if frontend}}
 | **Frontend** | an HTTP response         | the rendered page, and nothing else |
+{{/if}}
 
 Backend tests own the whole process, so they use the real one: real
 migrations on PGlite.
+{{#if frontend}}
 Frontend tests cannot own a server, so they own the
 network instead — and in exchange they give up looking inside the
 component.
+{{/if}}
 
 ## Before creating test infrastructure
 
@@ -49,10 +53,12 @@ directory; do not use `__fixtures__` or a `.fixture` suffix.
 Root `tests/` is only for repository-owned checks with no package owner. Root
 `e2e/` is only for `*.spec.ts` flows that compose multiple apps or libraries and
 verify Acme as a whole: `e2e/*.spec.ts` is Vitest over `apps/server`.
+{{#if frontend}}
 `e2e/tasks/` is Playwright over a real browser.
 What belongs in the browser suite is what only a browser can answer, not
 behaviour a `web` jsdom test can already pin.
-{{#if site}}
+{{/if}}
+{{#if capture}}
 `e2e/capture/` is Playwright too: it takes the public site's screenshots.
 {{/if}}
 Static import and dependency
@@ -81,6 +87,7 @@ Rules that have each cost this repository a bug:
 - **Never reach past the route** to assert on a table when the response
   already carries the fact.
 
+{{#if frontend}}
 ## Frontend
 
 Render the screen, act like a person, read what appeared.
@@ -165,14 +172,19 @@ time and say why in a `// Why:` line.
 Library unmounts what you rendered. Add anything new that outlives a test
 to that file rather than to each test.
 
+{{/if}}
 ## Running
 
 ```bash
 pnpm test                                   # unit and integration projects
 pnpm e2e                                    # only cross-app acceptance flows
+{{#if frontend}}
 pnpm e2e:tasks                              # browser suite
+{{/if}}
 pnpm exec vitest run --project server       # one backend project
+{{#if frontend}}
 pnpm exec vitest run --project web          # apps/web
+{{/if}}
 ```
 
 ## Before you call it covered

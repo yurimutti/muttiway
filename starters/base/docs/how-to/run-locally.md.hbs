@@ -17,13 +17,17 @@ pnpm dev         # every app, all watching
 {{#if site}}
 The public site is independent on `:3001`.
 {{/if}}
+{{#if frontend}}
 The web app proxies `/api` to the API, so the browser only ever talks to
 `:5173`.
+{{/if}}
 
 Run them apart when you want quieter output, or only need one:
 
 ```bash
+{{#if frontend}}
 pnpm dev:web      # Vite on :5173
+{{/if}}
 {{#if site}}
 pnpm dev:site     # Next.js on :3001
 {{/if}}

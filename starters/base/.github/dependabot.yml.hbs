@@ -21,12 +21,14 @@ updates:
       tanstack:
         patterns:
           - "@tanstack/*"
+{{#if frontend}}
       # @lingui/react pins its own @lingui/core exactly, so a PR that
       # bumps one package alone lands two copies of the I18n class and
       # fails typecheck. The family only merges together.
       lingui:
         patterns:
           - "@lingui/*"
+{{/if}}
 
 {{#if site}}
     ignore:

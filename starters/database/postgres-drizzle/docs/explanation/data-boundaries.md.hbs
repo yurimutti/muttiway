@@ -40,7 +40,9 @@ Four cases, in the order to test them. They are the sharing rule from
    `libs/tasks`'s module root.
 4. **It is a wire format** → the app that owns the transport. `apps/server`
    owns `Date → ISO`.
+{{#if frontend}}
    `apps/web` owns `Intl` formatting.
+{{/if}}
 
 There is no fifth case. In particular there is **no global mapper layer, no
 `domain/`, no repository per entity, and no `toDto`/`fromDto` pair** — see

@@ -26,10 +26,12 @@ Turbo's `//#<task>` form because they do not belong to a workspace.
 The public site adds a `lighthouse` task. Its test depends on its build, and
 Lighthouse depends on the site test.
 {{/if}}
+{{#if frontend}}
 A frontend app's typecheck depends on its
 own build because the framework generates types consumed by compilation.
 These dependencies express required inputs, not preferred visual ordering.
 
+{{/if}}
 Packages are consumed as source, with no build step in between, so `test`,
 `typecheck` and `build` depend on `transit`: a task with no script that only
 links each package to the ones it depends on. A change in a library then
@@ -39,7 +41,9 @@ invalidates the cached results of everything that imports it.
 
 Turbo caches finite tasks unless the graph says otherwise. Ordinary build
 output is `dist/**`.
+{{#if frontend}}
 The web app adds its generated `src/routeTree.gen.ts`.
+{{/if}}
 {{#if site}}
 The site overrides that with `.next/**` and `out/**`.
 Lighthouse is uncached, since a replayed measurement measures nothing, and
@@ -56,7 +60,9 @@ cacheable.
 Environment variables that can change a task result belong in that task's
 `env` inputs. The current graph declares database inputs for database-backed
 tests.
+{{#if frontend}}
 It declares Lingui inputs for the frontend tests.
+{{/if}}
 Add an input only when the
 task actually reads it; do not copy a broad environment list across tasks.
 
@@ -76,8 +82,10 @@ in `docs/how-to/verify-a-change.md`.
 
 CI uses affected-package selection only where skipping unaffected work is part
 of that workflow's contract.
+{{#if frontend}}
 React Doctor uses `turbo ls --affected` to choose
 among the React workspaces.
+{{/if}}
 {{#if site}}
 Site quality selects with `git diff`
 pathspecs instead: `--affected` also selects dependents and treats any root file

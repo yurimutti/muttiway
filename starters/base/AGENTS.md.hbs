@@ -18,14 +18,18 @@ abstraction for a hypothetical provider.
 
 ```text
 apps/server       Fastify HTTP composition root
+{{#if frontend}}
 apps/web          TanStack Start product SPA
+{{/if}}
 {{#if site}}
 apps/site         Next.js static public site
 {{/if}}
 
 libs/tasks        the task record: create, list and complete
 libs/infra        db and logger
+{{#if frontend}}
 libs/ui           shared design system
+{{/if}}
 libs/fixtures     pure test data
 libs/test-utils   shared test harness
 ```
@@ -238,7 +242,9 @@ API shapes.
 
 Always-relevant subtree rules belong in the nearest `AGENTS.md`:
 
+{{#if frontend}}
 - `apps/web/AGENTS.md` — frontend slices, state, i18n, routing, and rendering.
+{{/if}}
 {{#if site}}
 - `apps/site/AGENTS.md` — static public-site boundary.
 {{/if}}
@@ -246,7 +252,9 @@ Always-relevant subtree rules belong in the nearest `AGENTS.md`:
 - `libs/<module>/AGENTS.md` — one per business module (`tasks`) — what it
   owns, its `index.ts` surface, and its cross-module dependency edges.
 - `libs/infra/AGENTS.md` — technical adapters and portability.
+{{#if frontend}}
 - `libs/ui/AGENTS.md` — design-system ownership.
+{{/if}}
 
 Task-dependent procedures live under `.agents/skills/`:
 

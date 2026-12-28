@@ -13,8 +13,12 @@ pnpm fmt:check    # oxfmt
 pnpm knip         # unused files, exports and dependencies
 pnpm test         # unit and integration projects
 pnpm e2e          # cross-system acceptance flows
+{{#if frontend}}
 pnpm e2e:tasks    # the browser suite: the real web app in a real Chromium
+{{/if}}
+{{#if frontend}}
 pnpm build        # when an app with a build step moved
+{{/if}}
 ```
 
 `pnpm check` runs typecheck, lint, architecture and knip together — the fast static
@@ -41,10 +45,14 @@ repository checks. The root
 - Every `libs/*` and `libs/infra/*` library, plus `apps/server`, over
   PGlite with the real migrations: nothing is mocked away.
 - **`root`** — `tests/`: repository-owned checks that belong to no workspace.
+{{#if frontend}}
 - **`ui`** — `libs/ui` alone, jsdom + Testing Library, no Lingui
   transform.
+{{/if}}
+{{#if frontend}}
 - **`web`** — `apps/web` alone, because it compiles Lingui macros and
   needs its own transform.
+{{/if}}
 {{#if site}}
 - **`site`** — `apps/site` alone, with the same Lingui transform and its
   Next.js landing composition.
@@ -56,13 +64,14 @@ project name — `server`, `root`, and so on).
 `pnpm e2e` runs only `e2e/*.spec.ts`. These flows live at the repository
 root because they verify the system as a whole, not one package.
 
+{{#if frontend}}
 `pnpm e2e:tasks` is the other kind: Playwright drives a real Chromium over
 `e2e/tasks/`, with only the HTTP the screens read staged in the browser. It
 needs no database and no API process — `vite dev` serves the app.
 `pnpm exec playwright test --project=tasks -g "<name>"` runs one case, and a
 failure leaves a trace and a screenshot under `.playwright/test-results`
 (`pnpm exec playwright show-trace <path>`).
-{{#if site}}
+{{#if capture}}
 The other Playwright project,
 `site-capture`, is the landing screenshot and stays manual.
 {{/if}}
@@ -72,6 +81,8 @@ answers the network, so a test there exercises the app's own fetch rather
 than a client written to be testable. What to reach for, and what never
 to assert on, is `docs/how-to/write-a-test.md`.
 
+{{/if}}
+{{#if frontend}}
 ## Typecheck the workspace you touched
 
 The root `tsc --noEmit` covers the workspace, but an app or library with its own
@@ -80,7 +91,9 @@ that matches the app itself compiles zero files, and the root pass says
 nothing. When you change one app or library:
 
 ```bash
+{{#if frontend}}
 cd apps/web && pnpm exec tsc --noEmit
+{{/if}}
 {{#if site}}
 cd apps/site && pnpm exec tsc --noEmit
 {{/if}}
@@ -91,7 +104,9 @@ cd apps/site && pnpm exec tsc --noEmit
 Any `msg` string added, changed or removed:
 
 ```bash
+{{#if frontend}}
 pnpm --filter @acme/web i18n:extract
+{{/if}}
 {{#if site}}
 pnpm --filter @acme/site i18n:extract
 {{/if}}
@@ -100,6 +115,7 @@ pnpm --filter @acme/site i18n:extract
 Commit the `.po` files with the change. A catalogue that drifts from the
 source is a translation nobody can finish.
 
+{{/if}}
 ## If you touched the backend
 
 The api image **copies the source in**. A code change does not

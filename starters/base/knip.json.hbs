@@ -1,15 +1,18 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+{{#if frontend}}
   // TanStack Router consumes each file-route `Route` export by filename
   // convention during Vite route generation; there is no normal import edge.
   "ignoreIssues": {
     "apps/web/src/routes/**/*.tsx": ["exports"]
   },
+{{/if}}
   "workspaces": {
     ".": {
       // oxlint loads the comments rule from a path in .oxlintrc.json.
       "entry": ["tools/*.ts", "tests/**/*.test.ts", "e2e/**/*.ts"]
     },
+{{#if frontend}}
     // Routes are real entry points the router finds on the filesystem, not
     // through an import — the gitignored, generated `routeTree.gen` import
     // is unresolved in CI, so without this every screen reads as dead.
@@ -17,6 +20,7 @@
       "entry": ["src/routes/**/*.tsx", "lingui.config.ts", "**/*.test.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx,css}"]
     },
+{{/if}}
 {{#if site}}
     "apps/site": {
       "entry": [

@@ -24,10 +24,12 @@
       "dependsOn": ["transit"],
       "env": ["DATABASE_URL"]
     },
+{{#if frontend}}
     "@acme/web#test": {
       "dependsOn": ["transit"],
       "env": ["LINGUI_CONFIG"]
     },
+{{/if}}
 {{#if site}}
     "@acme/site#test": {
       "dependsOn": ["transit", "@acme/site#build"],
@@ -42,9 +44,11 @@
     "typecheck": {
       "dependsOn": ["transit"]
     },
+{{#if frontend}}
     "@acme/web#typecheck": {
       "dependsOn": ["transit", "@acme/web#build"]
     },
+{{/if}}
 {{#if site}}
     "@acme/site#typecheck": {
       "dependsOn": ["transit", "@acme/site#build"]
@@ -56,6 +60,7 @@
       "dependsOn": ["transit"],
       "outputs": ["dist/**"]
     },
+{{#if frontend}}
     "@acme/web#build": {
       "dependsOn": ["transit"],
       // The router writes the route tree during the build, and typecheck
@@ -63,6 +68,7 @@
       // file to read.
       "outputs": ["dist/**", "src/routeTree.gen.ts"]
     },
+{{/if}}
 {{#if site}}
     "@acme/site#build": {
       "dependsOn": ["transit"],
