@@ -4,16 +4,16 @@ Where the [frontend conventions](../SKILL.md) live in a React app. Paths are ins
 
 | Convention | Place |
 | --- | --- |
-| A domain | `<domain>/`, with `index.ts` as its entry point. Screens are `.tsx`. A `.ts` module imports no React. |
+| A domain | `<domain>/`, with `index.ts` as its entry point. Screens are `.tsx`. A `.ts` module imports no React, unless it is a `use-*.ts` hook. A type-only import does not count. |
 | API client | `api/`. `index.ts` creates the client and exports the response types. `errors.ts` classifies failures. |
 | Facades | `libs/<library>.ts`, one per third-party client library |
 | Server-state cache | `query/` creates the query client. A domain's queries, and its mapping from data names to screen names, are in `<domain>/queries.ts`. |
 | URL state | A schema in `<domain>/filters.ts`, applied by the route |
-| Client-only state | A module-level store for what outlives every screen, such as a preference. A store per instance for what belongs to one screen but to more than one component in it, reached through the domain's `use-*.ts` hook: a component never imports the store or the state library. Use the second only when a `useState` would have to be passed down the tree. |
+| Client-only state | A module-level store for what outlives every screen, such as a preference. A store per instance for what belongs to one screen but to more than one component in it, reached through the domain's `use-*.ts` hook: a component never imports the store or the state library. That hook is the React boundary and nothing else: no state of its own, no synchronising effect, no task to run. Use the second only when a `useState` would have to be passed down the tree. |
 | Forms | The form library holds the values. The validation schema is built inside the component, so its messages are translated. A field shows its errors through the UI library's error component, which receives all of them. |
 | Messages | `i18n/` and `locales/`. A message is declared in the file that uses it. `aria-label`, `title` and `placeholder` are messages too. Numbers and dates are formatted by the locale. Extract the catalogue after touching copy. |
-| Tests | `<domain>/tests/`. Shared render helpers and network handlers are in `test/`. |
-| Shared components and tokens | `libs/ui`, outside the app. The app declares no theme. |
+| Tests | `<domain>/tests/`. Shared render helpers and network handlers are in `test/`. One helper mounts the route tree in a memory router, for a screen. Another renders a piece that takes everything as props. |
+| Shared components and tokens | `libs/ui`, outside the app. The app declares no theme. React and React DOM are peer dependencies of the library. |
 
 ## Inside a component
 
@@ -25,7 +25,7 @@ Where the [frontend conventions](../SKILL.md) live in a React app. Paths are ins
 
 ## Enforced by
 
-- dependency-cruiser: a domain is imported only through `index.ts`, a facade is the only importer of its library, and a `.ts` module in a domain stays React-free.
+- dependency-cruiser: a domain is imported only through `index.ts`, a facade is the only importer of its library, and a `.ts` module in a domain that is not a `use-*.ts` hook stays React-free.
 - `src/tests/structure.test.ts`: the folder rules.
 
 ## Official guidance

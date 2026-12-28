@@ -1,15 +1,15 @@
 ---
 name: frontend-architecture
-description: Where code belongs in a frontend and what may depend on what, in any framework, covering domains with one public entry point, routing apart from business logic, one API client, one owner per kind of state, a shared presentational UI library and tests beside the behaviour. It does not teach a framework or a library. Its references say where each convention lives in React, Vite, Next.js and TanStack Start. Use when adding or reviewing a screen, a domain, state, data access, a shared component or a frontend test.
+description: Where code belongs in a frontend and what may depend on what, in any framework, covering domains with one public entry point, routing apart from business logic, one API client, one owner per kind of state, a shared presentational UI library and tests beside the behaviour. It does not teach a framework or a library. Its references say where each convention lives in React and in TanStack Start. Use when adding or reviewing a screen, a domain, state, data access, a shared component or a frontend test.
 ---
 
 # Frontend architecture
 
 ## Conventions
 
-- Organise source by what the code does: one folder per business domain, named for the user's job. Never by technical type, so there are no `components`, `hooks`, `utils` or `shared` folders.
-- Infrastructure that several domains use is a folder of its own, named for what it does, such as `api` or `query`.
-- Each folder exposes one public entry point. Code outside imports only that. A folder inside a domain is internal: its entry point is a contract toward its domain, not toward the app.
+- Organise source by what the code does: one folder per business domain, named for the user's job. Never by technical type, so there are no `components`, `hooks`, `stores`, `services`, `helpers`, `utils` or `shared` folders.
+- Infrastructure that several domains use is a folder of its own, named for what it does, such as `api` or `query`. It never imports a domain.
+- Each folder exposes one public entry point. Code outside imports only that. A folder inside a domain is internal: its entry point is a contract toward its domain, not toward the app. A file that sibling folders of a domain share sits at their common ancestor, not inside whichever one declared it first.
 - Keep routing separate from business logic. A route file composes screens and holds no rules. Work a route exists to do starts when the route loads, not in an effect after the screen renders.
 - Configure the API client in one place. A domain reaches the network only through it.
 - The type the server exports is the API contract. Do not validate a response a second time. Where a shape must be declared again, tie the copy to the contract's type, so a drift fails the type check.
@@ -34,3 +34,5 @@ Use official skills and version-matched documentation for how a framework or a l
 - [TanStack Start](references/tanstack-start.md): what the framework adds.
 
 In another framework, apply the conventions and use that framework's native structure for routing and state. Do not reproduce React.
+
+In a project that already has another structure, keep it. Apply the conventions that fit inside it, and say which ones did not apply. Propose a change of structure. Do not make one to add a screen.

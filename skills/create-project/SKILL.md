@@ -18,11 +18,11 @@ Ask only what is missing:
 
 A proof of concept, an MVP and a product start the same way. The conventions do not change with size.
 
-**Finished when** the user has confirmed the answers and the folder.
+**Finished when** the user has confirmed the answers and the folder. When nobody can answer, take the request as the shape, decide the rest by the conventions, and list each decision in the final report.
 
 ## 2. Generate with the official tools
 
-Create each part with its framework's own generator, in its current version, and each shared configuration with the tool's own `init` command. Read the generator's options before running it, and prefer its minimal output to a demo.
+Create each part with its framework's own generator, in its current version, and each shared configuration with the tool's own `init` command where it has one. Where a skill ships a configuration as an asset, copy the asset. A part with no generator that fits is written from the conventions. Read the generator's options before running it, and prefer its minimal output to a demo.
 
 When the project has more than one part, or will have, make it one repository with the apps and libraries apart. The **monorepo** skill has the layout.
 
@@ -39,7 +39,9 @@ Move and wire what was generated. Do not rewrite it.
 | Where frontend code belongs | The **frontend-architecture** skill |
 | Which checks exist, hooks and CI | The **code-quality** skill |
 | README, `AGENTS.md` and `docs/` | The **project-docs** skill |
+| A component or a screen state | The **ui-before-you-build** skill |
 | The files of a public repository | The **open-source-repository** skill |
+| The principles behind all of them | The **engineering-principles** skill |
 
 Add a check with the rule it protects, and break the code once to watch it fail.
 

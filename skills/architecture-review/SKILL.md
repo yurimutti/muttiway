@@ -1,13 +1,13 @@
 ---
 name: architecture-review
-description: Reviews or places behaviour for ownership, dependency direction, cohesion, unnecessary abstraction and boundary drift, in any stack. Use before moving code, adding a route, creating a package or a shared abstraction, changing which layer owns a behaviour, or deciding where a data conversion belongs.
+description: Reviews or places behaviour for ownership, dependency direction, cohesion, unnecessary abstraction and boundary drift, in any stack. Use before moving code, creating a package or a shared abstraction, changing which layer owns a behaviour, or deciding where a data conversion belongs.
 ---
 
 # Review architecture and place behaviour
 
 Reconstruct the live behaviour and its invariants before judging its shape. Documents explain intent. The current imports, tests, schema and execution paths decide what exists.
 
-Read the project's nearest `AGENTS.md`, its architecture document and its import rules first. They win over this skill.
+Read the project's nearest `AGENTS.md`, its architecture document and its import rules first, where they exist. They win over this skill.
 
 ## Review a boundary
 
@@ -54,4 +54,4 @@ Do not answer either question with a global mapper layer, a `domain/` folder, or
 ## While reviewing
 
 - Do not change behaviour inside a readability refactor. Report a proven bug apart, with the smallest correction and a test that observes it.
-- Finish by running the project's import-rule check. A boundary that no check protects is a finding.
+- Finish by running the project's import-rule check. A structural boundary that no check protects is a finding. A boundary about intent belongs in the nearest `AGENTS.md` and is held by review: a rule that approximates it is also a finding.

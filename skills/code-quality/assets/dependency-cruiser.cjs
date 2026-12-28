@@ -28,6 +28,8 @@ module.exports = {
   forbidden: [
     {
       name: "no-libs-to-apps",
+      comment:
+        "A library is imported and an app is deployed: dependencies point from apps to libraries, never back.",
       severity: "error",
       from: {
         path: `^libs/(?:${businessModules}|infra|ui/src)/`,
@@ -37,6 +39,8 @@ module.exports = {
     },
     {
       name: "no-fastify-outside-server",
+      comment:
+        "The HTTP framework, the RPC layer and the container are transport and wiring. They stay in the app, so a business module or an infra library runs without them.",
       severity: "error",
       from: {
         path: `^libs/(?:${businessModules}|infra)/`,
@@ -53,6 +57,8 @@ module.exports = {
     },
     {
       name: "no-infra-to-modules",
+      comment:
+        "Infra owns a technical mechanism and knows no business vocabulary. A module depends on infra, never the reverse.",
       severity: "error",
       from: { path: "^libs/infra/", pathNot: testPath },
       to: { path: `^libs/(?:${businessModules})/` },
@@ -60,7 +66,7 @@ module.exports = {
     {
       name: "routes-no-direct-infra",
       comment:
-        "A route is transport wiring, not a data client. Persistence belongs to the business-module slice the route invokes (or to the composition root — deps.ts/main.ts/server.ts — for wiring). Intended flow: route -> module slice -> infra, never route -> infra directly.",
+        "A route is transport wiring, not a data client. Persistence belongs to the business-module slice the route invokes (or to the composition root, src/composition/, for wiring). Intended flow: route -> module slice -> infra, never route -> infra directly.",
       severity: "error",
       from: { path: "^apps/server/src/routes/", pathNot: testPath },
       to: { path: "^libs/infra/" },
@@ -89,6 +95,8 @@ module.exports = {
     },
     {
       name: "no-cross-app-runtime-imports",
+      comment:
+        "Apps are deployed apart. One never runs another's code.",
       severity: "error",
       from: { path: "^apps/([^/]+)/" },
       to: {
@@ -99,6 +107,8 @@ module.exports = {
     },
     {
       name: "no-cross-app-type-imports",
+      comment:
+        "The only type an app takes from another is the API contract, and only the frontend's API client file takes it.",
       severity: "error",
       from: {
         path: "^apps/([^/]+)/",
@@ -112,6 +122,8 @@ module.exports = {
     },
     {
       name: "web-uses-only-server-api-contract",
+      comment:
+        "The frontend's API client imports one thing from the server: the type of the API contract, exported by server.ts.",
       severity: "error",
       from: { path: "^apps/web/src/api/index[.]ts$" },
       to: {
@@ -141,21 +153,27 @@ module.exports = {
         pathNot: testPath,
       },
       to: {
-        path: `^libs/(?:${businessModules})/[^/]+/[^/]+/`,
-        pathNot: [`^libs/$1/$2/`, `^libs/(?:${businessModules})/[^/]+/index[.]ts$`],
+        path: `^libs/(?:${businessModules})/[^/]+/`,
+        pathNot: `^libs/$1/$2/`,
       },
     },
     {
       name: "area-contracts-stay-react-free",
+      comment:
+        "A .ts module inside a domain is domain logic — a query, a store, a policy — and stays runnable without React; only a use-*.ts hook file reaches for it. A type-only import compiles away and does not count. The screens are .tsx, which this rule leaves alone.",
       severity: "error",
       from: {
         path: "^apps/web/src/[^/]+/[^/]+[.]ts$",
         pathNot: [
           "^apps/web/src/(?:api|i18n|routes|test)/",
+          "(?:^|/)use-[^/]+[.]ts$",
           testPath,
         ],
       },
-      to: { path: [externalPackage("react"), externalPackage("react-dom")] },
+      to: {
+        path: [externalPackage("react"), externalPackage("react-dom")],
+        dependencyTypesNot: ["type-only"],
+      },
     },
     {
       name: "web-vertical-index-only",
@@ -204,6 +222,8 @@ module.exports = {
     },
     {
       name: "no-circular-dependencies",
+      comment:
+        "A cycle between production files makes load order decide behaviour. Type-only cycles compile away and do not count.",
       severity: "error",
       from: { path: productionSource, pathNot: testPath },
       to: {

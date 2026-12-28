@@ -7,23 +7,29 @@ description: Where code belongs in a backend and what may depend on what, in any
 
 ## Conventions
 
-- Business code lives in modules, one per vocabulary. Each use case has its own folder. There are no `controllers`, `services`, `repositories` or `utils` folders: a folder is named for what the code does.
-- A use case is a plain function, `useCase(deps, input)`. It declares the functions it needs as narrow types of its own. It never receives the database, the framework or a container.
+- Business code lives in modules, one per vocabulary. Each use case has its own folder, which holds whatever that behaviour needs: one file for a simple read, several for a complex process. There is no mandatory template inside it, and a richer pattern is earned by observed complexity. There are no `controllers`, `services`, `repositories`, `use-cases`, `core`, `common`, `shared` or `utils` folders: a folder is named for what the code does.
+- A use case is a plain function, `useCase(deps, input)`. It declares the functions it needs as narrow types of its own, gathered in one `deps` object. It never receives the framework or a container, and it never imports a query: each query reaches it as a declared dependency. When several writes must happen together, it declares a transaction dependency and passes the transaction it receives to the queries that take one.
 - Repeating a dependency's type in each use case that needs it is expected. Repeating its implementation is not.
-- A use case returns a named outcome for every result the caller can act on, refusals included. Bugs and outages throw, and the client sees only a generic error.
-- Everything that knows the database lives in one infra library: schema, migrations and queries. A query is a function that takes the database as its first argument.
+- A use case returns a named outcome when the caller must tell results apart, refusals included. A read with one answer returns the value. Bugs and outages throw, and the client sees only a generic error.
+- Everything that knows the database lives in one infra library: schema, migrations and queries. A query is a function that takes the database client as its first argument. The app opens one client, and the composition root passes it.
+- A schema change is a migration: a committed file, applied as its own step of a release and never when the app starts. Read a generated migration before committing it. A column stores a fact, never something a query can derive.
 - Prefer the library's or the platform's own primitive to a wrapper, and write no abstraction over a provider for an implementation that does not exist. A constraint, a transaction or a policy in the database is the truth. A sentence in a document does not replace it.
-- One composition root, inside the app, joins modules to infra. It has one builder per use case, which closes over the database and returns that use case's dependencies. A dependency-injection container is imported only there.
+- One composition root, inside the app, joins modules to infra. It has one builder per use case, which closes over the database client and returns that use case's dependencies. The stack's injection mechanism resolves the builders, and it is used only there: a container in the TypeScript reference, the framework's own injection where it has one.
 - Configuration enters through the composition root, validated. A library receives it as an argument and never reads the environment.
-- Transport is thin: validate, call the use case, map each outcome to the protocol. Framework imports stay in the app. The transport of a module receives that module's dependencies and nothing else.
+- Transport is thin: validate, call the use case, map each outcome to the protocol. Its schema checks shape. A business rule is decided in the use case. Framework imports stay in the app. The transport of a module receives that module's dependencies and nothing else.
 - The API contract is one type or schema that the server exports. A client imports only that.
-- Validate at every untrusted edge: request input and output, environment variables, and what a provider returns. Inside, trust the types. A type written on a column or on a query is a claim, not a check.
+- Validate at every untrusted edge: request input, environment variables, and what a provider returns. Inside, trust the types. Do not validate a value whose type already comes from the declaration that produced it, such as a row the database constrains or a response the API contract types. Validation added for symmetry is a finding. A type written on a column or on a query is a claim, not a check.
 - A value changes shape in one named place, owned by the module that owns the concept.
-- Every read and write is scoped to the user it belongs to. Identity comes from the session, never from a value the client sends.
+- Data that belongs to a user is read and written scoped to that user. Identity comes from the session, never from a value the client sends. Another user's id answers exactly like an unknown one.
 - A module's entry point is its only public surface, and it is not a convenience barrel: an export exists because the transport calls it or the composition root needs it. A use case never imports another use case. A module never imports another module: one declares a function type, and composition passes the other's function.
-- A check enforces the import table below.
+- When code seems shared, test in this order. It changes with one request: it stays in that use case, even if a near-copy exists. It is a technical mechanism: infra. It is a stable domain concept that several modules use: a named domain library, with the reason written down. It is meant to be public: a published package.
+- Where a schema validates a concept, the schema is the source and the type is inferred from it. Where consumers need the list at run time, the list is the source and the type is derived from it. A list written a second time in the same package is duplication.
+- A repeated literal gets one named source only when two files produce or compare it and nothing types them together. A union declared once is already the single source, and a literal used once stays inline. A key that two processes must spell identically is always shared.
+- The import rules enforce the table below wherever a path can express it. A boundary about intent is written in the nearest `AGENTS.md` and held by review, never approximated by a rule.
 
 ## Where code lives
+
+The paths are those of the TypeScript reference. In another language, keep the shape and use that language's own file names.
 
 | Path | Holds |
 | --- | --- |
@@ -32,19 +38,20 @@ description: Where code belongs in a backend and what may depend on what, in any
 | `libs/infra/db/` | Schema, migrations and every query |
 | `libs/infra/<name>/` | Another technical library, such as a logger or a provider's client |
 | `apps/server/src/composition/` | The composition root, one file per module |
-| `apps/server/src/routes/` | Transport, one file per module |
+| `apps/server/src/routes/` | Transport, one file per group of routes. Each receives the dependencies of one module. |
 | `apps/server/src/server.ts` | Builds the app from its dependencies and exports the API contract |
+| `apps/server/src/main.ts` | Reads the configuration, opens the database client and starts the app |
 
 ## Adding a use case
 
-Work from the inside out, and finish each step with its test.
+Work from the inside out.
 
-1. Persistence: change the schema, generate the migration, add the query.
-2. The use case, tested with plain functions as its dependencies. It needs no database.
+1. Persistence: change the schema, create the migration and read it, add the query, and test the query against the real schema.
+2. The use case. One with decisions of its own may be tested directly, with plain functions as its dependencies.
 3. Export it from the module's entry point.
 4. Wire it in the composition root.
-5. Expose it in the transport, and test it through the real app.
-6. Run every check.
+5. Expose it in the transport, and test it through the real app: the success and each refusal. Every use case has this test.
+6. Run every check the project has.
 
 ## Decisions
 
@@ -57,6 +64,7 @@ Work from the inside out, and finish each step with its test.
 | The transport needs a value list the database owns? | It keeps its own copy, since transport does not import infra, and a test compares the two. Any other copy is duplication to remove. |
 | A response states a conversion, such as a date to text? | The schema performs it and the handler calls it, so reading and writing cannot disagree |
 | The transport needs something a module does not export? | The module's entry point grows an explicit export, or the behaviour belongs elsewhere. Never a deeper import. |
+| A SQL condition repeats a rule the code owns? | It says which rule it expresses, and a test through the transport holds it to that rule |
 | An external provider? | An infra library of its own. The use case declares a function type, and the provider's responses are validated at that edge. |
 
 ## Who may import what
@@ -65,8 +73,8 @@ Work from the inside out, and finish each step with its test.
 | --- | --- |
 | Transport | A module's entry point. Never infra, never a file inside a module. |
 | Composition root | Every module's entry point, and infra |
-| A use case | Its module's root files, and types from infra |
-| A module | No other module's inner files, and no app |
+| A use case | Its module's root files, infra and domain libraries. Never a database query, which arrives as a dependency. |
+| A module | Never another module, and no app. What it needs from another module arrives as a dependency, wired from that module's entry point. |
 | Infra | No business module |
 | Framework and container packages | Only inside the app |
 | A frontend | Only the type of the API contract |
@@ -83,3 +91,5 @@ Use official skills and version-matched documentation for how a framework or a l
 - [InversifyJS](references/inversify.md): the container.
 
 In another stack, apply the conventions and let the framework decide the mechanics.
+
+In a project that already has another structure, keep it. Apply the conventions that fit inside it, and say which ones did not apply. Propose a change of structure. Do not make one to add a behaviour.

@@ -5,7 +5,7 @@ description: A read-only review of a branch, a diff, a pull request, a commit or
 
 # Review a change
 
-Read the root `AGENTS.md`, the nearest one, and the live code around every changed seam. This procedure reports findings. It does not modify files, stage, approve or post comments unless the user asks for that separately.
+Read the root `AGENTS.md` and the nearest one, when they exist, and the live code around every changed seam. This procedure reports findings. It does not modify files, stage, approve or post comments unless the user asks for that separately.
 
 ## Steps
 
@@ -29,7 +29,7 @@ Read the root `AGENTS.md`, the nearest one, and the live code around every chang
 
 ## Comments in the diff
 
-Look at every comment added or substantially changed. Each must carry a reason that comes from outside the code: a correctness constraint, a limitation of a library or a platform, or a business invariant. Flag a comment that narrates the code, repeats a type or a name, or duplicates a document, and recommend deleting it, not rewording it. Follow the project's own comment rule when it has one. Do not touch comments the change did not touch.
+Look at every comment added or substantially changed. The only accepted form is one line above the code, `// Why: <reason>`, whose reason comes from outside the code: a correctness constraint, a limitation of a library or a platform, or a business invariant. Flag a comment that narrates the code, repeats a type or a name, duplicates a document or runs over one line, and recommend deleting it, not rewording it. Where the project has its own comment rule, that rule wins. Do not touch comments the change did not touch.
 
 ## Report
 

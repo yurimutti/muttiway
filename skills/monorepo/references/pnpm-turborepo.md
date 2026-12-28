@@ -19,12 +19,15 @@ Where the [monorepo conventions](../SKILL.md) live with pnpm workspaces, Turbore
 - A technical library's package is named `infra-<name>`, so an import shows which side of the boundary it is on.
 - A new package registers in `paths` of the root `tsconfig.json`, and as `workspace:*` in the dependencies of every package that imports it. It also goes in `aliases` of `vitest.shared.ts` when a test imports it from a package that does not declare it.
 - Its own `vitest.config.ts` makes it a test project. The root configuration globs the workspace folders.
-- A boundary of its own is a rule in `.dependency-cruiser.cjs`, with the reason in the rule's `comment`.
+- What a package must not depend on is declared with `no-restricted-imports` in `.oxlintrc.json`, scoped to its files, with the reason in the message. A boundary between folders is a rule in `.dependency-cruiser.cjs`, with the reason in the rule's `comment`.
 
 ## Task graph
 
-- Root scripts call `turbo run <task>`. The package that owns the work owns the script. A task that belongs to the root is declared as `//#<task>`.
-- `transit` is a task with no script that depends on the same task in each dependency. `test`, `typecheck` and `build` depend on it. Since libraries have no build, this is what makes a change in a library invalidate the cached results of every package that imports it.
+- A root script calls `turbo run <task>` for work that packages own: `dev`, `build`, `test`, `typecheck` and the database tasks. The package that owns the work owns the script. A task that belongs to the root is declared as `//#<task>`, such as the one lint run.
+- Format, import rules, unused code and the end-to-end suite run directly from their root script.
+- Add task-graph configuration only for a real dependency, cache policy, output or environment input. Add a root script only when people or CI need a stable entry point.
+- After changing a task, inspect the graph with `pnpm exec turbo run <task> --dry-run=json`, run it filtered, then run the root command.
+- Never bypass a root gate in CI, and never make local work depend on remote caching.
 - A framework that generates files another task reads lists them in the outputs of the task that writes them.
 - `dev`, `start` and the database tasks are never cached.
 - A dependency between tasks states a required input, never a preferred order.

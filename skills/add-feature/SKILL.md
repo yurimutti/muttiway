@@ -1,17 +1,17 @@
 ---
 name: add-feature
-description: The procedure for adding a behaviour to an existing project as a vertical slice, from the use case to the API, the screen and the tests. Use when the user wants to build, add or change a feature, an endpoint, a use case or a screen.
+description: The procedure for adding or changing a behaviour in a project, new or existing, from persistence to the API, the screen and the tests, inside the project's own structure. Use when the user wants to build, add or change a feature, an endpoint, a use case or a screen.
 ---
 
 # Add a feature
 
-Read the project's `AGENTS.md` first. It wins over this skill.
+Read the project's `AGENTS.md` first, when it has one, and the code around the change. The project's own structure and rules win over this skill: follow them, apply the conventions that fit inside them, and report the ones that did not apply. Propose a change of structure. Do not make one to add a behaviour.
 
 1. **Name the behaviour** with a verb and a noun, such as `complete-task`. Two verbs usually mean two slices.
 2. **Find its module.** Use the one that owns the data it changes. Create a module only when none does.
 3. **List the outcomes** before writing code: the success, and every refusal the caller must handle.
-4. **Build from the inside out:** persistence, use case, wiring, transport, screen. Follow the project's own how-to guides. For where a piece belongs, use the **backend-architecture** skill and the **frontend-architecture** skill. For how to call a library, use its official skill or documentation.
-5. **Test through a real entry point:** the success and each refusal. If it touches a user's data, also test that another user cannot reach it.
+4. **Build from the inside out:** persistence, use case, wiring, transport, screen. Follow the project's own how-to guides. For where a piece belongs, use the **backend-architecture** skill and the **frontend-architecture** skill. For tests, comments and checks, use the **code-quality** skill. For how to call a library, use its official skill or documentation.
+5. **Test through a real entry point:** the success and each refusal. If it touches a user's data, also test that another user cannot reach it. Break the code once and watch the test fail.
 6. **Run every check** the project has.
 7. **Correct the documentation** that is no longer true.
 

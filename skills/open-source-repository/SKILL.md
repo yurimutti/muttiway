@@ -10,7 +10,8 @@ description: What a public repository needs and what to check before making one 
 - The licence is a legal choice. Ask the user. Never pick one.
 - A code of conduct needs a person who answers reports. Ask the user who that is.
 - Publishing is the user's decision. Prepare it, show what you found, and stop.
-- One change per pull request, with evidence that it works. Large work starts as an issue.
+- One change per pull request, with evidence proportional to it: a screenshot for interface, a request and its response for an API, proof that a migration applies for the database, before and after for a fix, and `N/A` where nothing is visible. Large work starts as an issue.
+- A contribution comes under the project's own licence, inbound the same as outbound. Commits are signed off with `git commit -s`, which asserts the Developer Certificate of Origin. `CONTRIBUTING.md` says both.
 - Code from a fork never runs with the repository's secrets.
 
 ## Files

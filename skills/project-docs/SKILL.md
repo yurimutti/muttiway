@@ -22,10 +22,10 @@ description: Where each kind of project knowledge is written here, covering Diá
 
 | Folder | Pages |
 | --- | --- |
-| `docs/explanation/` | `architecture.md`, `data-boundaries.md`, `apps/<app>.md` for each app, `modules/<library>.md` for each technical library |
+| `docs/explanation/` | `architecture.md`, `data-boundaries.md`, `apps/<app>.md` for each app, `modules/<name>.md` for a package: what it owns, why it is separate, and which decisions inside it are deliberate |
 | `docs/how-to/` | One goal per page. `verify-a-change.md` is where every other guide ends. |
 | `docs/reference/` | `glossary.md` for the domain's words, `repository-layout.md` for where files go |
-| `docs/tutorials/` | A guided path with a checkpoint after each step |
+| `docs/tutorials/` | A guided path for a newcomer |
 
 ## AGENTS.md
 
@@ -36,10 +36,26 @@ description: Where each kind of project knowledge is written here, covering Diá
 
 ## Skills in the project
 
-- A procedure that applies only to some tasks is a skill, `.agents/skills/<name>/SKILL.md`, with `name` and `description` in its front matter. The description says when to use it.
+- A procedure of this project that applies only to some tasks is a skill, `.agents/skills/<name>/SKILL.md`, with `name` and `description` in its front matter. The description says when to use it.
 - `.claude/skills/<name>` and `.cursor/skills/<name>` are symbolic links to `../../.agents/skills/<name>`. The content exists once.
 - A test checks the names, the descriptions, the local links and the symbolic links. `assets/agent-guidance.test.ts` is that test for Vitest, placed in the root `tests/`.
 - For how a library works, point to its own documentation or official skill. Do not restate it.
+
+## Before adding guidance for agents
+
+Start from evidence: a recurring mistake, a repeated review finding, an invariant that is not obvious, or a stable decision agents must rediscover. A topic or a technology name alone does not justify a page or a skill. Prefer updating, merging or deleting what already owns the subject.
+
+| The knowledge is | Owner |
+| --- | --- |
+| Always relevant in a subtree | The nearest `AGENTS.md` |
+| A recurring procedure for some tasks | A skill |
+| A detail only some runs of that procedure need | A reference file of the skill |
+| A repeated deterministic operation | A script |
+| The behaviour of the product | Code, tests and `docs/` |
+| An invariant a machine can enforce | A type, a schema, a constraint, a test or a lint rule |
+| Obvious or generic | Nothing. Do not maintain it. |
+
+Add no auxiliary file without a consumer.
 
 ## Rules
 

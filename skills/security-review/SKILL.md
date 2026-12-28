@@ -5,14 +5,16 @@ description: Reviews a project's own security boundaries, covering trusted origi
 
 # Review security boundaries
 
-Read the nearest `AGENTS.md` and the live configuration of the server and of each provider client. Review the attack surface this project has today. Do not produce a general checklist.
+Read the nearest `AGENTS.md`, when there is one, and the live configuration of the server and of each provider client. Review the attack surface this project has today. Do not produce a general checklist.
 
 Trace:
 
 1. **Origins.** Which rule decides a trusted origin, and whether it holds in every way the project is deployed: local, self-hosted and hosted. Never weaken cookies, redirects or authorisation for one of them.
 2. **Secrets.** Whether each one is required and validated at startup, and never logged or sent to a client.
-3. **Identity and isolation.** Whether identity comes from the session, and every read and write is scoped to that user. A public handle or an id the client sends is data, not proof of ownership.
-4. **Outbound requests.** Whether provider hosts are fixed, user input is limited to known ids, responses are validated, and an error neither discloses a credential nor starts a retry storm.
+3. **Identity and isolation.** Whether identity comes from the session, and every read and write is scoped to that user. A public handle or an id the client sends is data, not proof of ownership. Another user's id answers exactly like a missing one.
+4. **Redirects.** Whether callback paths, error destinations and return addresses are fixed or validated, never reflected. A return address accepts only a path on the same site.
+5. **Outbound requests.** Whether provider hosts are fixed, user input is limited to known ids, responses are validated, and an error neither discloses a credential nor starts a retry storm.
+6. **Library defaults.** Whether each default that matters for security, such as a session's lifetime, is stated in the configuration, so an upgrade cannot move it.
 
 Sign-in, sessions, cookies, CSRF and OAuth belong to the authentication library in use. Review them against that library's official security documentation, and do not restate it here.
 

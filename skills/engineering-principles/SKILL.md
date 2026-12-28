@@ -17,7 +17,7 @@ They hold in any language and framework.
 8. **Start simple.** Use what the platform and the installed libraries already offer, and earn every abstraction with a real need. A project is born ready to grow, not oversized: add a capability when its need is real.
 9. **Turn important rules into checks,** and prove that each check can fail.
 10. **Test behaviour through a real entry point,** including refusals.
-11. **Document by the reader's question,** and only what is true today. Record why, not what. Code speaks through names, types and tests, not comments.
+11. **Document by the reader's question,** and only what is true today. Record why, not what. Code speaks through names, types and tests. The only comment is one line above the code that gives a reason from outside it: `// Why: <reason>`.
 12. **Delete** what no longer has a use.
 13. **Do with code what code can do.** Scaffolding, configuration and validation are deterministic, so a script or a check does them. Judgement is for requirements, design and adaptation.
 
@@ -38,6 +38,10 @@ A library teaches how to use its API. A project's conventions say where, when an
 - Run the checks. Never report one that did not run.
 - Say what you left out, and when it would be worth adding.
 - Commit, push or publish only when asked.
+
+## In a project that already exists
+
+The project's own structure and rules come first. Follow them, apply the principles that fit inside them, and say which ones did not apply. Propose a change of structure. Do not make one to add a behaviour.
 
 ## When a framework disagrees
 

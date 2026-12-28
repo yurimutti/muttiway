@@ -5,14 +5,15 @@ Where the [backend conventions](../SKILL.md) live when persistence is Drizzle on
 | Drizzle teaches | Here |
 | --- | --- |
 | How to define a schema | One schema for the whole system, in `libs/infra/db/schema.ts` |
-| How to run a migration | Migrations are generated from the schema with `pnpm db:generate` and committed in `libs/infra/db/migrations/`. Never edit one by hand. `pnpm db:migrate` applies them, as its own step in a release. |
-| How to write a query | A function in `libs/infra/db/queries/<module>.ts` that takes the database as its first argument, exported from `libs/infra/db/index.ts` |
-| How to use a transaction | The query that needs it owns it. A use case never opens one, because it never sees the database. |
+| How to run a migration | Migrations are generated from the schema with `pnpm db:generate` and committed in `libs/infra/db/migrations/`, with their metadata. Read the generated SQL before committing it: a rename is generated as a drop plus an add, which deletes data, and that is the case to fix by hand. Name a migration for the change, not for the table. `pnpm db:migrate` applies them as its own step of a release, never at boot. |
+| How to write a query | A function in `libs/infra/db/queries/<concern>.ts`, grouped by concern and not one file per table. It takes the database client as its first argument and is exported from `libs/infra/db/index.ts`. |
+| How to use a transaction | A query that needs one alone owns it. A use case that needs several writes together declares a `withTransaction` dependency and passes the transaction to the queries that take one as their first argument. The composition root binds it. |
 
 - A business module imports types from `libs/infra/db`, never a query. The composition root passes each query to the use case that declared the need.
-- A query is tested in `libs/infra/db/tests/` against an in-memory Postgres with the real migrations, from `libs/test-utils`.
+- A query is tested in `libs/infra/db/tests/` against an in-memory Postgres with the real migrations. The helper for that is local to the database library, because `libs/test-utils` sits above it and serves every other suite.
 - Nothing outside `libs/infra/db` imports Drizzle or writes SQL.
 - `$type<>()` on a column and `sql<T>` on a projection are compile-time claims. A `jsonb` column a caller reads inside, or a `text` column that holds a closed set with no constraint behind it, is `unknown` until the module that owns the concept validates it.
+- A SQL condition that repeats a rule the code owns says which rule it expresses, and a route test holds it to that rule.
 - A database enum is derived from the options of the schema that validates it, and a test in `libs/infra/db/tests/` compares the two.
 
 ## Official guidance

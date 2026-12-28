@@ -7,7 +7,7 @@ description: How to lay out and run one repository that holds several apps and s
 
 ## Principles
 
-1. **An app is deployed. A library is imported.** Everything that runs on its own lives in `apps/`. Everything else is a library in `libs/`.
+1. **An app is deployed. A library is imported.** Everything that runs on its own lives in `apps/`. Everything else is a library in `libs/`. A package meant to be published for others lives in `packages/`, as a product decision.
 2. **Name an app for its responsibility, not its framework.** `server`, `web`, `site`. The framework can change and the name stays true.
 3. **Split libraries by what they own.** A business module owns a vocabulary and its use cases. An infra library owns the conversation with something outside the process, such as the database or a provider. A shared library owns building blocks, such as UI components and test data.
 4. **Dependencies point one way:** app, then business module, then infra. A library never imports an app. Infra never imports a business module. A check enforces it.
@@ -26,17 +26,11 @@ apps/<responsibility>/    something that is deployed
 libs/<module>/            a business module
 libs/infra/<name>/        a technical library: database, logger, a provider
 libs/<shared>/            building blocks every app may use: ui, fixtures, test-utils
+packages/<name>/          a package published for others
 docs/  docker/  e2e/  tests/  tools/
 ```
 
-`tests/` at the root holds the rules of the repository itself. `e2e/` holds the flows that cross apps.
-
-## Prove the cache
-
-A wrong cache shows an old green result. After changing the task graph:
-
-1. Run the tasks twice. The second run must restore everything from the cache.
-2. Break a library on purpose. The tests of an app that imports it must run again and fail.
+`tests/` at the root holds the rules of the repository itself. `e2e/` holds the flows that cross apps. `docker/` holds the Docker files that several apps share, such as the local infrastructure. An app's Dockerfile stays beside the app.
 
 ## References
 
