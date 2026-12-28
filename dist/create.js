@@ -6002,17 +6002,43 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 
 // scripts/starters.ts
-var STARTERS = ["vite", "nextjs", "tanstack-start"];
+var FRONTENDS = ["vite", "nextjs", "tanstack-start"];
+var BACKENDS = ["fastify"];
+var DATABASES = ["postgres-drizzle"];
+
+// scripts/configurations.ts
+var shapes = [
+  ...FRONTENDS.map((frontend2) => ({ frontend: frontend2 })),
+  ...BACKENDS.map((backend2) => ({ backend: backend2 })),
+  ...BACKENDS.flatMap((backend2) => DATABASES.map((database2) => ({ backend: backend2, database: database2 }))),
+  ...FRONTENDS.flatMap(
+    (frontend2) => BACKENDS.flatMap(
+      (backend2) => DATABASES.map((database2) => ({ frontend: frontend2, backend: backend2, database: database2 }))
+    )
+  )
+];
+var CONFIGURATIONS = shapes.flatMap(
+  (shape) => (shape.frontend ? [false, true] : [false]).flatMap(
+    (site2) => [false, true].map((openSource2) => ({ ...shape, site: site2, openSource: openSource2 }))
+  )
+);
+function lockfileName({ frontend: frontend2, backend: backend2, database: database2, site: site2 }) {
+  return [frontend2, backend2, database2, site2 && "site"].filter(Boolean).join("+");
+}
 
 // scripts/create.ts
 var starters = path.resolve(import.meta.dirname, "../starters");
 var licences = fs.readdirSync(path.join(starters, "licenses")).map((file) => path.basename(file, ".txt.hbs"));
-var USAGE = `Usage: muttiway <folder> --starter <${STARTERS.join("|")}> [options]
+var USAGE = `Usage: muttiway <folder> [options]
 
-  --starter <name>    the product frontend's framework (required)
+  --frontend <name>   the product frontend: ${FRONTENDS.join(", ")}
+  --backend <name>    the API: ${BACKENDS.join(", ")}
+  --database <name>   persistence, with a backend: ${DATABASES.join(", ")}
+                      A frontend with a backend is a full-stack project,
+                      and needs the database.
   --name <name>       package scope, database name and environment prefix
                       (default: the folder's name)
-  --site              add the static public site
+  --site              add the static public site, with a frontend
   --open-source       add the files a public repository needs
   --license <id>      SPDX identifier, required with --open-source
                       (full text included for: ${licences.join(", ")})
@@ -6030,7 +6056,9 @@ function readOptions() {
       allowPositionals: true,
       allowNegative: true,
       options: {
-        starter: { type: "string" },
+        frontend: { type: "string" },
+        backend: { type: "string" },
+        database: { type: "string" },
         name: { type: "string" },
         site: { type: "boolean", default: false },
         "open-source": { type: "boolean", default: false },
@@ -6048,10 +6076,21 @@ var [folder, ...extra] = positionals;
 if (!folder || extra.length > 0) fail("Give one folder.");
 var target = path.resolve(folder);
 var name = values.name ?? path.basename(target);
-var starter = values.starter ?? "";
+var { frontend, backend, database } = values;
 var site = values.site;
 var openSource = values["open-source"];
-if (!STARTERS.includes(starter)) fail(`Choose --starter ${STARTERS.join(", ")}.`);
+function check(option, value, choices) {
+  if (value !== void 0 && !choices.includes(value)) {
+    fail(`Choose --${option} ${choices.join(", ")}.`);
+  }
+}
+check("frontend", frontend, FRONTENDS);
+check("backend", backend, BACKENDS);
+check("database", database, DATABASES);
+if (!frontend && !backend) fail("Choose --frontend, --backend or both.");
+if (database && !backend) fail("--database needs --backend.");
+if (frontend && backend && !database) fail("A frontend with a backend needs --database.");
+if (site && !frontend) fail("--site needs --frontend.");
 if (!/^[a-z][a-z0-9-]*$/.test(name)) {
   fail(`"${name}" is not a valid name. Use lowercase letters, digits and hyphens.`);
 }
@@ -6063,26 +6102,39 @@ if (fs.existsSync(target) && fs.readdirSync(target).some((entry) => entry !== ".
 }
 var layers = [
   "base",
-  starter,
-  ...site ? ["addons/site"] : [],
-  ...openSource ? ["addons/open-source"] : []
-];
+  backend && `backend/${backend}`,
+  database && `database/${database}`,
+  frontend && "frontend/react",
+  frontend && `frontend/${frontend}`,
+  frontend && backend && "integrations/react-trpc",
+  site && "addons/site",
+  site && backend && "integrations/site-product",
+  openSource && "addons/open-source"
+].filter((layer) => typeof layer === "string");
 for (const layer of layers) {
   fs.cpSync(path.join(starters, layer), target, {
     recursive: true,
     filter: (source) => path.basename(source) !== ".DS_Store"
   });
 }
-var lockfile = path.join(starters, "lockfiles", `${starter}${site ? "-site" : ""}.yaml`);
+var lockfile = path.join(
+  starters,
+  "lockfiles",
+  `${lockfileName({ frontend, backend, database, site, openSource })}.yaml`
+);
 if (fs.existsSync(lockfile)) fs.copyFileSync(lockfile, path.join(target, "pnpm-lock.yaml"));
 var licenceText = path.join(starters, "licenses", `${values.license}.txt.hbs`);
 var hasLicenceText = openSource && fs.existsSync(licenceText);
 if (hasLicenceText) fs.copyFileSync(licenceText, path.join(target, "LICENSE.hbs"));
 var git = spawnSync("git", ["config", "user.name"], { encoding: "utf8" });
 var context = {
-  vite: starter === "vite",
-  nextjs: starter === "nextjs",
-  tanstackStart: starter === "tanstack-start",
+  frontend: Boolean(frontend),
+  backend: Boolean(backend),
+  database: Boolean(database),
+  fullstack: Boolean(frontend && backend),
+  vite: frontend === "vite",
+  nextjs: frontend === "nextjs",
+  tanstackStart: frontend === "tanstack-start",
   site,
   openSource,
   license: values.license ?? "",

@@ -2,26 +2,10 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { STARTERS } from "../scripts/starters.ts";
+import { flags, type Configuration } from "../scripts/configurations.ts";
 
 export const root = path.resolve(import.meta.dirname, "..");
 export const NAME = "todo-box";
-
-export interface Configuration {
-  starter: string;
-  site: boolean;
-  openSource: boolean;
-}
-
-export const CONFIGURATIONS: Configuration[] = STARTERS.flatMap((starter) =>
-  [false, true].flatMap((site) =>
-    [false, true].map((openSource) => ({ starter, site, openSource })),
-  ),
-);
-
-export function label({ starter, site, openSource }: Configuration): string {
-  return [starter, site && "site", openSource && "open source"].filter(Boolean).join(" + ");
-}
 
 export function generate(configuration: Configuration, install: boolean): string {
   const folder = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "muttiway-")), NAME);
@@ -30,12 +14,7 @@ export function generate(configuration: Configuration, install: boolean): string
     [
       path.join(root, "dist/create.js"),
       folder,
-      "--starter",
-      configuration.starter,
-      ...(configuration.site ? ["--site"] : []),
-      ...(configuration.openSource
-        ? ["--open-source", "--license", "MIT", "--owner", "example"]
-        : []),
+      ...flags(configuration),
       ...(install ? [] : ["--no-install"]),
     ],
     // Why: pnpm refuses to change a lockfile when CI is set, which proves the stored one is exact.

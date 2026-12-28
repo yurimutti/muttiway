@@ -4,8 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { STARTERS } from "../scripts/starters.ts";
-import { CONFIGURATIONS, NAME, deadLinks, generate, label, root, textFiles } from "./project.ts";
+import { CONFIGURATIONS, label, lockfileName } from "../scripts/configurations.ts";
+import { NAME, deadLinks, generate, root, textFiles } from "./project.ts";
 
 const turboCache = fs.mkdtempSync(path.join(os.tmpdir(), "muttiway-turbo-"));
 
@@ -34,11 +34,10 @@ test("the distributed JavaScript is built from the current source", () => {
   );
 });
 
-test("every starter has a lockfile, with and without the site", () => {
-  for (const starter of STARTERS) {
-    for (const suffix of ["", "-site"]) {
-      assert.ok(fs.existsSync(path.join(root, "starters/lockfiles", `${starter}${suffix}.yaml`)));
-    }
+test("every configuration has a lockfile", () => {
+  for (const configuration of CONFIGURATIONS) {
+    const lockfile = `${lockfileName(configuration)}.yaml`;
+    assert.ok(fs.existsSync(path.join(root, "starters/lockfiles", lockfile)), lockfile);
   }
 });
 
@@ -46,10 +45,13 @@ test("the generator refuses what it cannot build", () => {
   const folder = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "muttiway-")), NAME);
   const run = (...args: string[]) =>
     spawnSync("node", [path.join(root, "dist/create.js"), ...args], { encoding: "utf8" });
-  assert.match(run(folder).stderr, /Choose --starter/);
-  assert.match(run(folder, "--starter", "angular").stderr, /Choose --starter/);
-  assert.match(run(folder, "--starter", "vite", "--open-source").stderr, /needs --license/);
-  assert.match(run(folder, "--starter", "vite", "--name", "Todo Box").stderr, /not a valid name/);
+  assert.match(run(folder).stderr, /Choose --frontend, --backend or both/);
+  assert.match(run(folder, "--frontend", "angular").stderr, /Choose --frontend/);
+  assert.match(run(folder, "--database", "postgres-drizzle").stderr, /Choose --frontend, --backend/);
+  assert.match(run(folder, "--frontend", "vite", "--backend", "fastify").stderr, /needs --database/);
+  assert.match(run(folder, "--backend", "fastify", "--site").stderr, /--site needs --frontend/);
+  assert.match(run(folder, "--frontend", "vite", "--open-source").stderr, /needs --license/);
+  assert.match(run(folder, "--frontend", "vite", "--name", "Todo Box").stderr, /not a valid name/);
   assert.equal(fs.existsSync(folder), false);
 });
 
@@ -93,8 +95,16 @@ for (const configuration of CONFIGURATIONS) {
       }
     }
 
-    assert.equal(fs.existsSync(path.join(folder, "apps/web")), true);
-    assert.equal(fs.existsSync(path.join(folder, "apps/site")), configuration.site);
+    for (const [folderName, expected] of [
+      ["apps/web", Boolean(configuration.frontend)],
+      ["libs/ui", Boolean(configuration.frontend)],
+      ["apps/server", Boolean(configuration.backend)],
+      ["libs/infra/db", Boolean(configuration.database)],
+      ["libs/tasks", Boolean(configuration.database)],
+      ["apps/site", configuration.site],
+    ] as const) {
+      assert.equal(fs.existsSync(path.join(folder, folderName)), expected, folderName);
+    }
     for (const file of ["LICENSE", "CONTRIBUTING.md", "SECURITY.md"]) {
       assert.equal(fs.existsSync(path.join(folder, file)), configuration.openSource, file);
     }
