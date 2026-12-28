@@ -20,8 +20,8 @@ The skills in `skills/` work when installed, each one alone. They do not need th
 
 ## Changing this repository
 
-- A skill has one responsibility and works alone. It may name another skill, in bold, and must still be useful without it.
+- A skill has one responsibility and works alone. A composed procedure (`create-project`, `add-feature`, `code-review`) coordinates other skills: it names each one in bold, and carries enough of its own to be useful without them. No other skill depends on another.
 - A skill states conventions: where code belongs, what may depend on what, and which check proves it. It does not restate what a library's official skill or documentation teaches. It names the source.
-- `SKILL.md` holds what does not depend on a technology. `references/` says where each convention lives in one technology. `assets/` holds a file a project copies. Add a folder only when a skill needs it.
+- `SKILL.md` holds what does not depend on a technology. `references/` says where each convention lives in one technology. `assets/` holds a file a project copies, named with a `.template` suffix so that no tool reads it as source where the skill is installed. Add a folder only when a skill needs it.
 - Only `name` and `description` go in the front matter, and the description says when to use the skill.
 - Run `node --test tests/skills.test.ts` after a change. It needs Node 24 and nothing installed.

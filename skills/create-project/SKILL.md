@@ -1,6 +1,6 @@
 ---
 name: create-project
-description: The procedure for starting a new project, in any stack. The framework's official generator writes the first files, and the conventions decide the layout, the boundaries and the checks from the first commit. Use when the user wants to start, scaffold or bootstrap a project, an app, an API, an MVP or a proof of concept.
+description: The procedure for starting a new project, in any stack. The framework's official generator writes the first files, and the conventions decide the layout, the boundaries and the checks from the first commit. It is a composed procedure: it names the skill that owns each convention, and carries a summary for when that skill is not installed. Use when the user wants to start, scaffold or bootstrap a project, an app, an API, an MVP or a proof of concept.
 ---
 
 # Create a project

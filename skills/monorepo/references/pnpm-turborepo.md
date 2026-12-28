@@ -8,7 +8,7 @@ Where the [monorepo conventions](../SKILL.md) live with pnpm workspaces, Turbore
 | --- | --- |
 | Node version | `.node-version` and `.nvmrc`, with the range in `engines` |
 | pnpm version | `packageManager` in the root `package.json` |
-| Refusing the wrong Node | `engineStrict` in `pnpm-workspace.yaml` |
+| Refusing the wrong Node | `engine-strict=true` in `.npmrc`, while the pnpm version in use refuses the install from there. pnpm 11 only warns from that file, so from pnpm 11 it is `engineStrict` in `pnpm-workspace.yaml`. |
 | Which dependencies may run install scripts | `allowBuilds` in `pnpm-workspace.yaml`, with the reason beside each one |
 
 ## A package

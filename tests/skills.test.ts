@@ -76,6 +76,14 @@ test("no skill depends on this repository, a generator or a starter", () => {
   }
 });
 
+test("a skill ships only markdown and templates, so it never disturbs the project it is installed in", () => {
+  for (const skill of skills) {
+    for (const file of filesOf(path.join(root, "skills", skill))) {
+      assert.match(file, /\.(md|template)$/, `${skill}/${file}`);
+    }
+  }
+});
+
 test("nothing names the project the conventions were extracted from", () => {
   const origin = new RegExp(["vela", "ch", "ess"].join("").replace("vela", "(vela)?"), "i");
   for (const skill of skills) {

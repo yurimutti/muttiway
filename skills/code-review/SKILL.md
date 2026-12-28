@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: A read-only review of a branch, a diff, a pull request, a commit or work in progress against a project's conventions, covering correctness, regressions, boundary drift, data loss, user isolation, comments and tests that cannot fail. Use when asked to review code, or before merging a change that crossed a boundary.
+description: A read-only review of a branch, a diff, a pull request, a commit or work in progress against a project's conventions, covering correctness, regressions, boundary drift, data loss, user isolation, comments and tests that cannot fail. It is a composed procedure: it names the review skills that go deeper, and works without them. Use when asked to review code, or before merging a change that crossed a boundary.
 ---
 
 # Review a change
@@ -29,7 +29,7 @@ Read the root `AGENTS.md` and the nearest one, when they exist, and the live cod
 
 ## Comments in the diff
 
-Look at every comment added or substantially changed. The only accepted form is one line above the code, `// Why: <reason>`, whose reason comes from outside the code: a correctness constraint, a limitation of a library or a platform, or a business invariant. Flag a comment that narrates the code, repeats a type or a name, duplicates a document or runs over one line, and recommend deleting it, not rewording it. Where the project has its own comment rule, that rule wins. Do not touch comments the change did not touch.
+Look at every comment added or substantially changed. The only accepted form is one line above the code that starts with `Why:`, in the language's own comment syntax, whose reason comes from outside the code: a correctness constraint, a limitation of a library or a platform, or a business invariant. Flag a comment that narrates the code, repeats a type or a name, duplicates a document or runs over one line, and recommend deleting it, not rewording it. Where the project has its own comment rule, that rule wins. Do not touch comments the change did not touch.
 
 ## Report
 

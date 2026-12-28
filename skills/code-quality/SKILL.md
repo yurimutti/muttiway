@@ -43,7 +43,7 @@ Write none. A comment is not checked, so it stays after the code changes.
 | How it behaves in a case | A test with that name |
 | Why this design was chosen | The project's explanation documents |
 | What changed, and why | The commit body |
-| A reason that comes from outside the code, such as a provider's limit or a race | One line above the code: `// Why: <reason>` |
+| A reason that comes from outside the code, such as a provider's limit or a race | One line above the code that starts with `Why:`, in the language's own comment syntax: `// Why: <reason>` in TypeScript, `# Why: <reason>` in Python |
 
 Only the last form is accepted, as one line that is never beside code and never followed by a second one. Tool directives stay, and each one that turns a rule off gives its reason.
 
@@ -78,14 +78,14 @@ Conventional Commits. The scope is a workspace folder name, or one of a short fi
 
 ## Assets
 
-Ready-made checks for a TypeScript monorepo with this layout. Copy one into the project, adapt its paths, and break the code once to watch it fail. They are source files: a project that keeps skills in its tree leaves the skills folders out of lint and format.
+Ready-made checks for a TypeScript monorepo with this layout. Each file ends in `.template`, so the tools of a project where this skill is installed do not read it as source. Copy one into the project without that suffix, adapt its paths, and break the code once to watch it fail.
 
 | File | Check |
 | --- | --- |
-| `assets/dependency-cruiser.cjs` | The import rules of the backend and frontend conventions, with the reason in each rule. It reads the business module folders, so a new module needs no edit. The list of frontend folders reached only through their entry point is written by hand. |
-| `assets/comments.ts` | The comment rule, as an oxlint plugin |
-| `assets/comments.test.ts` | Proof that the comment rule rejects and accepts what it should |
-| `assets/commitlint.config.mjs` | Commit scopes read from the workspace folders |
+| `assets/dependency-cruiser.cjs.template` | The import rules of the backend and frontend conventions, with the reason in each rule. It reads the business module folders, so a new module needs no edit. The list of frontend folders reached only through their entry point is written by hand. |
+| `assets/comments.ts.template` | The comment rule, as an oxlint plugin |
+| `assets/comments.test.ts.template` | Proof that the comment rule rejects and accepts what it should |
+| `assets/commitlint.config.mjs.template` | Commit scopes read from the workspace folders |
 
 ## Library guidance
 

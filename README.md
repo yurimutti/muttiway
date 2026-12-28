@@ -11,7 +11,7 @@ The skills follow the [Agent Skills](https://agentskills.io) format, with no ext
 A library teaches how to use its API. These skills say where, when and under which conventions to use it.
 
 - For how a framework or a library works, the source is its official skill and its version-matched documentation. Each skill names them and restates nothing.
-- `SKILL.md` holds the conventions, which do not depend on a technology. `references/` says where each one lives in a supported technology. `assets/` holds a check a project can copy.
+- `SKILL.md` holds the conventions, which do not depend on a technology. `references/` says where each one lives in a supported technology. `assets/` holds a check a project can copy. Each asset ends in `.template`, so installing the skills inside a project does not disturb that project's lint, type check or tests.
 - In a stack with no reference, apply the conventions and let the framework decide the mechanics.
 
 ## Install
@@ -44,8 +44,6 @@ Then open a new session and ask for what you want:
 
 Without installing, tell the agent to read `AGENTS.md` in this folder.
 
-Installed inside a project instead of globally, the skills folder holds source files that a project copies. Leave that folder out of the project's lint and format.
-
 ### Update
 
 | Tool | Command |
@@ -71,6 +69,8 @@ Installed inside a project instead of globally, the skills folder holds source f
 | Reviews | `architecture-review` | Where does a behaviour or a data conversion belong, and does a boundary earn its place? |
 | | `code-review` | Does a change keep the conventions? Read-only, with findings by severity. |
 | | `security-review` | Do origins, secrets, user isolation and outbound requests hold? |
+
+Ten skills stand alone: each one states its conventions in full and needs nothing else installed. Three are composed procedures: `create-project`, `add-feature` and `code-review` coordinate the others and name each one they rely on. A composed procedure still works alone, from the summary it carries, and does more with the skills it names installed.
 
 ## Not here
 

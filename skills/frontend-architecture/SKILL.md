@@ -20,7 +20,7 @@ description: Where code belongs in a frontend and what may depend on what, in an
 - Structure enters a layout through a slot, and content through children. A screen returns content and never positions itself.
 - Before writing a component, look for one in the UI library, then a combination of those, then the component registry. The **ui-before-you-build** skill has the full order.
 - No literal text in a screen. Every string a user reads goes through the message catalogue.
-- A screen that asks for data shows four states: loading, error, empty and data.
+- A screen that asks for data shows each state it can reach, among loading, error, empty and data. Do not build a state the screen cannot be in.
 - Colocate tests with the behaviour they verify. A test acts as the user would and replaces the network at the boundary, never one of the app's own modules.
 - A check enforces the import rules: entry points, facades and framework-free modules.
 

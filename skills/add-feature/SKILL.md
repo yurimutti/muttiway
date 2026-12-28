@@ -1,6 +1,6 @@
 ---
 name: add-feature
-description: The procedure for adding or changing a behaviour in a project, new or existing, from persistence to the API, the screen and the tests, inside the project's own structure. Use when the user wants to build, add or change a feature, an endpoint, a use case or a screen.
+description: The procedure for adding or changing a behaviour in a project, new or existing, from persistence to the API, the screen and the tests, inside the project's own structure. It is a composed procedure: it names the skills that own the placement and the checks, and works without them. Use when the user wants to build, add or change a feature, an endpoint, a use case or a screen.
 ---
 
 # Add a feature
@@ -10,7 +10,7 @@ Read the project's `AGENTS.md` first, when it has one, and the code around the c
 1. **Name the behaviour** with a verb and a noun, such as `complete-task`. Two verbs usually mean two slices.
 2. **Find its module.** Use the one that owns the data it changes. Create a module only when none does.
 3. **List the outcomes** before writing code: the success, and every refusal the caller must handle.
-4. **Build from the inside out:** persistence, use case, wiring, transport, screen. Follow the project's own how-to guides. For where a piece belongs, use the **backend-architecture** skill and the **frontend-architecture** skill. For tests, comments and checks, use the **code-quality** skill. Write no comment, except one line above the code for a reason that comes from outside it: `// Why: <reason>`. For how to call a library, use its official skill or documentation.
+4. **Build from the inside out:** persistence, use case, wiring, transport, screen. Follow the project's own how-to guides. For where a piece belongs, use the **backend-architecture** skill and the **frontend-architecture** skill. For tests, comments and checks, use the **code-quality** skill. Write no comment, except one line above the code that starts with `Why:`, in the language's own comment syntax, for a reason that comes from outside the code. For how to call a library, use its official skill or documentation.
 5. **Test through a real entry point:** the success and each refusal. If it touches a user's data, also test that another user cannot reach it. Break the code once and watch the test fail.
 6. **Run every check** the project has.
 7. **Correct the documentation** that is no longer true.
