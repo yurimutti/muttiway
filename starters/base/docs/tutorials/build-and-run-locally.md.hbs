@@ -1,9 +1,9 @@
 # Build and run Acme locally
 
 In this tutorial, you will start Acme on your computer using host
-development processes and a PostgreSQL container. When you finish, the
-API and database will be running and ready for development.
-{{#if frontend}}
+development processes{{#if database}} and a PostgreSQL container{{/if}}.{{#if backend}} When you finish, the
+API{{#if database}} and database{{/if}} will be running and ready for development.{{/if}}
+{{#if fullstack}}
 So will the web application.
 {{/if}}
 
@@ -14,17 +14,21 @@ Install these tools:
 - Node.js 24 or later
 - pnpm 11.29.1, the version declared by this repository
 - Git
+{{#if database}}
 - Docker with Docker Compose
+{{/if}}
 
-The repository does not pin versions of Git or Docker. Confirm that the tools are
+The repository does not pin versions of Git{{#if database}} or Docker{{/if}}. Confirm that the tools are
 available before continuing:
 
 ```bash
 node --version
 pnpm --version
 git --version
+{{#if database}}
 docker --version
 docker compose version
+{{/if}}
 ```
 
 ## 1. Clone the repository
@@ -56,13 +60,14 @@ Copy the development environment template:
 cp .env.example .env
 ```
 
-The copied file points the application at the development database. `.env` is
+{{#if database}}The copied file points the application at the development database. {{/if}}`.env` is
 ignored by Git.
 
-For this local tutorial, keep the supplied values. Deployment configuration has
+For this local tutorial, keep the supplied values.{{#if backend}} Deployment configuration has
 a different lifecycle; follow [Self-host Acme](../how-to/self-host.md)
-when you need a persistent installation.
+when you need a persistent installation.{{/if}}
 
+{{#if database}}
 ## 4. Start PostgreSQL
 
 Start the development PostgreSQL service:
@@ -90,7 +95,9 @@ pnpm db:migrate
 
 **Checkpoint:** The migration command returns to the prompt without an error.
 
-## 6. Start the API server
+{{/if}}
+{{#if backend}}
+## {{#if database}}6{{else}}4{{/if}}. Start the API server
 
 Open a terminal in the repository root and keep the process running:
 
@@ -101,7 +108,7 @@ pnpm dev:server
 **Checkpoint:** The server output contains `api listening`, with the API
 listening on port 3000.
 
-## 7. Verify the running environment
+## {{#if database}}7{{else}}5{{/if}}. Verify the running environment
 
 In another terminal, ask the API whether it is ready to serve:
 
@@ -109,19 +116,26 @@ In another terminal, ask the API whether it is ready to serve:
 curl -fsS http://localhost:3000/health/ready
 ```
 
-It returns `ready`, with one entry per check:
+It returns `ready`{{#if database}}, with one entry per check{{/if}}:
 
 ```text
+{{#if database}}
 {"status":"ready","checks":{"database":{"status":"ok","latencyMs":2},"migrations":{"status":"ok","latencyMs":3}}}
+{{else}}
+{"status":"ready","checks":{}}
+{{/if}}
 ```
 
 You now have evidence that the main services are working:
 
+{{#if database}}
 - PostgreSQL reports healthy in Docker Compose.
+{{/if}}
 - The API readiness endpoint returns `"status":"ready"`.
 
+{{/if}}
 {{#if frontend}}
-## 8. Start and open the web application
+## {{#if backend}}8{{else}}4{{/if}}. Start and open the web application
 
 In another terminal, start the web application:
 
@@ -141,12 +155,14 @@ For other ways to run the processes, including the Dev Container, see
 
 ## What you just did
 
-You cloned Acme, installed its dependencies, started PostgreSQL, migrated the
-database, ran the API server, and verified that the
+You cloned Acme, installed its dependencies,{{#if database}} started PostgreSQL, migrated the
+database,{{/if}}{{#if backend}} ran the API server,{{/if}} and verified that the
 development environment works.
 
 Continue with:
 
 - [Repository layout](../reference/repository-layout.md)
+{{#if backend}}
 - [Architecture](../explanation/architecture.md)
+{{/if}}
 - [Verify a change](../how-to/verify-a-change.md)

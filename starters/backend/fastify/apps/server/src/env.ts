@@ -11,15 +11,7 @@ const commaList = z
         .filter(Boolean) ?? [],
   );
 
-// Why: DATABASE_URL carries a password, so no message echoes the value it refuses.
 const apiEnvSchema = z.object({
-  DATABASE_URL: z.url({
-    protocol: /^postgres(ql)?$/,
-    error: (issue) =>
-      issue.input === undefined
-        ? "DATABASE_URL is required"
-        : "DATABASE_URL must be a postgres:// or postgresql:// URL",
-  }),
   PORT: z.coerce
     .number({ error: "PORT must be an integer between 1 and 65535" })
     .int()
@@ -50,7 +42,6 @@ export function resolveApiEnv(env: Record<string, string | undefined>) {
   const baseUrl = parsed.ACME_BASE_URL ?? "http://localhost:5173";
 
   return {
-    databaseUrl: parsed.DATABASE_URL,
     port: parsed.PORT,
     baseUrl,
     trustedOrigins: [

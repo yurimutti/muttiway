@@ -1,0 +1,22 @@
+import path from "node:path";
+
+export const aliases = {
+{{#if database}}
+  "@acme/fixtures": path.resolve(import.meta.dirname, "./libs/fixtures"),
+  "@acme/infra-db": path.resolve(import.meta.dirname, "./libs/infra/db"),
+  "@acme/test-utils": path.resolve(import.meta.dirname, "./libs/test-utils"),
+{{/if}}
+{{#if frontend}}
+  "@acme/ui": path.resolve(import.meta.dirname, "./libs/ui/src"),
+{{/if}}
+{{#if backend}}
+  "@acme/infra-logger": path.resolve(import.meta.dirname, "./libs/infra/logger/src"),
+{{/if}}
+};
+
+export const backendTest = {
+  environment: "node" as const,
+  globals: true,
+  hookTimeout: 120_000,
+  testTimeout: 120_000,
+};

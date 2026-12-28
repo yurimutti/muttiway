@@ -1,20 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
-const checkSchema = z.object({
-  status: z.enum(["ok", "failed", "timeout"]),
-  latencyMs: z.number().int().nonnegative(),
-});
-
 const readinessSchema = z.object({
   status: z.enum(["ready", "not_ready"]),
-  checks: z.object({
-    database: checkSchema,
-    migrations: checkSchema,
-  }),
+  checks: z.object({}),
 });
 
-export type Readiness = z.infer<typeof readinessSchema>;
+type Readiness = z.infer<typeof readinessSchema>;
 
 export interface HealthDeps {
   ready: () => Promise<Readiness>;

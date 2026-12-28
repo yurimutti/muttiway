@@ -1,23 +1,23 @@
 # How to run Acme locally
 
 The short version lives in the README. This is everything else: the ways
-to run the pieces apart, how `DATABASE_URL` resolves, the Dev Container,
-and the one failure that reliably confuses people.
+to run the pieces apart{{#if database}}, how `DATABASE_URL` resolves{{/if}}, the Dev Container{{#if backend}},
+and the one failure that reliably confuses people{{/if}}.
 
 ## The development loop
 
 ```bash
 cp .env.example .env
-pnpm dev:setup   # pnpm install + Postgres on 5434 + migrations
+pnpm dev:setup   # pnpm install{{#if database}} + Postgres on 5434 + migrations{{/if}}
 pnpm dev         # every app, all watching
 ```
 
-`pnpm dev` runs every app's `dev` script through Turborepo. The API is on
-`:3000`.
+`pnpm dev` runs every app's `dev` script through Turborepo.{{#if backend}} The API is on
+`:3000`.{{/if}}
 {{#if site}}
 The public site is independent on `:3001`.
 {{/if}}
-{{#if frontend}}
+{{#if fullstack}}
 The web app proxies `/api` to the API, so the browser only ever talks to
 `:5173`.
 {{/if}}
@@ -31,9 +31,12 @@ pnpm dev:web      # Vite on :5173
 {{#if site}}
 pnpm dev:site     # Next.js on :3001
 {{/if}}
+{{#if backend}}
 pnpm dev:server   # API on :3000
+{{/if}}
 ```
 
+{{#if database}}
 Postgres alone, without the apps:
 
 ```bash
@@ -45,10 +48,12 @@ pnpm infra:dev:prune  # stop it and delete the volume
 After adding a migration, apply it with `pnpm db:migrate` — see
 [add a migration](add-a-migration.md).
 
+{{/if}}
+{{#if backend}}
 ## Everything in containers
 
-`docker/docker-compose.yml` is the full stack: Postgres, a one-shot
-`migrate` service, and the API.
+`docker/docker-compose.yml` is the full stack{{#if database}}: Postgres, a one-shot
+`migrate` service, and the API{{/if}}.
 
 ```bash
 docker compose -f docker/docker-compose.yml up --build
@@ -66,6 +71,8 @@ which means a built image is answering, and the image predates your code.
 Rebuild, or use `pnpm dev` for iteration and keep compose for verifying the
 deployed shape.
 
+{{/if}}
+{{#if database}}
 ## How `DATABASE_URL` resolves
 
 No script hardcodes it. `dev:server`, `db:generate` and `db:migrate` each
@@ -87,29 +94,36 @@ from the environment, which is what every suite is written against. That is
 also why the Dev Container does not set the variable container-wide — only
 the specific scripts above opt into reading it.
 
+{{/if}}
 ## Dev Container
 
 Open the repository in VS Code and choose "Reopen in Container" to get
-Node, pnpm and Postgres wired together with nothing to install:
+Node{{#if database}},{{else}} and{{/if}} pnpm{{#if database}} and Postgres{{/if}} wired together with nothing to install:
 
 - `.devcontainer/` builds the tool image
+{{#if database}}
 - `docker/docker-compose.dev.yml` starts Postgres alongside it
 - `postCreateCommand` writes `.env.local` and runs the first migration
+{{/if}}
 
-`pnpm dev`, `pnpm test`, `pnpm check` and `pnpm dev:server`
+`pnpm dev`, `pnpm test`{{#if backend}},{{else}} and{{/if}} `pnpm check`{{#if backend}} and `pnpm dev:server`{{/if}}
 all work unchanged inside it — nothing to prefix.
 
+{{#if backend}}
 ## Environment variables
 
 `.env.example` lists what a local run sets. The ones that matter on a first
 run:
 
+{{#if database}}
 - `DATABASE_URL` — see above
+{{/if}}
 - `ACME_BASE_URL` — the origin the browser is on; `:5173` in
   development
 
 For a real deployment follow [self-hosting](self-host.md) instead.
 
+{{/if}}
 ## Verifying a change
 
 ```bash

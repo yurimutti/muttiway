@@ -1,3 +1,4 @@
+{{#if database}}
 <h1 align="center">Create, list and complete tasks</h1>
 
 <p align="center">
@@ -5,11 +6,13 @@
   first, and lets a task be completed.
 </p>
 
+{{/if}}
 <p align="center">
-  <a href="docs/README.md">Documentation</a> ·
-  <a href="docs/how-to/self-host.md">Self-host</a>
+  <a href="docs/README.md">Documentation</a>{{#if backend}} ·
+  <a href="docs/how-to/self-host.md">Self-host</a>{{/if}}
 </p>
 
+{{#if database}}
 ## How it works
 
 ```text
@@ -17,9 +20,10 @@ Title
   └─→ create a task (refused above the title limit) → Tasks list → complete a task
 ```
 
+{{/if}}
 ## Quick start
 
-Requires Node.js 24 or later, pnpm via Corepack, and Docker.
+Requires Node.js 24 or later, pnpm via Corepack{{#if database}}, and Docker{{/if}}.
 
 ```bash
 cp .env.example .env
@@ -33,16 +37,18 @@ Open <http://localhost:5173>.
 
 {{/if}}
 See [Running locally](docs/how-to/run-locally.md)
-for the full development setup or [Self-hosting](docs/how-to/self-host.md) for
-deployment.
+for the full development setup{{#if backend}} or [Self-hosting](docs/how-to/self-host.md) for
+deployment{{/if}}.
 
 ## Documentation
 
 Start with the [documentation index](docs/README.md), or go directly to:
 
 - [Guided first run](docs/tutorials/build-and-run-locally.md)
+{{#if backend}}
 - [Architecture and repository layout](docs/explanation/architecture.md)
-- [Domain reference](docs/README.md#reference) and
-  [API design](docs/explanation/apps/api.md)
+- {{#if database}}[Domain reference](docs/README.md#reference) and
+  {{/if}}[API design](docs/explanation/apps/api.md)
 - [Self-hosting](docs/how-to/self-host.md)
+{{/if}}
 - [Verifying a change](docs/how-to/verify-a-change.md)

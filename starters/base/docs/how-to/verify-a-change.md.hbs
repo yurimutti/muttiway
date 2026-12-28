@@ -12,8 +12,10 @@ pnpm architecture # dependency-cruiser boundaries and cycles
 pnpm fmt:check    # oxfmt
 pnpm knip         # unused files, exports and dependencies
 pnpm test         # unit and integration projects
+{{#if database}}
 pnpm e2e          # cross-system acceptance flows
-{{#if frontend}}
+{{/if}}
+{{#if fullstack}}
 pnpm e2e:tasks    # the browser suite: the real web app in a real Chromium
 {{/if}}
 {{#if frontend}}
@@ -42,8 +44,10 @@ repository checks. The root
 `vitest.config.ts` discovers each `vitest.config.ts` under `apps/*` and
 `libs/**`, so running one proves nothing about another:
 
-- Every `libs/*` and `libs/infra/*` library, plus `apps/server`, over
-  PGlite with the real migrations: nothing is mocked away.
+{{#if backend}}
+- Every `libs/*` and `libs/infra/*` library, plus `apps/server`{{#if database}}, over
+  PGlite with the real migrations: nothing is mocked away{{/if}}.
+{{/if}}
 - **`root`** — `tests/`: repository-owned checks that belong to no workspace.
 {{#if frontend}}
 - **`ui`** — `libs/ui` alone, jsdom + Testing Library, no Lingui
@@ -58,13 +62,15 @@ repository checks. The root
   Next.js landing composition.
 {{/if}}
 
-To run one: `pnpm exec vitest run --project db` (or any unit/integration
-project name — `server`, `root`, and so on).
+To run one: `pnpm exec vitest run --project {{#if database}}db{{else}}root{{/if}}` (or any unit/integration
+project name{{#if backend}} — `server`, `root`, and so on{{/if}}).
 
+{{#if database}}
 `pnpm e2e` runs only `e2e/*.spec.ts`. These flows live at the repository
 root because they verify the system as a whole, not one package.
 
-{{#if frontend}}
+{{/if}}
+{{#if fullstack}}
 `pnpm e2e:tasks` is the other kind: Playwright drives a real Chromium over
 `e2e/tasks/`, with only the HTTP the screens read staged in the browser. It
 needs no database and no API process — `vite dev` serves the app.
@@ -76,6 +82,8 @@ The other Playwright project,
 `site-capture`, is the landing screenshot and stays manual.
 {{/if}}
 
+{{/if}}
+{{#if frontend}}
 The `web` project renders screens: Testing Library drives them and MSW
 answers the network, so a test there exercises the app's own fetch rather
 than a client written to be testable. What to reach for, and what never
@@ -116,6 +124,7 @@ Commit the `.po` files with the change. A catalogue that drifts from the
 source is a translation nobody can finish.
 
 {{/if}}
+{{#if backend}}
 ## If you touched the backend
 
 The api image **copies the source in**. A code change does not
@@ -132,23 +141,32 @@ procedure's answer.
 To avoid rebuilds entirely, run the backend on the host:
 
 ```bash
+{{#if database}}
 pnpm infra:dev:up  # Postgres alone, on 5434
 pnpm db:migrate    # once, and after every new migration
-pnpm dev:server    # localhost:3000 — where pnpm dev proxies /api
+{{/if}}
+pnpm dev:server    # localhost:3000{{#if frontend}} — where pnpm dev proxies /api{{/if}}
 ```
 
+{{/if}}
 ## What "verified" does not mean
 
 - **Not** "the suite is green". Ask what a test would have to see in
   order to fail. A unit test fed hand-made rows passes happily while the
   pipeline delivers `null`.
+{{#if database}}
 - **Not** "typecheck passed". Types cannot tell you a column is empty in
   production.
+{{/if}}
+{{#if frontend}}
 - **Not** "it renders". Layout constraints (`min-h-0`, `shrink-0` on a
   clipping wrapper) fail visually and silently in tests.
+{{/if}}
 
 ## Related
 
+{{#if database}}
 - `docs/how-to/add-a-migration.md`
+{{/if}}
 - `docs/how-to/add-a-package.md`
 - `AGENTS.md` — the invariants a reviewer checks by name

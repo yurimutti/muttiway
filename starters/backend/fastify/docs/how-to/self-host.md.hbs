@@ -1,6 +1,6 @@
 # How to self-host Acme
 
-One machine, Docker Compose, your own Postgres. This guide is the whole
+One machine, Docker Compose{{#if database}}, your own Postgres{{/if}}. This guide is the whole
 first-run lifecycle.
 
 ## The four steps
@@ -42,8 +42,10 @@ answer. Two ways to meet that in practice:
 docker compose --env-file .env -f docker/docker-compose.yml up -d
 ```
 
+{{#if database}}
 Migrations run as a one-shot release step, then the API starts.
 
+{{/if}}
 ### 4. Verify
 
 ```bash
@@ -51,8 +53,8 @@ docker compose -f docker/docker-compose.yml ps    # api: (healthy)
 curl -fsS http://localhost:3000/health/ready      # {"status":"ready",...}
 ```
 
-`/health/live` answers `200` while the API process is up. `/health/ready`
-answers `200` when Postgres and migrations are ready, `503` otherwise. Point
+`/health/live` answers `200` while the API process is up.{{#if database}} `/health/ready`
+answers `200` when Postgres and migrations are ready, `503` otherwise.{{/if}} Point
 an orchestrator or uptime monitor at them.
 
 ## What refuses to boot, and why

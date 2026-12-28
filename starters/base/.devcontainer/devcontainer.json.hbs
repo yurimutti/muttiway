@@ -4,19 +4,27 @@
   "service": "app",
   "workspaceFolder": "/workspace",
   "remoteUser": "node",
-  "forwardPorts": [3000, {{#if site}}3001, {{/if}}5173, 5434],
+  "forwardPorts": [{{#if backend}}3000{{/if}}{{#if fullstack}}, {{/if}}{{#if site}}3001, {{/if}}{{#if frontend}}5173{{/if}}{{#if database}}, 5434{{/if}}],
   "portsAttributes": {
-    "3000": { "label": "api (pnpm --filter @acme/server dev)" },
+{{#if backend}}
+    "3000": { "label": "api (pnpm --filter @acme/server dev)" }{{#if database}},{{/if}}
+{{/if}}
 {{#if site}}
     "3001": { "label": "site (pnpm dev:site)" },
 {{/if}}
-    "5173": { "label": "web (pnpm dev:web)" },
+{{#if frontend}}
+    "5173": { "label": "web (pnpm dev:web)" }{{#if database}},{{/if}}
+{{/if}}
+{{#if database}}
     "5434": { "label": "postgres" }
+{{/if}}
   },
-  "postCreateCommand": "[ -f .env.local ] || printf 'DATABASE_URL=postgres://acme:acme@postgres:5432/acme\\n' > .env.local; pnpm install --frozen-lockfile && pnpm db:migrate",
+  "postCreateCommand": "{{#if database}}[ -f .env.local ] || printf 'DATABASE_URL=postgres://acme:acme@postgres:5432/acme\\n' > .env.local; {{/if}}pnpm install --frozen-lockfile{{#if database}} && pnpm db:migrate{{/if}}",
+{{#if backend}}
   "containerEnv": {
     "ACME_BASE_URL": "http://localhost:5173"
   },
+{{/if}}
   "customizations": {
     "vscode": {
       "extensions": ["oxc.oxc-vscode"]

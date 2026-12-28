@@ -14,13 +14,17 @@ Turbo's `//#<task>` form because they do not belong to a workspace.
 | Root command                          | Task ownership                           | Repository role                                                       |
 | ------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------- |
 | `pnpm test`                           | package `test`, `//#test:root`           | Workspace unit/integration projects plus root repository checks       |
+{{#if database}}
 | `pnpm e2e`                            | direct root Vitest project               | Cross-system acceptance under `e2e/`                                  |
+{{/if}}
 | `pnpm architecture`                   | direct root dependency-cruiser command   | Import, package, slice, app and cycle boundaries                      |
 | `pnpm typecheck`                      | package `typecheck`, `//#typecheck:root` | Workspace-specific compilation plus the repository TypeScript project |
 | `pnpm lint`                           | `//#lint:root`                           | One repository-wide oxlint run                                        |
 | `pnpm build`                          | package `build`                          | Deployable application builds                                         |
 | `pnpm dev`                            | package `dev`                            | Persistent local development processes                                |
+{{#if database}}
 | `pnpm db:generate`, `pnpm db:migrate` | package database tasks                   | Generated migrations and external database state                      |
+{{/if}}
 
 {{#if site}}
 The public site adds a `lighthouse` task. Its test depends on its build, and
@@ -52,22 +56,23 @@ passes `CHROME_PATH` through so strict environment mode does not drop it.
 If a task produces reusable files
 outside its declared outputs, a cache hit cannot restore them.
 
-`dev` and `start` are persistent and uncached. Database generation and migration
-are uncached because they create generated files or change external state. Do
+`dev` and `start` are persistent and uncached.{{#if database}} Database generation and migration
+are uncached because they create generated files or change external state.{{/if}} Do
 not make watch processes, side-effecting tasks, or deployment operations
 cacheable.
 
 Environment variables that can change a task result belong in that task's
-`env` inputs. The current graph declares database inputs for database-backed
-tests.
+`env` inputs.{{#if database}} The current graph declares database inputs for database-backed
+tests.{{/if}}
 {{#if frontend}}
-It declares Lingui inputs for the frontend tests.
+{{#if database}}It{{else}}The current graph{{/if}} declares Lingui inputs for the frontend tests.
 {{/if}}
 Add an input only when the
 task actually reads it; do not copy a broad environment list across tasks.
 
 ## Narrow and affected runs
 
+{{#if database}}
 Use a filter for quick feedback on one workspace:
 
 ```bash
@@ -77,6 +82,7 @@ pnpm exec turbo run build --filter=@acme/site
 {{/if}}
 ```
 
+{{/if}}
 A filtered run is not the repository gate. Finish with the root command named
 in `docs/how-to/verify-a-change.md`.
 
@@ -92,7 +98,7 @@ pathspecs instead: `--affected` also selects dependents and treats any root file
 as affecting everything (see `site-quality.md`).
 {{/if}}
 Full CI still
-runs architecture, unit/integration, E2E and build commands.
+runs architecture, unit/integration{{#if database}}, E2E{{/if}} and build commands.
 
 ## Add or change a task
 

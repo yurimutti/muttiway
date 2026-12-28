@@ -1,22 +1,20 @@
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 
-import { createTestDb, type TestDb } from "@acme/test-utils";
-
-import { buildReadinessChecks } from "../src/composition/health.ts";
 import { createApp } from "../src/server.ts";
 import type { ApiDeps } from "../src/deps.ts";
 import type { AppRouter } from "../src/server.ts";
 
-export interface ApiHarness extends TestDb {
+export interface ApiHarness {
   app: ReturnType<typeof createApp>;
   deps: ApiDeps;
   request: (input: string, init?: RequestInit) => Promise<Response>;
   api: ReturnType<typeof createTRPCClient<AppRouter>>;
+  close(): Promise<void>;
 }
 
 export const ORIGIN = "http://localhost";
 
-export function requestOf(app: ReturnType<typeof createApp>) {
+function requestOf(app: ReturnType<typeof createApp>) {
   return async (input: string, init: RequestInit = {}): Promise<Response> => {
     const headers = new Headers(init.headers);
     // Why: browsers send `Origin` on a cross-origin request and `app.inject` does not.
@@ -38,19 +36,14 @@ export function requestOf(app: ReturnType<typeof createApp>) {
 }
 
 export async function createApiHarness(): Promise<ApiHarness> {
-  const testDb = await createTestDb();
-
   const deps: ApiDeps = {
-    db: testDb.db,
     trustedOrigins: [ORIGIN],
-    readinessChecks: buildReadinessChecks(testDb.db),
   };
 
   const app = createApp(deps);
   const request = requestOf(app);
 
   return {
-    ...testDb,
     app,
     deps,
     request,
@@ -69,7 +62,6 @@ export async function createApiHarness(): Promise<ApiHarness> {
     }),
     close: async () => {
       await app.close();
-      await testDb.close();
     },
   };
 }

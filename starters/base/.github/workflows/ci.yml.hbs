@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   # Everything that answers in seconds, so a bad push is caught before the
-  # slow job has finished booting a database.
+  # slow job has finished{{#if database}} booting a database{{/if}}.
   static:
     name: Static analysis
     runs-on: ubuntu-latest
@@ -58,8 +58,10 @@ jobs:
           --to $\{{ github.event.pull_request.head.sha }}
           --verbose
 
+{{#if database}}
   # The slow, honest one: real migrations over PGlite. Nothing is mocked
   # away, which is the point.
+{{/if}}
   test:
     name: Tests and build
     runs-on: ubuntu-latest
@@ -70,13 +72,15 @@ jobs:
       - name: Tests
         run: pnpm test
 
+{{#if database}}
       - name: End-to-end
         run: pnpm e2e
 
+{{/if}}
       - name: Build
         run: pnpm build
+{{#if fullstack}}
 
-{{#if frontend}}
   # The browser one: a real Chromium running the web app. Only the HTTP the
   # screen reads is staged, so it needs no service container.
   tasks-e2e:
@@ -100,6 +104,7 @@ jobs:
           path: .playwright/test-results
           if-no-files-found: ignore
 {{/if}}
+{{#if database}}
 
   # PGlite stands in for Postgres everywhere else. This runs the database
   # suite on the postgres-js driver, against the Postgres the compose file
@@ -128,3 +133,4 @@ jobs:
 
       - name: Database suite on the postgres-js driver
         run: pnpm --filter @acme/infra-db test
+{{/if}}

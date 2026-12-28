@@ -1,0 +1,38 @@
+node_modules/
+.pnpm-store/
+.env
+.env.local
+*.log
+.DS_Store
+coverage/
+.claude/*
+!.claude/skills/
+!.claude/skills/*
+.vscode/
+{{#if frontend}}
+next-env.d.ts
+{{/if}}
+*.tsbuildinfo
+
+{{#if frontend}}
+# TanStack Router generates this on dev/build
+apps/web/src/routeTree.gen.ts
+{{/if}}
+# build output
+dist/
+{{#if frontend}}
+.output/
+.vite/
+.next/
+{{/if}}
+.turbo/
+{{#if frontend}}
+apps/site/out/
+{{/if}}
+{{#if fullstack}}
+.playwright/
+{{/if}}
+{{#if frontend}}
+apps/site/.lighthouseci/
+apps/site/src/locales/*/messages.ts
+{{/if}}

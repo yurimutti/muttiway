@@ -10,18 +10,15 @@
   "workspaces": {
     ".": {
       // oxlint loads the comments rule from a path in .oxlintrc.json.
-      "entry": ["tools/*.ts", "tests/**/*.test.ts", "e2e/**/*.ts"]
-    },
-{{#if frontend}}
+      "entry": ["tools/*.ts", "tests/**/*.test.ts"{{#if database}}, "e2e/**/*.ts"{{/if}}]
+    }{{#if frontend}},
     // Routes are real entry points the router finds on the filesystem, not
     // through an import — the gitignored, generated `routeTree.gen` import
     // is unresolved in CI, so without this every screen reads as dead.
     "apps/web": {
       "entry": ["src/routes/**/*.tsx", "lingui.config.ts", "**/*.test.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx,css}"]
-    },
-{{/if}}
-{{#if site}}
+    }{{/if}}{{#if site}},
     "apps/site": {
       "entry": [
         "src/app/**/*.{ts,tsx}",
@@ -33,14 +30,13 @@
       "project": ["src/**/*.{ts,tsx,css}"],
       // Referenced by string from Next/PostCSS configuration and imported CSS.
       "ignoreDependencies": ["@lingui/swc-plugin", "tailwindcss"]
-    },
-{{/if}}
+    }{{/if}}{{#if database}},
     "libs/fixtures": {
       "project": ["**/*.{ts,tsx}"]
     },
     "libs/infra/db": {
       "entry": ["**/*.test.{ts,tsx}"],
       "project": ["**/*.{ts,tsx}"]
-    }
+    }{{/if}}
   }
 }

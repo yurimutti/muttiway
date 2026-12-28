@@ -8,36 +8,24 @@ import Fastify from "fastify";
 
 import { logger } from "@acme/infra-logger";
 
-import {
-  buildContainer,
-  COMPLETE_TASK_DEPS,
-  LIST_TASKS_DEPS,
-  CREATE_TASK_DEPS,
-} from "./composition/container.ts";
+import { buildContainer } from "./composition/container.ts";
 import { buildHealthDeps } from "./composition/health.ts";
 import type { ApiDeps } from "./deps.ts";
 import { healthRoutes } from "./routes/health.ts";
-import { tasksRoutes } from "./routes/tasks.ts";
 import { router } from "./trpc.ts";
 
 const apiLogger = logger.child({ component: "api" });
 
 const MAX_BODY_BYTES = 256 * 1024;
 
-function buildAppRouter(container: ReturnType<typeof buildContainer>) {
-  return router({
-    tasks: tasksRoutes({
-      list: container.get(LIST_TASKS_DEPS),
-      create: container.get(CREATE_TASK_DEPS),
-      complete: container.get(COMPLETE_TASK_DEPS),
-    }),
-  });
+function buildAppRouter(_container: ReturnType<typeof buildContainer>) {
+  return router({});
 }
 
 export type AppRouter = ReturnType<typeof buildAppRouter>;
 
 export function createApp(deps: ApiDeps) {
-  const appRouter = buildAppRouter(buildContainer(deps));
+  const appRouter = buildAppRouter(buildContainer());
 
   const app = Fastify({
     bodyLimit: MAX_BODY_BYTES,
@@ -53,7 +41,7 @@ export function createApp(deps: ApiDeps) {
     maxAge: 600,
   });
 
-  app.register(healthRoutes(buildHealthDeps(deps.readinessChecks)), {
+  app.register(healthRoutes(buildHealthDeps()), {
     prefix: "/health",
   });
 

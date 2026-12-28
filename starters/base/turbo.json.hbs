@@ -14,8 +14,11 @@
       "dependsOn": ["transit"]
     },
     "//#test:root": {
+{{#if database}}
       "env": ["DATABASE_URL"]
+{{/if}}
     },
+{{#if database}}
     "@acme/infra-db#test": {
       "dependsOn": ["transit"],
       "env": ["DATABASE_URL"]
@@ -24,6 +27,7 @@
       "dependsOn": ["transit"],
       "env": ["DATABASE_URL"]
     },
+{{/if}}
 {{#if frontend}}
     "@acme/web#test": {
       "dependsOn": ["transit"],
@@ -82,12 +86,12 @@
     "dev": {
       "cache": false,
       "persistent": true
-    },
+    }{{#if database}},
     "db:generate": {
       "cache": false
     },
     "db:migrate": {
       "cache": false
-    }
+    }{{/if}}
   }
 }

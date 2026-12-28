@@ -1,0 +1,35 @@
+packages:
+  - "apps/*"
+  - "libs/*"
+  - "libs/infra/*"
+  - "packages/*"
+
+# pnpm 11 reads this here and ignores `engine-strict` in .npmrc, which is
+# kept for npm. Without it a wrong Node version installs and fails later.
+engineStrict: true
+
+# pnpm blocks dependency build scripts unless approved. esbuild's
+# postinstall fetches its platform binary{{#if database}} (drizzle-kit needs it for the
+# migrate release step){{/if}}.
+allowBuilds:
+  esbuild: true
+  lefthook: true
+{{#if frontend}}
+  # msw's postinstall only writes a browser mock-worker file used by
+  # client-side tests. It builds nothing, so it stays unapproved.
+  msw: false
+  # Next optimizes images with sharp at runtime; the site is a static
+  # export with a custom loader and never calls it.
+  sharp: false
+{{/if}}
+
+onlyBuiltDependencies:
+  - esbuild
+  - lefthook
+
+# dependency-cruiser reads TypeScript through the compiler API, which it
+# supports only below version 7. Remove this once it accepts the root one.
+packageExtensions:
+  dependency-cruiser:
+    dependencies:
+      typescript: ^6.0.0

@@ -5,47 +5,71 @@
   "type": "module",
   "scripts": {
     "prepare": "lefthook install || echo 'lefthook: skipped (no git directory)'",
+{{#if database}}
     "infra:dev:up": "docker compose -f docker/docker-compose.dev.yml up -d --wait postgres",
     "infra:dev:down": "docker compose -f docker/docker-compose.dev.yml down",
     "infra:dev:prune": "docker compose -f docker/docker-compose.dev.yml down -v",
     "db:generate": "turbo run db:generate",
     "db:migrate": "turbo run db:migrate",
+{{/if}}
     "dev": "turbo run dev",
+{{#if frontend}}
     "dev:web": "turbo run dev --filter=@acme/web",
+{{/if}}
 {{#if site}}
     "dev:site": "turbo run dev --filter=@acme/site",
 {{/if}}
+{{#if backend}}
     "dev:server": "turbo run dev --filter=@acme/server",
-    "dev:setup": "pnpm install && pnpm infra:dev:up && pnpm db:migrate",
+{{/if}}
+    "dev:setup": "pnpm install{{#if database}} && pnpm infra:dev:up && pnpm db:migrate{{/if}}",
     "build": "turbo run build",
+{{#if frontend}}
     "start": "turbo run start --filter=@acme/web",
+{{/if}}
     "typecheck:root": "tsc --noEmit -p tsconfig.json",
     "typecheck": "turbo run typecheck typecheck:root",
     "lint:root": "oxlint .",
     "lint": "turbo run lint:root",
+{{#if frontend}}
     "react-doctor": "pnpm dlx react-doctor@0.9.12 . --verbose --scope changed --base main --project @acme/web,{{#if site}}@acme/site,{{/if}}@acme/ui",
+{{/if}}
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "knip": "knip",
-    "architecture": "dependency-cruise $(find apps/server apps/web/src {{#if site}}apps/site/src {{/if}}libs \\( -name '*.ts' -o -name '*.tsx' \\) -not -path '*/node_modules/*' 2>/dev/null)",
+    "architecture": "dependency-cruise $(find {{#if backend}}apps/server {{/if}}{{#if frontend}}apps/web/src {{/if}}{{#if site}}apps/site/src {{/if}}libs \\( -name '*.ts' -o -name '*.tsx' \\) -not -path '*/node_modules/*' 2>/dev/null)",
     "check": "pnpm typecheck && pnpm lint && pnpm architecture && pnpm knip",
     "test:root": "vitest run --project root",
     "test": "turbo run test test:root",
     "test:watch": "vitest",
+{{#if database}}
     "e2e": "vitest run --project e2e",
-    "e2e:tasks": "playwright test --project tasks"{{#if site}},
+{{/if}}
+{{#if fullstack}}
+    "e2e:tasks": "playwright test --project tasks",
+{{/if}}
+{{#if site}}
+{{#if capture}}
     "site:capture": "playwright test --project site-capture",
+{{/if}}
     "site:lighthouse": "pnpm --filter @acme/site lighthouse",
-    "site:quality": "pnpm --filter @acme/site build && pnpm --filter @acme/site test && pnpm site:lighthouse"{{/if}}
+    "site:quality": "pnpm --filter @acme/site build && pnpm --filter @acme/site test && pnpm site:lighthouse",
+{{/if}}
   },
   "devDependencies": {
+{{#if database}}
     "@acme/tasks": "workspace:*",
+{{/if}}
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+{{#if fullstack}}
     "@playwright/test": "^1.63.0",
+{{/if}}
     "@types/node": "^24.0.0",
     "dependency-cruiser": "^18.9.1",
+{{#if frontend}}
     "jsdom": "^30.1.2",
+{{/if}}
     "knip": "^6.58.0",
     "lefthook": "^2.3.3",
     "oxfmt": "^0.84.0",
