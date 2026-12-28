@@ -1,9 +1,0 @@
-{
-  "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "semi": true,
-  "singleQuote": false,
-  "trailingComma": "all",
-  "printWidth": 90,
-  "sortPackageJson": false,
-  "ignorePatterns": []
-}
