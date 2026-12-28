@@ -1,13 +1,15 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "muttiway",
-  "description": "Skills and a project template that teach any LLM to build web projects my way.",
-  "owner": { "name": "muttiway" },
+  "description": "Opinionated engineering toolkit for AI coding agents: architecture skills and a deterministic project generator.",
+  "owner": {
+    "name": "muttiway"
+  },
   "plugins": [
     {
       "name": "muttiway",
       "source": "./",
-      "description": "Skills and a project template that teach any LLM to build web projects my way."
+      "description": "Opinionated engineering toolkit for AI coding agents: architecture skills and a deterministic project generator."
     }
   ]
 }

@@ -1,8 +1,10 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "muttiway",
-  "description": "Skills and a project template that teach any LLM to build web projects my way.",
-  "author": { "name": "Yuri Mutti" },
+  "description": "Opinionated engineering toolkit for AI coding agents: architecture skills and a deterministic project generator.",
+  "author": {
+    "name": "Yuri Mutti"
+  },
   "repository": "https://github.com/yurimutti/muttiway",
   "license": "MIT"
 }
