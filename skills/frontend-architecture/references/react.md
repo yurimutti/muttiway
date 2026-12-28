@@ -25,8 +25,8 @@ Where the [frontend conventions](../SKILL.md) live in a React app. Paths are ins
 
 ## Enforced by
 
-- dependency-cruiser: a domain is imported only through `index.ts`, a facade is the only importer of its library, and a `.ts` module in a domain that is not a `use-*.ts` hook stays React-free.
-- `src/tests/structure.test.ts`: the folder rules.
+- dependency-cruiser: a domain is imported only through `index.ts`, a facade is the only importer of its library (the rule lists the libraries, so add each new facade to it), and a `.ts` module in a domain that is not a `use-*.ts` hook stays React-free.
+- `src/tests/structure.test.ts`, a test the project writes: it globs the source and fails on a folder named for a technical bucket, such as `components`, `hooks` or `utils`.
 
 ## Official guidance
 

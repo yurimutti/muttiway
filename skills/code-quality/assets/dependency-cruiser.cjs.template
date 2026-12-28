@@ -235,8 +235,9 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "^node_modules" },
+    // Why: a package publishes from dist/, and excluding that too lets a forbidden import of it pass unreported.
     exclude: {
-      path: "(?:^|/)(?:dist|out|coverage|[.]next)(?:/|$)",
+      path: "^(?!.*node_modules/).*(?:^|/)(?:dist|out|coverage|[.]next)(?:/|$)",
     },
     tsConfig: { fileName: "tsconfig.json" },
     tsPreCompilationDeps: true,
