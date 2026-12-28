@@ -104,7 +104,7 @@ pnpm lockfiles   # after changing a dependency in starters/
 pnpm test        # generates every supported configuration and runs its checks
 ```
 
-[EXCEPTIONS.md](EXCEPTIONS.md) records where the starters come from and every approved difference. Add a rule only after the same problem has happened twice.
+Add a rule only after the same problem has happened twice.
 
 ## License
 

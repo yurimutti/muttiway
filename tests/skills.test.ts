@@ -41,7 +41,7 @@ test("nothing names the project the conventions were extracted from", () => {
       assert.doesNotMatch(file, origin, `${folder}/${file}`);
     }
   }
-  for (const file of ["README.md", "AGENTS.md", "EXCEPTIONS.md"]) {
+  for (const file of ["README.md", "AGENTS.md"]) {
     assert.doesNotMatch(fs.readFileSync(path.join(root, file), "utf8"), origin, file);
   }
 });
