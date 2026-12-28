@@ -1,23 +1,27 @@
 # Instructions for any agent
 
-If your tool did not load these skills by itself, pick one by what the user wants and read its `SKILL.md`. Read a file in its `references/` only for the technology in use. When a skill names another one, read that one too.
+The skills in `skills/` work when installed, each one alone. They do not need this file. Use it when your tool did not load them: pick one by what the user wants and read its `SKILL.md`. Read a file in its `references/` only for the technology in use.
 
 | The user wants | Skill |
 | --- | --- |
 | A project that does not exist yet | [create-project](skills/create-project/SKILL.md) |
 | A new behaviour | [add-feature](skills/add-feature/SKILL.md) |
-| To know the reasoning behind all of it | [engineering-principles](skills/engineering-principles/SKILL.md) |
+| The reasoning behind the conventions | [engineering-principles](skills/engineering-principles/SKILL.md) |
 | Apps, libraries, packages or the task graph | [monorepo](skills/monorepo/SKILL.md) |
 | Backend structure | [backend-architecture](skills/backend-architecture/SKILL.md) |
 | Frontend structure | [frontend-architecture](skills/frontend-architecture/SKILL.md) |
-| Types, lint, boundaries, tests or CI | [code-quality](skills/code-quality/SKILL.md) |
-| Documentation | [project-docs](skills/project-docs/SKILL.md) |
+| A component or a screen state | [ui-before-you-build](skills/ui-before-you-build/SKILL.md) |
+| Types, lint, boundaries, tests, hooks or CI | [code-quality](skills/code-quality/SKILL.md) |
+| Documentation or agent guidance | [project-docs](skills/project-docs/SKILL.md) |
 | A public repository | [open-source-repository](skills/open-source-repository/SKILL.md) |
+| To place or move a behaviour | [architecture-review](skills/architecture-review/SKILL.md) |
+| A review of a change | [code-review](skills/code-review/SKILL.md) |
+| A review of security boundaries | [security-review](skills/security-review/SKILL.md) |
 
 ## Changing this repository
 
-- Read [README.md](README.md) for the layout before touching `starters/`.
-- A skill states conventions: where code belongs and what may depend on what. It does not restate what a library's official skill or documentation already teaches. It links to it.
-- What a script can do is not written as an instruction for an agent.
-- Never edit `dist/` by hand, and never install dependencies inside `starters/`.
-- Run `pnpm build` and `pnpm test` after a change.
+- A skill has one responsibility and works alone. It may name another skill, in bold, and must still be useful without it.
+- A skill states conventions: where code belongs, what may depend on what, and which check proves it. It does not restate what a library's official skill or documentation teaches. It names the source.
+- `SKILL.md` holds what does not depend on a technology. `references/` says where each convention lives in one technology. `assets/` holds a file a project copies. Add a folder only when a skill needs it.
+- Only `name` and `description` go in the front matter, and the description says when to use the skill.
+- Run `node --test tests/skills.test.ts` after a change. It needs Node 24 and nothing installed.

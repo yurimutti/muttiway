@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "muttiway",
-  "description": "Opinionated engineering toolkit for AI coding agents: architecture skills and a deterministic project generator.",
+  "description": "Opinionated engineering toolkit for AI coding agents: skills that carry the conventions for architecture, boundaries, checks, documentation and review.",
   "owner": {
     "name": "muttiway"
   },
@@ -9,7 +9,7 @@
     {
       "name": "muttiway",
       "source": "./",
-      "description": "Opinionated engineering toolkit for AI coding agents: architecture skills and a deterministic project generator."
+      "description": "Opinionated engineering toolkit for AI coding agents: skills that carry the conventions for architecture, boundaries, checks, documentation and review."
     }
   ]
 }

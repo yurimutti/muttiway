@@ -2,12 +2,17 @@
 
 An opinionated engineering toolkit for AI coding agents.
 
-It has two parts, and each does what it is good at:
+It is a set of skills that carry one way of building software: where code belongs, what may depend on what, which check proves it, how it is documented and how a change is reviewed. An agent applies them to a new project or to one that already exists.
 
-- **Skills** carry the judgement: where code belongs, what may depend on what, and how the parts of a system meet. An agent applies them to requirements, design and features.
-- **Starters and a generator** carry everything that is predictable: scaffolding, configuration, installation and validation. A script does that, the same way every time.
+The skills follow the [Agent Skills](https://agentskills.io) format, with no extension of any tool. A tool loads a skill by its description, and each skill works when installed alone.
 
-The skills follow the [Agent Skills](https://agentskills.io) format. They say where, when and under which conventions to use a library. How to use it stays with the library's official skill and documentation, which each skill points to. A project created here does not depend on this repository.
+## What a skill says, and what it leaves out
+
+A library teaches how to use its API. These skills say where, when and under which conventions to use it.
+
+- For how a framework or a library works, the source is its official skill and its version-matched documentation. Each skill names them and restates nothing.
+- `SKILL.md` holds the conventions, which do not depend on a technology. `references/` says where each one lives in a supported technology. `assets/` holds a check a project can copy.
+- In a stack with no reference, apply the conventions and let the framework decide the mechanics.
 
 ## Install
 
@@ -35,9 +40,9 @@ npx skills add yurimutti/muttiway --skill '*' -g
 
 Then open a new session and ask for what you want:
 
-> Create a project for support tickets, with a Next.js frontend.
+> Add password reset to this API.
 
-In Claude Code you can also call a skill by name, such as `/muttiway:create-project`. Without installing, tell the agent to read `AGENTS.md` in this folder.
+Without installing, tell the agent to read `AGENTS.md` in this folder.
 
 ### Update
 
@@ -49,62 +54,35 @@ In Claude Code you can also call a skill by name, such as `/muttiway:create-proj
 
 ## Skills
 
-Each skill has one responsibility and works when installed alone. `SKILL.md` holds the conventions, which do not depend on a technology. `references/` says where each convention lives in a supported technology, and names its official guidance.
-
-| Kind | Skills | Answer |
+| Kind | Skill | Answers |
 | --- | --- | --- |
-| Principles | `engineering-principles` | What holds in any stack? |
-| Architecture | `monorepo`, `backend-architecture`, `frontend-architecture`, `code-quality`, `project-docs`, `open-source-repository` | Where does this belong, and what may it depend on? |
-| Procedures | `create-project`, `add-feature` | Which steps, in which order, and when is it finished? |
+| Principles | `engineering-principles` | What holds in any stack, and how to build on official guidance? |
+| Architecture | `monorepo` | What is an app, what is a library, and which way do dependencies point? |
+| | `backend-architecture` | Where does backend code belong? References: TypeScript, Fastify and tRPC, Drizzle and Postgres, InversifyJS. |
+| | `frontend-architecture` | Where does frontend code belong? References: React, TanStack Start. |
+| | `code-quality` | Which check answers which question, and the rules for comments, tests, commits, hooks and CI. Reference: a TypeScript monorepo. Assets: import rules, comment rule, commit rule. |
+| | `project-docs` | Where is each kind of knowledge written: Diátaxis docs, README, `AGENTS.md`, project skills. |
+| | `open-source-repository` | What does a public repository need? Reference: GitHub. |
+| Procedures | `create-project` | How to start a project with the framework's official generator and the conventions. |
+| | `add-feature` | How to add a behaviour as a vertical slice. |
+| | `ui-before-you-build` | Who owns a piece of interface, and which component already exists? |
+| Reviews | `architecture-review` | Where does a behaviour or a data conversion belong, and does a boundary earn its place? |
+| | `code-review` | Does a change keep the conventions? Read-only, with findings by severity. |
+| | `security-review` | Do origins, secrets, user isolation and outbound requests hold? |
 
-## Create a project
+## Not here
 
-```sh
-npx --yes github:yurimutti/muttiway#v0.1.0 my-project --frontend nextjs --backend fastify --database postgres-drizzle
-```
+Project generation. The skills use each framework's official generator. A generator and starters of our own are paused, and what exists is in the `scaffolding` branch.
 
-It needs Node 24, pnpm and git. From a checkout of this repository, `node dist/create.js` takes the same arguments.
-
-A project is composed from the parts it needs:
-
-| Project | Options |
-| --- | --- |
-| Frontend only | `--frontend <vite\|nextjs\|tanstack-start>` |
-| API only | `--backend fastify` |
-| API with a database | `--backend fastify --database postgres-drizzle` |
-| Full-stack | `--frontend <name> --backend fastify --database postgres-drizzle` |
-
-| Option | Adds |
-| --- | --- |
-| `--name <name>` | The package scope, database name and environment prefix. The default is the folder's name. |
-| `--open-source --license <SPDX id> --owner <owner>` | The files a public repository needs |
-| `--no-install` | Writes the files only |
-
-Every project is the same monorepo, with checked import boundaries, tests, Git hooks, CI and Diátaxis documentation. The API is Fastify and tRPC with Zod and InversifyJS, in vertical slices, and the database is Postgres with Drizzle. A frontend starts from its framework's official starter, with one shadcn/ui package beside it, and differs from the others only in what the framework requires.
-
-Not covered yet: sign-in, billing, single sign-on, background jobs and file storage. A project adds each one when it needs it.
+Sign-in, billing, background jobs and file storage have no skill. A project adds each one when it needs it, from the library's official guidance, in the place the architecture skills give it.
 
 ## Change it
 
-| Folder | Holds |
-| --- | --- |
-| `skills/<name>/` | One skill, with its `references/` |
-| `starters/base/` | What every project gets: the monorepo's conventions and tooling |
-| `starters/frontend/`, `starters/backend/`, `starters/database/` | One layer for each technology, copied over the base when chosen |
-| `starters/integrations/` | What exists only when two layers meet, such as the API client of a frontend |
-| `starters/addons/` | The open-source files |
-| `starters/licenses/` | Licence texts |
-| `scripts/` | The generator's TypeScript source and its build |
-| `dist/` | The generator as JavaScript, committed so it runs without installing anything |
-| `tests/` | Checks for the skills, the generator and every supported configuration |
-
-A starter is a composition of plain layers. A file whose content depends on an option is a Handlebars template, with the suffix `.hbs`. Everything else is copied as it is.
-
 ```sh
-pnpm install
-pnpm build       # after changing scripts/
-pnpm test        # generates every supported configuration and runs its checks
+node --test tests/skills.test.ts
 ```
+
+It needs Node 24 and nothing installed. It checks the front matter, that a skill links only inside its own folder, that every file a skill ships is reachable from its `SKILL.md`, and that no skill depends on this repository.
 
 Add a rule only after the same problem has happened twice.
 

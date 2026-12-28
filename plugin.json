@@ -1,10 +1,21 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "muttiway",
-  "description": "Opinionated engineering toolkit for AI coding agents: architecture skills and a deterministic project generator.",
+  "version": "0.1.0",
+  "description": "Opinionated engineering toolkit for AI coding agents: skills that carry the conventions for architecture, boundaries, checks, documentation and review.",
   "author": {
     "name": "Yuri Mutti"
   },
+  "homepage": "https://github.com/yurimutti/muttiway",
   "repository": "https://github.com/yurimutti/muttiway",
-  "license": "MIT"
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "architecture",
+    "vertical-slices",
+    "monorepo",
+    "code-quality",
+    "code-review",
+    "documentation"
+  ]
 }
