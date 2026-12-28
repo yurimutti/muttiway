@@ -25,9 +25,6 @@ apps/server       Fastify HTTP composition root
 {{#if frontend}}
 apps/web          TanStack Start product SPA
 {{/if}}
-{{#if site}}
-apps/site         Next.js static public site
-{{/if}}
 
 {{#if database}}
 libs/tasks        the task record: create, list and complete
@@ -268,9 +265,6 @@ Always-relevant subtree rules belong in the nearest `AGENTS.md`:
 
 {{#if frontend}}
 - `apps/web/AGENTS.md` — frontend slices, state, i18n, routing, and rendering.
-{{/if}}
-{{#if site}}
-- `apps/site/AGENTS.md` — static public-site boundary.
 {{/if}}
 {{#if backend}}
 - `apps/server/AGENTS.md` — HTTP, validation, and the composition root.

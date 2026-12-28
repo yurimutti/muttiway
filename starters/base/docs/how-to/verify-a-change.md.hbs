@@ -57,10 +57,6 @@ repository checks. The root
 - **`web`** — `apps/web` alone, because it compiles Lingui macros and
   needs its own transform.
 {{/if}}
-{{#if site}}
-- **`site`** — `apps/site` alone, with the same Lingui transform and its
-  Next.js landing composition.
-{{/if}}
 
 To run one: `pnpm exec vitest run --project {{#if database}}db{{else}}root{{/if}}` (or any unit/integration
 project name{{#if backend}} — `server`, `root`, and so on{{/if}}).
@@ -77,10 +73,6 @@ needs no database and no API process — `vite dev` serves the app.
 `pnpm exec playwright test --project=tasks -g "<name>"` runs one case, and a
 failure leaves a trace and a screenshot under `.playwright/test-results`
 (`pnpm exec playwright show-trace <path>`).
-{{#if capture}}
-The other Playwright project,
-`site-capture`, is the landing screenshot and stays manual.
-{{/if}}
 
 {{/if}}
 {{#if frontend}}
@@ -102,9 +94,6 @@ nothing. When you change one app or library:
 {{#if frontend}}
 cd apps/web && pnpm exec tsc --noEmit
 {{/if}}
-{{#if site}}
-cd apps/site && pnpm exec tsc --noEmit
-{{/if}}
 ```
 
 ## If you touched copy
@@ -114,9 +103,6 @@ Any `msg` string added, changed or removed:
 ```bash
 {{#if frontend}}
 pnpm --filter @acme/web i18n:extract
-{{/if}}
-{{#if site}}
-pnpm --filter @acme/site i18n:extract
 {{/if}}
 ```
 

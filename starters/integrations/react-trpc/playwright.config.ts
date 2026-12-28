@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
-  testDir: "./e2e/{{#if site}}capture{{else}}tasks{{/if}}",
+  testDir: "./e2e/tasks",
   outputDir: "./.playwright/test-results",
   fullyParallel: false,
   workers: 1,
@@ -23,13 +23,6 @@ export default defineConfig({
     timeout: 120_000,
   },
   projects: [
-{{#if site}}
-    {
-      name: "site-capture",
-      testDir: "./e2e/capture",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
-    },
-{{/if}}
     {
       name: "tasks",
       testDir: "./e2e/tasks",

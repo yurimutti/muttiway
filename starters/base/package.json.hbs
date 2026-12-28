@@ -16,9 +16,6 @@
 {{#if frontend}}
     "dev:web": "turbo run dev --filter=@acme/web",
 {{/if}}
-{{#if site}}
-    "dev:site": "turbo run dev --filter=@acme/site",
-{{/if}}
 {{#if backend}}
     "dev:server": "turbo run dev --filter=@acme/server",
 {{/if}}
@@ -32,12 +29,12 @@
     "lint:root": "oxlint .",
     "lint": "turbo run lint:root",
 {{#if frontend}}
-    "react-doctor": "pnpm dlx react-doctor@0.9.12 . --verbose --scope changed --base main --project @acme/web,{{#if site}}@acme/site,{{/if}}@acme/ui",
+    "react-doctor": "pnpm dlx react-doctor@0.9.12 . --verbose --scope changed --base main --project @acme/web,@acme/ui",
 {{/if}}
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "knip": "knip",
-    "architecture": "dependency-cruise $(find {{#if backend}}apps/server {{/if}}{{#if frontend}}apps/web/src {{/if}}{{#if site}}apps/site/src {{/if}}libs \\( -name '*.ts' -o -name '*.tsx' \\) -not -path '*/node_modules/*' 2>/dev/null)",
+    "architecture": "dependency-cruise $(find {{#if backend}}apps/server {{/if}}{{#if frontend}}apps/web/src {{/if}}libs \\( -name '*.ts' -o -name '*.tsx' \\) -not -path '*/node_modules/*' 2>/dev/null)",
     "check": "pnpm typecheck && pnpm lint && pnpm architecture && pnpm knip",
     "test:root": "vitest run --project root",
     "test": "turbo run test test:root",
@@ -47,13 +44,6 @@
 {{/if}}
 {{#if fullstack}}
     "e2e:tasks": "playwright test --project tasks",
-{{/if}}
-{{#if site}}
-{{#if capture}}
-    "site:capture": "playwright test --project site-capture",
-{{/if}}
-    "site:lighthouse": "pnpm --filter @acme/site lighthouse",
-    "site:quality": "pnpm --filter @acme/site build && pnpm --filter @acme/site test && pnpm site:lighthouse",
 {{/if}}
   },
   "devDependencies": {

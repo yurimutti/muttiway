@@ -10,7 +10,7 @@ const businessModules = readdirSync(path.join(__dirname, "libs"), { withFileType
   .map((entry) => entry.name)
   .join("|");
 
-const productionSource = `^(?:apps/(?:{{#if backend}}server{{/if}}{{#if fullstack}}|{{/if}}{{#if frontend}}web|site{{/if}})/src|libs/(?:${businessModules}{{#if backend}}|infra{{/if}}{{#if frontend}}|ui/src{{/if}}))/`;
+const productionSource = `^(?:apps/(?:{{#if backend}}server{{/if}}{{#if fullstack}}|{{/if}}{{#if frontend}}web{{/if}})/src|libs/(?:${businessModules}{{#if backend}}|infra{{/if}}{{#if frontend}}|ui/src{{/if}}))/`;
 
 {{#if frontend}}
 const webIndexOnlyVerticals = "api|backend-status|query|tasks";
@@ -34,7 +34,7 @@ module.exports = {
         path: `^libs/(?:${businessModules}{{#if backend}}|infra{{/if}}{{#if frontend}}|ui/src{{/if}})/`,
         pathNot: testPath,
       },
-      to: { path: "^apps/(?:{{#if backend}}server{{/if}}{{#if fullstack}}|{{/if}}{{#if frontend}}web|site{{/if}})/" },
+      to: { path: "^apps/(?:{{#if backend}}server{{/if}}{{#if fullstack}}|{{/if}}{{#if frontend}}web{{/if}})/" },
     },
 {{#if backend}}
     {

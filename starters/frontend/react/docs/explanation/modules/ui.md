@@ -83,11 +83,6 @@ combines shadcn `base-nova` (utilities from `shadcn/tailwind.css`,
 
 `src/styles/globals.css` adds product-wide dependencies and scans every UI
 primitive for `apps/web`.
-{{#if site}}
-The public site imports the same theme and scans
-only the primitives it renders, so its export does not carry
-application styles.
-{{/if}}
 Font files and their licences live beside
 the theme in `src/styles/fonts`; each app loads them through its own
 framework without redefining the typography tokens.

@@ -14,9 +14,6 @@ pnpm dev         # every app, all watching
 
 `pnpm dev` runs every app's `dev` script through Turborepo.{{#if backend}} The API is on
 `:3000`.{{/if}}
-{{#if site}}
-The public site is independent on `:3001`.
-{{/if}}
 {{#if fullstack}}
 The web app proxies `/api` to the API, so the browser only ever talks to
 `:5173`.
@@ -27,9 +24,6 @@ Run them apart when you want quieter output, or only need one:
 ```bash
 {{#if frontend}}
 pnpm dev:web      # Vite on :5173
-{{/if}}
-{{#if site}}
-pnpm dev:site     # Next.js on :3001
 {{/if}}
 {{#if backend}}
 pnpm dev:server   # API on :3000

@@ -55,7 +55,7 @@ libs/
 {{/if}}
     logger/         structured logging          (workspace import @acme/infra-logger)
 {{#if frontend}}
-  ui/               the design system (apps/web{{#if site}} and apps/site{{/if}} primitives)
+  ui/               the design system (apps/web primitives)
 {{/if}}
 {{#if database}}
   fixtures/, test-utils/   test infrastructure
@@ -179,18 +179,6 @@ never a second `shared/` under a different name — and everything else
 imports the package only through that facade. Business behavior never
 migrates into generic helpers. See `docs/explanation/apps/web.md` for the
 full statement.
-
-{{/if}}
-{{#if site}}
-`apps/site` uses the same vocabulary with a smaller surface: `app/` owns
-Next.js routes and composition, `landing/` owns the public marketing
-vertical, including `image-loader.ts`, and `locales/` owns the Lingui
-catalog and the `i18n.ts` instance every vertical activates from. No
-`shared/` here either. It imports no application behavior.
-{{#if capture}}
-Product fixtures stay in `apps/web`; Playwright captures the real screens;
-`apps/site/public` receives only the resulting marketing assets.
-{{/if}}
 
 {{/if}}
 {{/if}}

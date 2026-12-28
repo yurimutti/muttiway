@@ -20,7 +20,6 @@ const USAGE = `Usage: muttiway <folder> [options]
                       and needs the database.
   --name <name>       package scope, database name and environment prefix
                       (default: the folder's name)
-  --site              add the static public site, with a frontend
   --open-source       add the files a public repository needs
   --license <id>      SPDX identifier, required with --open-source
                       (full text included for: ${licences.join(", ")})
@@ -42,7 +41,6 @@ function readOptions() {
         backend: { type: "string" },
         database: { type: "string" },
         name: { type: "string" },
-        site: { type: "boolean", default: false },
         "open-source": { type: "boolean", default: false },
         license: { type: "string" },
         owner: { type: "string" },
@@ -61,7 +59,6 @@ if (!folder || extra.length > 0) fail("Give one folder.");
 const target = path.resolve(folder);
 const name = values.name ?? path.basename(target);
 const { frontend, backend, database } = values;
-const site = values.site;
 const openSource = values["open-source"];
 
 function check(option: string, value: string | undefined, choices: string[]) {
@@ -75,7 +72,6 @@ check("database", database, DATABASES);
 if (!frontend && !backend) fail("Choose --frontend, --backend or both.");
 if (database && !backend) fail("--database needs --backend.");
 if (frontend && backend && !database) fail("A frontend with a backend needs --database.");
-if (site && !frontend) fail("--site needs --frontend.");
 if (!/^[a-z][a-z0-9-]*$/.test(name)) {
   fail(`"${name}" is not a valid name. Use lowercase letters, digits and hyphens.`);
 }
@@ -93,8 +89,6 @@ const layers = [
   frontend && "frontend/react",
   frontend && `frontend/${frontend}`,
   frontend && backend && "integrations/react-trpc",
-  site && "addons/site",
-  site && backend && "integrations/site-product",
   openSource && "addons/open-source",
 ].filter((layer) => typeof layer === "string");
 for (const layer of layers) {
@@ -114,11 +108,9 @@ const context = {
   backend: Boolean(backend),
   database: Boolean(database),
   fullstack: Boolean(frontend && backend),
-  capture: Boolean(site && backend),
   vite: frontend === "vite",
   nextjs: frontend === "nextjs",
   tanstackStart: frontend === "tanstack-start",
-  site,
   openSource,
   license: values.license ?? "",
   owner: values.owner ?? "",

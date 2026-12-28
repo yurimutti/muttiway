@@ -42,7 +42,6 @@ test("the generator refuses what it cannot build", () => {
   assert.match(run(folder, "--frontend", "angular").stderr, /Choose --frontend/);
   assert.match(run(folder, "--database", "postgres-drizzle").stderr, /Choose --frontend, --backend/);
   assert.match(run(folder, "--frontend", "vite", "--backend", "fastify").stderr, /needs --database/);
-  assert.match(run(folder, "--backend", "fastify", "--site").stderr, /--site needs --frontend/);
   assert.match(run(folder, "--frontend", "vite", "--open-source").stderr, /needs --license/);
   assert.match(run(folder, "--frontend", "vite", "--name", "Todo Box").stderr, /not a valid name/);
   assert.equal(fs.existsSync(folder), false);
@@ -93,7 +92,6 @@ for (const configuration of CONFIGURATIONS) {
       ["apps/server", Boolean(configuration.backend)],
       ["libs/infra/db", Boolean(configuration.database)],
       ["libs/tasks", Boolean(configuration.database)],
-      ["apps/site", configuration.site],
     ] as const) {
       assert.equal(fs.existsSync(path.join(folder, folderName)), expected, folderName);
     }

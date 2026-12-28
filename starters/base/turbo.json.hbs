@@ -34,28 +34,12 @@
       "env": ["LINGUI_CONFIG"]
     },
 {{/if}}
-{{#if site}}
-    "@acme/site#test": {
-      "dependsOn": ["transit", "@acme/site#build"],
-      "env": ["LINGUI_CONFIG"]
-    },
-    "@acme/site#lighthouse": {
-      "dependsOn": ["@acme/site#test"],
-      "passThroughEnv": ["CHROME_PATH"],
-      "cache": false
-    },
-{{/if}}
     "typecheck": {
       "dependsOn": ["transit"]
     },
 {{#if frontend}}
     "@acme/web#typecheck": {
       "dependsOn": ["transit", "@acme/web#build"]
-    },
-{{/if}}
-{{#if site}}
-    "@acme/site#typecheck": {
-      "dependsOn": ["transit", "@acme/site#build"]
     },
 {{/if}}
     "//#typecheck:root": {},
@@ -71,12 +55,6 @@
       // reads it: without it here a cached build leaves typecheck with no
       // file to read.
       "outputs": ["dist/**", "src/routeTree.gen.ts"]
-    },
-{{/if}}
-{{#if site}}
-    "@acme/site#build": {
-      "dependsOn": ["transit"],
-      "outputs": [".next/**", "out/**"]
     },
 {{/if}}
     "start": {

@@ -4,7 +4,6 @@ export interface Configuration {
   frontend?: string;
   backend?: string;
   database?: string;
-  site: boolean;
   openSource: boolean;
 }
 
@@ -20,13 +19,11 @@ const shapes: Pick<Configuration, "frontend" | "backend" | "database">[] = [
 ];
 
 export const CONFIGURATIONS: Configuration[] = shapes.flatMap((shape) =>
-  (shape.frontend ? [false, true] : [false]).flatMap((site) =>
-    [false, true].map((openSource) => ({ ...shape, site, openSource })),
-  ),
+  [false, true].map((openSource) => ({ ...shape, openSource })),
 );
 
-export function label({ frontend, backend, database, site, openSource }: Configuration): string {
-  return [frontend, backend, database, site && "site", openSource && "open-source"]
+export function label({ frontend, backend, database, openSource }: Configuration): string {
+  return [frontend, backend, database, openSource && "open-source"]
     .filter(Boolean)
     .join("+");
 }
@@ -36,7 +33,6 @@ export function flags(configuration: Configuration): string[] {
     ...(configuration.frontend ? ["--frontend", configuration.frontend] : []),
     ...(configuration.backend ? ["--backend", configuration.backend] : []),
     ...(configuration.database ? ["--database", configuration.database] : []),
-    ...(configuration.site ? ["--site"] : []),
     ...(configuration.openSource
       ? ["--open-source", "--license", "MIT", "--owner", "example"]
       : []),

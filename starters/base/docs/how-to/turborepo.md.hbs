@@ -26,10 +26,6 @@ Turbo's `//#<task>` form because they do not belong to a workspace.
 | `pnpm db:generate`, `pnpm db:migrate` | package database tasks                   | Generated migrations and external database state                      |
 {{/if}}
 
-{{#if site}}
-The public site adds a `lighthouse` task. Its test depends on its build, and
-Lighthouse depends on the site test.
-{{/if}}
 {{#if frontend}}
 A frontend app's typecheck depends on its
 own build because the framework generates types consumed by compilation.
@@ -47,11 +43,6 @@ Turbo caches finite tasks unless the graph says otherwise. Ordinary build
 output is `dist/**`.
 {{#if frontend}}
 The web app adds its generated `src/routeTree.gen.ts`.
-{{/if}}
-{{#if site}}
-The site overrides that with `.next/**` and `out/**`.
-Lighthouse is uncached, since a replayed measurement measures nothing, and
-passes `CHROME_PATH` through so strict environment mode does not drop it.
 {{/if}}
 If a task produces reusable files
 outside its declared outputs, a cache hit cannot restore them.
@@ -77,9 +68,6 @@ Use a filter for quick feedback on one workspace:
 
 ```bash
 pnpm exec turbo run test --filter=@acme/infra-db
-{{#if site}}
-pnpm exec turbo run build --filter=@acme/site
-{{/if}}
 ```
 
 {{/if}}
@@ -91,11 +79,6 @@ of that workflow's contract.
 {{#if frontend}}
 React Doctor uses `turbo ls --affected` to choose
 among the React workspaces.
-{{/if}}
-{{#if site}}
-Site quality selects with `git diff`
-pathspecs instead: `--affected` also selects dependents and treats any root file
-as affecting everything (see `site-quality.md`).
 {{/if}}
 Full CI still
 runs architecture, unit/integration{{#if database}}, E2E{{/if}} and build commands.

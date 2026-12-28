@@ -75,9 +75,6 @@ verify Acme as a whole: `e2e/*.spec.ts` is Vitest over `apps/server`.{{/if}}
 What belongs in the browser suite is what only a browser can answer, not
 behaviour a `web` jsdom test can already pin.
 {{/if}}
-{{#if capture}}
-`e2e/capture/` is Playwright too: it takes the public site's screenshots.
-{{/if}}
 Static import and dependency
 boundaries are not Vitest tests; `.dependency-cruiser.cjs` owns them through
 `pnpm architecture`.

@@ -18,18 +18,6 @@
     "apps/web": {
       "entry": ["src/routes/**/*.tsx", "lingui.config.ts", "**/*.test.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx,css}"]
-    }{{/if}}{{#if site}},
-    "apps/site": {
-      "entry": [
-        "src/app/**/*.{ts,tsx}",
-        // Next resolves the custom image loader from a config string.
-        "src/landing/image-loader.ts",
-        "lingui.config.ts",
-        "**/*.test.{ts,tsx}"
-      ],
-      "project": ["src/**/*.{ts,tsx,css}"],
-      // Referenced by string from Next/PostCSS configuration and imported CSS.
-      "ignoreDependencies": ["@lingui/swc-plugin", "tailwindcss"]
     }{{/if}}{{#if database}},
     "libs/fixtures": {
       "project": ["**/*.{ts,tsx}"]

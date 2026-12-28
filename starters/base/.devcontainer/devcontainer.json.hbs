@@ -4,13 +4,10 @@
   "service": "app",
   "workspaceFolder": "/workspace",
   "remoteUser": "node",
-  "forwardPorts": [{{#if backend}}3000{{/if}}{{#if fullstack}}, {{/if}}{{#if site}}3001, {{/if}}{{#if frontend}}5173{{/if}}{{#if database}}, 5434{{/if}}],
+  "forwardPorts": [{{#if backend}}3000{{/if}}{{#if fullstack}}, {{/if}}{{#if frontend}}5173{{/if}}{{#if database}}, 5434{{/if}}],
   "portsAttributes": {
 {{#if backend}}
     "3000": { "label": "api (pnpm --filter @acme/server dev)" }{{#if database}},{{/if}}
-{{/if}}
-{{#if site}}
-    "3001": { "label": "site (pnpm dev:site)" },
 {{/if}}
 {{#if frontend}}
     "5173": { "label": "web (pnpm dev:web)" }{{#if database}},{{/if}}

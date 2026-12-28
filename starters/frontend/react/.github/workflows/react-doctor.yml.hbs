@@ -35,9 +35,6 @@ jobs:
           projects="$(
             pnpm exec turbo ls --affected \
               --filter=@acme/web \
-{{#if site}}
-              --filter=@acme/site \
-{{/if}}
               --filter=@acme/ui \
               --output=json \
               | jq -r '[.packages.items[].name] | join(",")'

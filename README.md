@@ -60,25 +60,27 @@ Each skill has one responsibility and works when installed alone. `SKILL.md` hol
 ## Create a project
 
 ```sh
-npx --yes github:yurimutti/muttiway#v0.1.0 my-project --starter tanstack-start
+npx --yes github:yurimutti/muttiway#v0.1.0 my-project --frontend nextjs --backend fastify --database postgres-drizzle
 ```
 
 It needs Node 24, pnpm and git. From a checkout of this repository, `node dist/create.js` takes the same arguments.
 
-| `--starter` | Product frontend |
+A project is composed from the parts it needs:
+
+| Project | Options |
 | --- | --- |
-| `vite` | React and Vite |
-| `nextjs` | Next.js |
-| `tanstack-start` | TanStack Start |
+| Frontend only | `--frontend <vite\|nextjs\|tanstack-start>` |
+| API only | `--backend fastify` |
+| API with a database | `--backend fastify --database postgres-drizzle` |
+| Full-stack | `--frontend <name> --backend fastify --database postgres-drizzle` |
 
 | Option | Adds |
 | --- | --- |
 | `--name <name>` | The package scope, database name and environment prefix. The default is the folder's name. |
-| `--site` | A static public site, `apps/site` |
 | `--open-source --license <SPDX id> --owner <owner>` | The files a public repository needs |
 | `--no-install` | Writes the files only |
 
-Every starter has the same monorepo: a Fastify and tRPC API with Zod, Drizzle on Postgres and InversifyJS, in vertical slices; a frontend that shares one shadcn/ui package; checked import boundaries, tests, Git hooks, CI, Docker and Diátaxis documentation. The frontends differ only in what their framework requires. Dependencies are installed from a committed lockfile.
+Every project is the same monorepo, with checked import boundaries, tests, Git hooks, CI and Diátaxis documentation. The API is Fastify and tRPC with Zod and InversifyJS, in vertical slices, and the database is Postgres with Drizzle. A frontend starts from its framework's official starter, with one shadcn/ui package beside it, and differs from the others only in what the framework requires.
 
 Not covered yet: sign-in, billing, single sign-on, background jobs and file storage. A project adds each one when it needs it.
 
@@ -87,9 +89,10 @@ Not covered yet: sign-in, billing, single sign-on, background jobs and file stor
 | Folder | Holds |
 | --- | --- |
 | `skills/<name>/` | One skill, with its `references/` |
-| `starters/base/` | What every project gets |
-| `starters/<starter>/` | A frontend, copied over the base |
-| `starters/addons/` | The optional site and the open-source files |
+| `starters/base/` | What every project gets: the monorepo's conventions and tooling |
+| `starters/frontend/`, `starters/backend/`, `starters/database/` | One layer for each technology, copied over the base when chosen |
+| `starters/integrations/` | What exists only when two layers meet, such as the API client of a frontend |
+| `starters/addons/` | The open-source files |
 | `starters/licenses/` | Licence texts |
 | `scripts/` | The generator's TypeScript source and its build |
 | `dist/` | The generator as JavaScript, committed so it runs without installing anything |
