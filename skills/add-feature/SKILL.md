@@ -1,6 +1,6 @@
 ---
 name: add-feature
-description: The procedure for adding or changing a behaviour in a project, new or existing, from persistence to the API, the screen and the tests, inside the project's own structure. It is a composed procedure: it names the skills that own the placement and the checks, and works without them. Use when the user wants to build, add or change a feature, an endpoint, a use case or a screen.
+description: The procedure for adding or changing a behaviour in a project, new or existing, from persistence to the API, the screen and the tests, inside the project's own structure. It is a composed procedure that names the skills owning the placement and the checks, and works without them. Use when the user wants to build, add or change a feature, an endpoint, a use case or a screen.
 ---
 
 # Add a feature

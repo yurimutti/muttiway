@@ -30,6 +30,7 @@ test("every skill follows the Agent Skills front matter and says when to use it"
     assert.match(frontMatter, new RegExp(`^name: ${skill}$`, "m"), skill);
     assert.match(description, /\bUse (when|before|for)\b/, `${skill}: say when to use it`);
     assert.ok(description.length <= 1024, `${skill}: description is too long`);
+    assert.doesNotMatch(frontMatter, /^[a-z]+: .*(: | #)/m, `${skill}: a front matter value with ": " or " #" is not valid YAML`);
     assert.ok(text.split("\n").length <= 500, `${skill}: move detail to references/`);
   }
 });

@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: A read-only review of a branch, a diff, a pull request, a commit or work in progress against a project's conventions, covering correctness, regressions, boundary drift, data loss, user isolation, comments and tests that cannot fail. It is a composed procedure: it names the review skills that go deeper, and works without them. Use when asked to review code, or before merging a change that crossed a boundary.
+description: A read-only review of a branch, a diff, a pull request, a commit or work in progress against a project's conventions, covering correctness, regressions, boundary drift, data loss, user isolation, comments and tests that cannot fail. It is a composed procedure that names the review skills that go deeper, and works without them. Use when asked to review code, or before merging a change that crossed a boundary.
 ---
 
 # Review a change
