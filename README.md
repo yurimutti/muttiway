@@ -81,10 +81,10 @@ Sign-in, billing, background jobs and file storage have no skill. A project adds
 ## Change it
 
 ```sh
-node --test tests/skills.test.ts
+node --test
 ```
 
-It needs Node 24 and nothing installed. It checks the front matter, that a skill links only inside its own folder, that every file a skill ships is reachable from its `SKILL.md`, and that no skill depends on this repository.
+It needs Node 24. `tests/skills.test.ts` needs nothing installed. It checks the front matter, that a skill links only inside its own folder, that every file a skill ships is reachable from its `SKILL.md`, and that no skill depends on this repository. `tests/import-rules.test.ts` runs the import rules a project copies against a small tree, through `npx`: every import the conventions allow passes, and each forbidden one is reported under its own rule.
 
 Add a rule only after the same problem has happened twice.
 

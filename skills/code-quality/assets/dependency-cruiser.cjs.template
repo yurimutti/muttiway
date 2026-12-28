@@ -5,12 +5,23 @@ const testPath = "(?:^|/)(?:tests|e2e)/|[.](?:test|spec)[.](?:[cm]?[jt]sx?)$";
 
 // Why: a hand-written list leaves a module added after it outside every rule below.
 const sharedLibraries = new Set(["infra", "ui", "fixtures", "test-utils"]);
+
+// Why: a domain library holds rules and types that several modules share, and it is the only library in libs/ a module may import besides infra. A folder is one only when it is named here, so a new folder starts as a business module.
+const domainLibraryNames = [];
+// Why: an empty list must match no path, and an empty alternative would match every one.
+const domainLibraries = domainLibraryNames.join("|") || "(?!)";
+
 const businessModules = readdirSync(path.join(__dirname, "libs"), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && !sharedLibraries.has(entry.name))
+  .filter(
+    (entry) =>
+      entry.isDirectory() &&
+      !sharedLibraries.has(entry.name) &&
+      !domainLibraryNames.includes(entry.name),
+  )
   .map((entry) => entry.name)
   .join("|");
 
-const productionSource = `^(?:apps/(?:server|web)/src|libs/(?:${businessModules}|infra|ui/src))/`;
+const productionSource = `^(?:apps/(?:server|web)/src|libs/(?:${businessModules}|${domainLibraries}|infra|ui/src))/`;
 
 // Why: the folders of apps/web/src that other folders may reach only through index.ts. Add each new one here.
 const webIndexOnlyVerticals = "api|query|tasks";
@@ -32,7 +43,7 @@ module.exports = {
         "A library is imported and an app is deployed: dependencies point from apps to libraries, never back.",
       severity: "error",
       from: {
-        path: `^libs/(?:${businessModules}|infra|ui/src)/`,
+        path: `^libs/(?:${businessModules}|${domainLibraries}|infra|ui/src)/`,
         pathNot: testPath,
       },
       to: { path: "^apps/(?:server|web)/" },
@@ -40,19 +51,14 @@ module.exports = {
     {
       name: "no-fastify-outside-server",
       comment:
-        "The HTTP framework, the RPC layer and the container are transport and wiring. They stay in the app, so a business module or an infra library runs without them.",
+        "The HTTP framework and the RPC layer are transport. They stay in the app, so a business module, a domain library or an infra library runs without them.",
       severity: "error",
       from: {
-        path: `^libs/(?:${businessModules}|infra)/`,
+        path: `^libs/(?:${businessModules}|${domainLibraries}|infra)/`,
         pathNot: testPath,
       },
       to: {
-        path: [
-          externalPackage("fastify"),
-          externalScope("@fastify"),
-          externalScope("@trpc"),
-          externalPackage("inversify"),
-        ],
+        path: [externalPackage("fastify"), externalScope("@fastify"), externalScope("@trpc")],
       },
     },
     {
@@ -133,28 +139,71 @@ module.exports = {
       },
     },
     {
-      name: "no-cross-module-deep-imports",
+      name: "no-cross-module-imports",
       comment:
-        "Module A must never deep-import module B's internals — only B's index.ts. No composition-root exemption: every wiring need is satisfiable through index.ts.",
+        "A business module never imports another one: not a file inside it, not its index.ts, not a type. What it needs from another module arrives as a declared dependency, wired by the composition root. Rules that several modules share live in a domain library, named at the top of this file.",
       severity: "error",
       from: { path: `^libs/(${businessModules})/`, pathNot: testPath },
-      to: {
-        path: `^libs/(?:${businessModules})/[^/]`,
-        pathNot: [`^libs/$1/`, `^libs/(?:${businessModules})/index[.]ts$`],
+      to: { path: `^libs/(?:${businessModules})/`, pathNot: "^libs/$1/" },
+    },
+    {
+      name: "domain-stays-pure",
+      comment:
+        "A domain library is rules and types with no I/O, which is why every module and every infra library may import it. It imports no business module and no infra.",
+      severity: "error",
+      from: { path: `^libs/(?:${domainLibraries})/`, pathNot: testPath },
+      to: { path: `^libs/(?:infra|${businessModules})/` },
+    },
+    {
+      name: "modules-receive-queries",
+      comment:
+        "A use case declares the query it needs and the composition root passes it in. A module takes only types from the database library.",
+      severity: "error",
+      from: { path: `^libs/(?:${businessModules})/`, pathNot: testPath },
+      to: { path: "^libs/infra/db/", dependencyTypesNot: ["type-only"] },
+    },
+    {
+      name: "drizzle-only-in-infra-db",
+      comment:
+        "Everything that knows the database lives in libs/infra/db. A test and libs/test-utils may prepare or read a row. A technical library that owns tables of its own is added to pathNot by hand.",
+      severity: "error",
+      from: {
+        path: "^(?:apps|libs)/",
+        pathNot: ["^libs/(?:infra/db|test-utils)/", testPath],
       },
+      to: { path: externalPackage("drizzle-orm") },
+    },
+    {
+      name: "container-only-in-composition",
+      comment:
+        "One file knows a container exists. Use cases, routes and tests stay plain functions that receive their dependencies.",
+      severity: "error",
+      from: {
+        path: "^(?:apps|libs)/",
+        pathNot: "^apps/server/src/composition/container[.]ts$",
+      },
+      to: { path: externalPackage("inversify") },
+    },
+    {
+      name: "web-no-database",
+      comment:
+        "The database library never reaches the frontend, not even for a type: a row is not the API contract. The frontend takes its types from the contract the server exports.",
+      severity: "error",
+      from: { path: "^apps/web/" },
+      to: { path: "^libs/infra/db/" },
     },
     {
       name: "no-intra-module-slice-imports",
       comment:
-        "A slice never imports a sibling slice's handler, same module or not — that's what a declared dependency + the composition root are for. Module-level pure-policy files live at the module root (e.g. libs/tasks/title-limit.ts), one path segment up from any slice folder, so this pattern alone tells them apart from a slice's own files.",
+        "A slice never imports a sibling slice of its module — that's what a declared dependency + the composition root are for. Another module's slice is no-cross-module-imports. Module-level pure-policy files live at the module root (e.g. libs/tasks/title-limit.ts), one path segment up from any slice folder, so this pattern alone tells them apart from a slice's own files.",
       severity: "error",
       from: {
         path: `^libs/(${businessModules})/([^/]+)/`,
         pathNot: testPath,
       },
       to: {
-        path: `^libs/(?:${businessModules})/[^/]+/`,
-        pathNot: `^libs/$1/$2/`,
+        path: "^libs/$1/[^/]+/",
+        pathNot: "^libs/$1/$2/",
       },
     },
     {

@@ -83,7 +83,7 @@ Ready-made checks for a TypeScript monorepo with this layout. Each file ends in 
 
 | File | Check |
 | --- | --- |
-| `assets/dependency-cruiser.cjs.template` | The import rules of the backend and frontend conventions, with the reason in each rule. It reads the business module folders, so a new module needs no edit. The list of frontend folders reached only through their entry point is written by hand. |
+| `assets/dependency-cruiser.cjs.template` | The import rules of the backend and frontend conventions, with the reason in each rule. It reads the business module folders, so a new module needs no edit. Two lists are written by hand: the domain libraries, and the frontend folders reached only through their entry point. |
 | `assets/comments.ts.template` | The comment rule, as an oxlint plugin |
 | `assets/comments.test.ts.template` | Proof that the comment rule rejects and accepts what it should |
 | `assets/commitlint.config.mjs.template` | Commit scopes read from the workspace folders |

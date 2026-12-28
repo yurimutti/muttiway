@@ -24,4 +24,4 @@ The skills in `skills/` work when installed, each one alone. They do not need th
 - A skill states conventions: where code belongs, what may depend on what, and which check proves it. It does not restate what a library's official skill or documentation teaches. It names the source.
 - `SKILL.md` holds what does not depend on a technology. `references/` says where each convention lives in one technology. `assets/` holds a file a project copies, named with a `.template` suffix so that no tool reads it as source where the skill is installed. Add a folder only when a skill needs it.
 - Only `name` and `description` go in the front matter, and the description says when to use the skill.
-- Run `node --test tests/skills.test.ts` after a change. It needs Node 24 and nothing installed.
+- Run `node --test` after a change. It needs Node 24, and `npx` for the import rules test. A change to the import rules asset comes with a case in `tests/import-rules.test.ts`.

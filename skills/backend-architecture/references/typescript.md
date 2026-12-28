@@ -40,7 +40,7 @@ export async function createTask(
 
 A workspace package consumed as source: `package.json` with `main`, `types` and `exports` pointing at `./index.ts`, a `vitest.config.ts`, an `AGENTS.md` and the `index.ts` that exports each use case with its `Deps`, input and outcome types.
 
-A new module is added to `paths` in the root `tsconfig.json` and to the dependencies of `apps/server`. The import rules and the commit scopes shipped by the **code-quality** skill read the folders in `libs/`, so they need no edit.
+A new module is added to `paths` in the root `tsconfig.json` and to the dependencies of `apps/server`. The import rules and the commit scopes shipped by the **code-quality** skill read the folders in `libs/`, so they need no edit. A domain library is the exception: name its folder in the list at the top of the import rules, or they treat it as a business module.
 
 ## The composition root
 

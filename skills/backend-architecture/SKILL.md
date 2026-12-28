@@ -22,10 +22,10 @@ description: Where code belongs in a backend and what may depend on what, in any
 - A value changes shape in one named place, owned by the module that owns the concept.
 - Data that belongs to a user is read and written scoped to that user. Identity comes from the session, never from a value the client sends. Another user's id answers exactly like an unknown one.
 - A module's entry point is its only public surface, and it is not a convenience barrel: an export exists because the transport calls it or the composition root needs it. A use case never imports another use case. A module never imports another module: one declares a function type, and composition passes the other's function.
-- When code seems shared, test in this order. It changes with one request: it stays in that use case, even if a near-copy exists. It is a technical mechanism: infra. It is a stable domain concept that several modules use: a named domain library, with the reason written down. It is meant to be public: a published package.
+- When code seems shared, test in this order. It changes with one request: it stays in that use case, even if a near-copy exists. It is a technical mechanism: infra. It is a stable domain concept that several modules use: a named domain library, with the reason written down. It has no I/O, and the import rules list it by name, apart from the business modules. It is meant to be public: a published package.
 - Where a schema validates a concept, the schema is the source and the type is inferred from it. Where consumers need the list at run time, the list is the source and the type is derived from it. A list written a second time in the same package is duplication.
 - A repeated literal gets one named source only when two files produce or compare it and nothing types them together. A union declared once is already the single source, and a literal used once stays inline. A key that two processes must spell identically is always shared.
-- Import rules, in the tool the stack has for them, enforce the rows of the table below that are about folders. Review holds the rest: a use case that imports a query instead of receiving it, and every row where no such tool is set up. A boundary about intent is written in the nearest `AGENTS.md` and held by review, never approximated by a rule.
+- Import rules, in the tool the stack has for them, enforce every row of the table below. Where no such tool is set up, review holds the table. A boundary about intent is written in the nearest `AGENTS.md` and held by review, never approximated by a rule.
 
 ## Where code lives
 
@@ -74,11 +74,12 @@ Work from the inside out.
 | --- | --- |
 | Transport | A module's entry point. Never infra, never a file inside a module. |
 | Composition root | Every module's entry point, and infra |
-| A use case | Its module's root files, infra and domain libraries. Never a database query, which arrives as a dependency. |
-| A module | Never another module, and no app. What it needs from another module arrives as a dependency, wired from that module's entry point. |
+| A use case | Its module's root files, infra and domain libraries. From the database library only types: a query arrives as a dependency. Never a sibling use case. |
+| A module | Never another module, not even its entry point or a type, and no app. What it needs from another module arrives as a dependency, wired from that module's entry point. |
 | Infra | No business module |
-| Framework and container packages | Only inside the app |
-| A frontend | Only the type of the API contract |
+| A domain library | No business module and no infra |
+| Framework and container packages | Only inside the app, and the container only in the composition root |
+| A frontend | Only the type of the API contract. Never the database library, not even for a type. |
 
 ## Library guidance
 
