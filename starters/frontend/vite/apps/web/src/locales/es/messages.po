@@ -1,0 +1,140 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-28 12:36+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#: src/route-error.tsx:15
+msgid "An unexpected error interrupted this screen."
+msgstr ""
+
+#: src/backend-status/backend-status-banner.tsx:9
+msgid "Backend unavailable · Reload the page to try again"
+msgstr ""
+
+#: src/tasks/complete-task-button.tsx:12
+msgid "Complete"
+msgstr ""
+
+#: src/tasks/columns.tsx:16
+msgid "Completed"
+msgstr ""
+
+#: src/tasks/complete-task-button.tsx:13
+msgid "Couldn't complete that task"
+msgstr ""
+
+#: src/tasks/create-task-dialog.tsx:31
+msgid "Couldn't create that task. Try again."
+msgstr ""
+
+#: src/tasks/tasks-list.tsx:20
+msgid "Couldn't load tasks."
+msgstr ""
+
+#: src/tasks/create-task-dialog.tsx:32
+msgid "Create"
+msgstr ""
+
+#: src/tasks/create-task-dialog.tsx:26
+msgid "Create a task"
+msgstr ""
+
+#: src/tasks/columns.tsx:14
+msgid "Created"
+msgstr ""
+
+#: src/tasks/create-task-dialog.tsx:33
+msgid "Creating…"
+msgstr ""
+
+#: src/tasks/create-task-dialog.tsx:29
+msgid "Enter a title."
+msgstr ""
+
+#: src/tasks/tasks-list.tsx:18
+msgid "Everything there is to do, and what is already done."
+msgstr ""
+
+#: src/app-shell/app-shell.tsx:21
+msgid "Main"
+msgstr ""
+
+#: src/app-shell/app-shell.tsx:23
+msgid "Main, bottom bar"
+msgstr ""
+
+#: src/tasks/create-task-dialog.tsx:27
+msgid "Name what needs doing. It joins the list as open."
+msgstr ""
+
+#: src/tasks/create-task-dialog.tsx:25
+msgid "New task"
+msgstr ""
+
+#: src/tasks/tasks-list.tsx:23
+msgid "Next"
+msgstr ""
+
+#: src/tasks/tasks-list.tsx:19
+msgid "No tasks yet. Create the first one."
+msgstr ""
+
+#: src/tasks/columns.tsx:15
+msgid "Open"
+msgstr ""
+
+#: src/tasks/tasks-list.tsx:22
+msgid "Previous"
+msgstr ""
+
+#: src/route-error.tsx:17
+msgid "Reload"
+msgstr ""
+
+#: src/app-shell/app-shell.tsx:24
+msgid "Resize navigation"
+msgstr "Redimensionar navegación"
+
+#: src/app-shell/app-shell.tsx:20
+msgid "Skip to content"
+msgstr ""
+
+#: src/route-error.tsx:14
+msgid "Something went wrong."
+msgstr ""
+
+#: src/tasks/columns.tsx:13
+msgid "Status"
+msgstr ""
+
+#: src/tasks/columns.tsx:12
+msgid "Task"
+msgstr ""
+
+#: src/tasks/tasks-list.tsx:17
+msgid "Tasks"
+msgstr ""
+
+#: src/tasks/tasks-list.tsx:21
+msgid "Tasks pages"
+msgstr ""
+
+#: src/tasks/create-task-dialog.tsx:30
+msgid "That title is too long. Shorten it and try again."
+msgstr ""
+
+#: src/tasks/create-task-dialog.tsx:28
+msgid "Title"
+msgstr ""
+
+#: src/route-error.tsx:16
+msgid "Try again"
+msgstr ""
+
+#: src/tasks/complete-task-button.tsx:14
+msgid "Try again in a moment."
+msgstr ""

@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "plugins": [{ "name": "next" }],
+    "types": ["node"]
+  },
+  "//": "The root config excludes apps/web (it has no generated route types yet when the backend typechecks); this app owns its own typecheck, so the exclusion is dropped here. The vitest files are included because the setup file is where jest-dom augments vitest's matchers — leave it out and every `toBeInTheDocument` in the suite is an error.",
+  "include": [
+    "next-env.d.ts",
+    ".next/types/**/*.ts",
+    "src",
+    "next.config.ts",
+    "vitest.config.ts",
+    "vitest.setup.ts"
+  ],
+  "exclude": ["node_modules"]
+}
