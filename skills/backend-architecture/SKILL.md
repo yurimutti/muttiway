@@ -7,14 +7,14 @@ description: Where code belongs in a backend and what may depend on what, in any
 
 ## Conventions
 
-- Business code lives in modules, one per vocabulary. Each use case has its own folder, which holds whatever that behaviour needs: one file for a simple read, several for a complex process. There is no mandatory template inside it, and a richer pattern is earned by observed complexity. There are no `controllers`, `services`, `repositories`, `use-cases`, `core`, `common`, `shared` or `utils` folders: a folder is named for what the code does.
+- Business code lives in modules, one per vocabulary. Each use case has its own folder, named with a verb and a noun, with a file of the same name. The folder holds whatever that behaviour needs: one file for a simple read, several for a complex process. There is no mandatory template inside it, and a richer pattern is earned by observed complexity. There are no `controllers`, `services`, `repositories`, `use-cases`, `core`, `common`, `shared` or `utils` folders: a folder is named for what the code does.
 - A use case is a plain function, `useCase(deps, input)`. It declares the functions it needs as narrow types of its own, gathered in one `deps` object. It never receives the framework or a container, and it never imports a query: each query reaches it as a declared dependency. When several writes must happen together, it declares a transaction dependency and passes the transaction it receives to the queries that take one.
 - Repeating a dependency's type in each use case that needs it is expected. Repeating its implementation is not.
 - A use case returns a named outcome when the caller must tell results apart, refusals included. A read with one answer returns the value. Bugs and outages throw, and the client sees only a generic error.
-- Everything that knows the database lives in one infra library: schema, migrations and queries. A query is a function that takes the database client as its first argument. The app opens one client, and the composition root passes it.
-- A schema change is a migration: a committed file, applied as its own step of a release and never when the app starts. Read a generated migration before committing it. A column stores a fact, never something a query can derive.
+- Everything that knows the database lives in one infra library: schema, migrations and queries. A query is a function that takes the database client as its first argument. The library exports the types of its rows, and a module imports those types. The app's entry point opens the client and passes it in. Use the driver's own client or pool, not a wrapper around it.
+- A schema change is a migration: a committed file, applied once by the stack's migration tool as its own step of a release, and never when the app starts. Do not write a runner. Read a generated migration before committing it. A column stores a fact, never something a query can derive.
 - Prefer the library's or the platform's own primitive to a wrapper, and write no abstraction over a provider for an implementation that does not exist. A constraint, a transaction or a policy in the database is the truth. A sentence in a document does not replace it.
-- One composition root, inside the app, joins modules to infra. It has one builder per use case, which closes over the database client and returns that use case's dependencies. The stack's injection mechanism resolves the builders, and it is used only there: a container in the TypeScript reference, the framework's own injection where it has one.
+- One composition root, inside the app, joins modules to infra. It has one builder per use case, which closes over the database client and returns that use case's dependencies. The builders run once, when the app is built, and each transport receives the finished dependencies of its module. Where the stack wires them with a dependency-injection container, as the TypeScript reference does, the container is used only there.
 - Configuration enters through the composition root, validated. A library receives it as an argument and never reads the environment.
 - Transport is thin: validate, call the use case, map each outcome to the protocol. Its schema checks shape. A business rule is decided in the use case. Framework imports stay in the app. The transport of a module receives that module's dependencies and nothing else.
 - The API contract is one type or schema that the server exports. A client imports only that.
@@ -25,7 +25,7 @@ description: Where code belongs in a backend and what may depend on what, in any
 - When code seems shared, test in this order. It changes with one request: it stays in that use case, even if a near-copy exists. It is a technical mechanism: infra. It is a stable domain concept that several modules use: a named domain library, with the reason written down. It is meant to be public: a published package.
 - Where a schema validates a concept, the schema is the source and the type is inferred from it. Where consumers need the list at run time, the list is the source and the type is derived from it. A list written a second time in the same package is duplication.
 - A repeated literal gets one named source only when two files produce or compare it and nothing types them together. A union declared once is already the single source, and a literal used once stays inline. A key that two processes must spell identically is always shared.
-- The import rules enforce the table below wherever a path can express it. A boundary about intent is written in the nearest `AGENTS.md` and held by review, never approximated by a rule.
+- Import rules, in the tool the stack has for them, enforce the table below wherever a path can express it. Where no such tool is set up, review holds the table. A boundary about intent is written in the nearest `AGENTS.md` and held by review, never approximated by a rule.
 
 ## Where code lives
 
@@ -41,6 +41,7 @@ The paths are those of the TypeScript reference. In another language, keep the s
 | `apps/server/src/routes/` | Transport, one file per group of routes. Each receives the dependencies of one module. |
 | `apps/server/src/server.ts` | Builds the app from its dependencies and exports the API contract |
 | `apps/server/src/main.ts` | Reads the configuration, opens the database client and starts the app |
+| `apps/server/tests/` | Tests through the real app |
 
 ## Adding a use case
 

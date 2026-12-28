@@ -1,9 +1,11 @@
 ---
 name: code-review
-description: A read-only review of a branch, a diff, a pull request, a commit or work in progress against a project's conventions, covering correctness, regressions, boundary drift, data loss, user isolation, comments and tests that cannot fail. It is a composed procedure that names the review skills that go deeper, and works without them. Use when asked to review code, or before merging a change that crossed a boundary.
+description: A read-only review of a branch, a diff, a pull request, a commit or work in progress against a project's conventions, covering correctness, regressions, boundary drift, data loss, user isolation, comments and tests that cannot fail. Use when asked to review code, or before merging a change that crossed a boundary.
 ---
 
 # Review a change
+
+This procedure coordinates the other review skills. Its own lenses are complete without them.
 
 Read the root `AGENTS.md` and the nearest one, when they exist, and the live code around every changed seam. This procedure reports findings. It does not modify files, stage, approve or post comments unless the user asks for that separately.
 

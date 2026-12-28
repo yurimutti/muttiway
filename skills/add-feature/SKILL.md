@@ -1,9 +1,11 @@
 ---
 name: add-feature
-description: The procedure for adding or changing a behaviour in a project, new or existing, from persistence to the API, the screen and the tests, inside the project's own structure. It is a composed procedure that names the skills owning the placement and the checks, and works without them. Use when the user wants to build, add or change a feature, an endpoint, a use case or a screen.
+description: The procedure for adding or changing a behaviour in a project, new or existing, from persistence to the API, the screen and the tests, inside the project's own structure. Use when the user wants to build, add or change a feature, an endpoint, a use case or a screen.
 ---
 
 # Add a feature
+
+This procedure coordinates other skills. The steps below are complete without them, and each named skill adds the detail of its own subject.
 
 Read the project's `AGENTS.md` first, when it has one, and the code around the change. The project's own structure and rules win over this skill: follow them, apply the conventions that fit inside them, and report the ones that did not apply. Propose a change of structure. Do not make one to add a behaviour.
 
@@ -14,6 +16,7 @@ Read the project's `AGENTS.md` first, when it has one, and the code around the c
 5. **Test through a real entry point:** the success and each refusal. If it touches a user's data, also test that another user cannot reach it. Break the code once and watch the test fail.
 6. **Run every check** the project has.
 7. **Correct the documentation** that is no longer true.
+8. **Review the diff** before reporting, tests included, and fix what you find. The **code-review** skill has the lenses.
 
 **Finished when** the checks pass, you have seen the behaviour work and not only its tests, and your report names each convention that did not fit this project.
 

@@ -54,4 +54,4 @@ Do not answer either question with a global mapper layer, a `domain/` folder, or
 ## While reviewing
 
 - Do not change behaviour inside a readability refactor. Report a proven bug apart, with the smallest correction and a test that observes it.
-- Finish by running the project's import-rule check. A structural boundary that no check protects is a finding. A boundary about intent belongs in the nearest `AGENTS.md` and is held by review: a rule that approximates it is also a finding.
+- Finish by running the project's import-rule check, when it has one. A structural boundary that no check protects is a finding. A boundary about intent belongs in the nearest `AGENTS.md` and is held by review: a rule that approximates it is also a finding.

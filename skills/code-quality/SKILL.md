@@ -61,6 +61,7 @@ Only the last form is accepted, as one line that is never beside code and never 
 | A rule of the repository itself | A test | Root `tests/` |
 
 - The seam a backend test controls is the request. The seam a frontend test controls is the response. Do not mock the database or the project's own modules.
+- Before creating test infrastructure, look for the helper the project already has.
 - Each test stands alone. Nothing is shared down the file, so any test runs by name.
 - Assert on what the caller observes: the response, or the screen. Not on a table the response already describes, and not on a request a screen made.
 - Cover refusals: invalid input, each named outcome, and not found.
@@ -86,6 +87,10 @@ Ready-made checks for a TypeScript monorepo with this layout. Each file ends in 
 | `assets/comments.ts.template` | The comment rule, as an oxlint plugin |
 | `assets/comments.test.ts.template` | Proof that the comment rule rejects and accepts what it should |
 | `assets/commitlint.config.mjs.template` | Commit scopes read from the workspace folders |
+
+## In a project with other tools
+
+Keep the project's tools and layout. Each question still has one owner, tests still go through the real entry point, and the comment rule still holds, unless the project states its own.
 
 ## Library guidance
 
