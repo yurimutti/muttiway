@@ -4,17 +4,29 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 10
     # Packages that only work together are updated together.
     groups:
+      dev-tooling:
+        patterns:
+          - "oxlint"
+          - "oxfmt"
+          - "knip"
+          - "vitest"
+          - "turbo"
+          - "typescript"
+          - "lefthook"
+          - "@commitlint/*"
+          - "@types/*"
       trpc:
         patterns: ["@trpc/*"]
+      tanstack:
+        patterns: ["@tanstack/*"]
       react:
-        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+        patterns: ["react", "react-dom"]
       drizzle:
         patterns: ["drizzle-*"]
-      tooling:
-        patterns:
-          ["ox*", "knip", "lefthook", "vitest", "@commitlint/*", "dependency-cruiser"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

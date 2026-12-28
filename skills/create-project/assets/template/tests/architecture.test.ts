@@ -18,63 +18,86 @@ const { forbidden }: { forbidden: { name: string }[] } = createRequire(import.me
   config,
 );
 
-const ORDER = "libs/modules/orders/place-order/place-order.ts";
+const PLACE_ORDER = "libs/orders/place-order/place-order.ts";
 
 const FORBIDDEN: Record<string, [file: string, statement: string]> = {
   "libs-never-import-apps": [
     "libs/infra/db/x.ts",
-    'import "../../../apps/api/src/router.ts";',
+    'import "../../../apps/server/src/router.ts";',
   ],
-  "module-public-surface": ["apps/api/src/x.ts", `import "../../../${ORDER}";`],
-  "modules-stay-independent": [
-    "libs/modules/payments/x.ts",
-    'import "../orders/index.ts";',
+  "module-public-surface": [
+    "apps/server/src/composition/x.ts",
+    `import "../../../../${PLACE_ORDER}";`,
   ],
+  "modules-stay-independent": ["libs/billing/x.ts", 'import "../orders/index.ts";'],
   "slices-stay-independent": [
-    "libs/modules/orders/list-orders/x.ts",
+    "libs/orders/list-orders/x.ts",
     'import "../place-order/place-order.ts";',
   ],
-  "modules-know-no-framework": ["libs/modules/orders/x.ts", 'import "fastify";'],
-  "infra-knows-no-business": [
-    "libs/infra/db/x.ts",
-    'import "../../modules/orders/index.ts";',
+  "modules-declare-what-they-need": [
+    "libs/orders/x.ts",
+    'import type { a } from "../infra/db/index.ts"; export type A = typeof a;',
   ],
+  "modules-know-no-framework": ["libs/orders/x.ts", 'import "fastify";'],
+  "infra-knows-no-business": ["libs/infra/db/x.ts", 'import "../../orders/index.ts";'],
   "ui-knows-no-business": ["libs/ui/src/x.ts", 'import "../../infra/db/index.ts";'],
-  "backend-knows-no-ui": ["apps/api/src/x.ts", 'import "../../../libs/ui/src/button.ts";'],
+  "backend-knows-no-ui": ["libs/orders/x.ts", 'import "../ui/src/button.ts";'],
   "only-composition-wires": [
-    "apps/api/src/transport/x.ts",
-    'import "../../../../libs/infra/db/index.ts";',
+    "apps/server/src/routes/x.ts",
+    'import "../../../../libs/orders/index.ts";',
   ],
-  "container-stays-in-composition": ["libs/modules/orders/x.ts", 'import "inversify";'],
-  "apps-share-types-only": ["apps/other/src/x.ts", 'import { a } from "@acme/api"; a;'],
+  "container-stays-in-composition": ["apps/server/src/x.ts", 'import "inversify";'],
+  "apps-share-types-only": [
+    "apps/other/src/api/x.ts",
+    'import { a } from "@acme/server"; a;',
+  ],
   "only-the-router-type-is-shared": [
-    "apps/other/src/x.ts",
-    'import type { Env } from "../../api/src/env.ts"; export type E = Env;',
+    "apps/other/src/api/x.ts",
+    'import type { Env } from "../../../server/src/env.ts"; export type E = Env;',
+  ],
+  "only-src-api-knows-the-server": [
+    "apps/other/src/orders/x.ts",
+    'import type { a } from "@acme/server"; export type A = typeof a;',
   ],
   "frontends-use-no-server-code": [
     "apps/other/src/x.ts",
     'import "../../../libs/infra/db/index.ts";',
   ],
-  "feature-public-surface": ["apps/other/src/x.ts", 'import "./features/a/screen.ts";'],
-  "features-use-public-surfaces": [
-    "apps/other/src/features/b/x.ts",
-    'import "../a/screen.ts";',
+  "vertical-public-surface": [
+    "apps/other/src/routes/x.ts",
+    'import "../orders/screen.ts";',
   ],
   "no-cycles": ["apps/other/src/x.ts", 'import "./x.ts";'],
 };
 
+const ALLOWED: [file: string, statement: string][] = [
+  ["apps/other/src/routes/x.ts", 'import "../orders/index.ts";'],
+  ["apps/other/src/router.ts", 'import "./routes/index.ts";'],
+  [
+    "apps/other/src/api/x.ts",
+    'import type { a } from "@acme/server"; export type A = typeof a;',
+  ],
+  [
+    "apps/server/src/composition/x.ts",
+    'import "inversify"; import "../../../../libs/orders/index.ts"; import "../../../../libs/infra/db/index.ts";',
+  ],
+  ["libs/orders/list-orders/x.ts", 'import "../order-limit.ts";'],
+];
+
 const TREE: Record<string, string> = {
   "tsconfig.json": "{}",
-  [ORDER]: "export const a = 1;",
-  "libs/modules/orders/index.ts": "export const a = 1;",
+  [PLACE_ORDER]: "export const a = 1;",
+  "libs/orders/index.ts": "export const a = 1;",
+  "libs/orders/order-limit.ts": "export const a = 1;",
   "libs/infra/db/index.ts": "export const a = 1;",
   "libs/ui/src/button.ts": "export const a = 1;",
-  "apps/api/package.json":
-    '{ "name": "@acme/api", "exports": { ".": { "types": "./src/router.ts" } } }',
-  "apps/api/src/router.ts": "export const a = 1;",
-  "apps/api/src/env.ts": "export interface Env { a: 1 }",
-  "apps/other/src/features/a/index.ts": "export const a = 1;",
-  "apps/other/src/features/a/screen.ts": "export const a = 1;",
+  "apps/server/package.json":
+    '{ "name": "@acme/server", "exports": { ".": { "types": "./src/router.ts" } } }',
+  "apps/server/src/router.ts": "export const a = 1;",
+  "apps/server/src/env.ts": "export interface Env { a: 1 }",
+  "apps/other/src/routes/index.ts": "export const a = 1;",
+  "apps/other/src/orders/index.ts": "export const a = 1;",
+  "apps/other/src/orders/screen.ts": "export const a = 1;",
 };
 
 const folders: string[] = [];
@@ -90,7 +113,7 @@ function brokenRules(extra: [string, string][]): string[] {
     writeFileSync(path.join(cwd, file), content);
   }
   mkdirSync(path.join(cwd, "node_modules/@acme"), { recursive: true });
-  symlinkSync(path.join(cwd, "apps/api"), path.join(cwd, "node_modules/@acme/api"));
+  symlinkSync(path.join(cwd, "apps/server"), path.join(cwd, "node_modules/@acme/server"));
   const output = execFileSync(
     path.join(root, "node_modules/.bin/depcruise"),
     ["--config", config, "--output-type", "json", "--no-cache", "apps", "libs"],
@@ -108,10 +131,8 @@ describe("architecture rules", () => {
     );
   });
 
-  it("accepts a tree that breaks nothing", () => {
-    expect(
-      brokenRules([["apps/other/src/x.ts", 'import "./features/a/index.ts";']]),
-    ).toEqual([]);
+  it("accepts every import the architecture needs", () => {
+    expect(brokenRules(ALLOWED)).toEqual([]);
   });
 
   it.each(Object.entries(FORBIDDEN))("%s rejects its forbidden import", (rule, probe) => {
@@ -120,7 +141,10 @@ describe("architecture rules", () => {
 });
 
 it("groups code by domain, not by technical kind", () => {
-  const buckets = "components,hooks,utils,helpers,services,shared,common";
-  expect(globSync(`{apps,libs}/**/src/**/{${buckets}}/*`, { cwd: root })).toEqual([]);
-  expect(globSync(`libs/modules/**/{${buckets}}/*`, { cwd: root })).toEqual([]);
+  const buckets = "components,features,hooks,utils,helpers,services,shared,common";
+  const files = globSync(`{apps,libs}/**/{${buckets}}/*`, {
+    cwd: root,
+    exclude: ["**/node_modules", "**/.next", "**/dist", "**/out", "libs/ui"],
+  });
+  expect(files).toEqual([]);
 });

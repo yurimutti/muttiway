@@ -4,32 +4,33 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite dev",
     "build": "vite build",
+    "start": "vite preview",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@acme/ui": "workspace:*",
-    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-query": "^5.108.10",
     "@tanstack/react-router": "^1.172.1",
-    "@trpc/client": "catalog:",
-    "@trpc/server": "catalog:",
+    "@tanstack/react-start": "^1.170.0",
+    "@trpc/client": "^11.37.2",
+    "@trpc/server": "^11.37.2",
     "@trpc/tanstack-react-query": "^11.37.2",
-    "react": "catalog:",
-    "react-dom": "catalog:"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@acme/api": "workspace:*",
+    "@acme/server": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
-    "@testing-library/react": "catalog:",
-    "@testing-library/user-event": "catalog:",
-    "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
-    "@vitejs/plugin-react": "catalog:",
-    "jsdom": "catalog:",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
     "msw": "^3.0.13",
-    "typescript": "catalog:",
-    "vite": "^8.4.6",
-    "vitest": "catalog:"
+    "vite": "^8.4.6"
   }
 }

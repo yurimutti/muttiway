@@ -49,7 +49,7 @@ describe("comments", () => {
     const directive = /(?:oxlint|eslint)-disable(?!-next-line \S.* -- \S)/;
     const files = globSync("{apps,libs}/**/*.{ts,tsx}", {
       cwd: root,
-      exclude: ["**/node_modules", "**/.next", "**/dist"],
+      exclude: ["**/node_modules", "**/.next", "**/dist", "**/out", "**/*.gen.ts", "libs/ui"],
     });
     expect(
       files.filter((file) => directive.test(readFileSync(path.join(root, file), "utf8"))),

@@ -1,31 +1,13 @@
 packages:
   - "apps/*"
-  - "libs/modules/*"
+  - "libs/*"
   - "libs/infra/*"
-  - "libs/ui"
 
-# One version of each shared dependency for the whole repository.
-# Installing removes the ones that nothing uses.
-catalogPrune: true
-catalog:
-  "@tanstack/react-query": ^5.108.10
-  "@testing-library/react": ^16.3.3
-  "@testing-library/user-event": ^14.6.15
-  "@trpc/client": ^11.37.2
-  "@trpc/server": ^11.37.2
-  "@types/node": ^24.0.0
-  "@types/react": ^19.3.4
-  "@types/react-dom": ^19.3.0
-  "@vitejs/plugin-react": ^6.4.0
-  drizzle-orm: ^0.45.4
-  jsdom: ^31.3.0
-  react: ^19.3.1
-  react-dom: ^19.3.1
-  typescript: ^7.1.2
-  vitest: ^5.1.2
-  zod: ^4.6.7
+# Refuse a Node version that package.json does not accept. pnpm 11 reads this
+# here, and npm reads it in .npmrc.
+engineStrict: true
 
-# Install scripts are blocked unless listed here.
+# pnpm blocks install scripts unless they are approved here.
 allowBuilds:
   esbuild: true
   lefthook: true

@@ -1,4 +1,4 @@
-import "@acme/ui/styles.css";
+import "@acme/ui/globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 

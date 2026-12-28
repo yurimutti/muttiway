@@ -1,20 +1,16 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreIssues": { "apps/web/src/routes/**/*.tsx": ["exports"] },
   "workspaces": {
-    ".": {
-      "vitest": { "entry": ["tests/**/*.test.ts"] },
-      "project": ["{tests,tools}/**/*.ts", "*.{ts,cjs}"]
-    },
-    "apps/api": {
-      "entry": ["tests/**/*.test.ts"],
-      "project": ["**/*.ts"]
-    },
+    ".": { "project": ["{tests,tools}/**/*.ts", "*.{ts,cjs}"] },
+    "apps/server": { "project": ["**/*.ts"] },
     "apps/*": { "project": ["src/**/*.{ts,tsx,css}"] },
-    "libs/{modules,infra}/*": { "project": ["**/*.ts"] },
     "libs/ui": {
-      "entry": ["src/*.{ts,tsx,css}"],
+      "entry": ["src/**/*.{ts,tsx,css}"],
       "project": ["src/**/*.{ts,tsx,css}"],
       "ignoreDependencies": ["lucide-react"]
-    }
+    },
+    "libs/infra/*": { "project": ["**/*.ts"] },
+    "libs/*": { "project": ["**/*.ts"] }
   }
 }

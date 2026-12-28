@@ -1,3 +1,4 @@
 export { connect } from "./client.ts";
 export type { Database } from "./client.ts";
-export { orders } from "./schema.ts";
+export { checkHealth } from "./health.ts";
+export { findRecentOrders, insertOrder } from "./queries/orders.ts";

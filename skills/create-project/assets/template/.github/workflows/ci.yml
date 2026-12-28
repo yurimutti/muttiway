@@ -14,20 +14,28 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  static:
+    name: Static analysis
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # commitlint reads the whole pull request
-      - uses: pnpm/action-setup@v6 # reads the version from package.json
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm build
+          # commitlint reads every commit of the pull request.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+
+      - name: Types
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint:root --format=github
+      - name: Formatting
+        run: pnpm fmt:check
+      - name: Architecture
+        run: pnpm architecture
+      - name: Unused code
+        run: pnpm knip
+      - name: Audit
+        run: pnpm audit --audit-level=high
       - name: Commit messages
         # Dependabot writes its own.
         if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
@@ -35,3 +43,16 @@ jobs:
           pnpm exec commitlint
           --from ${{ github.event.pull_request.base.sha }}
           --to ${{ github.event.pull_request.head.sha }}
+          --verbose
+
+  test:
+    name: Tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - name: Tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build

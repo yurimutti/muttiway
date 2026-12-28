@@ -31,16 +31,17 @@ function verifySkill(name: string) {
   }
 }
 
-async function verify(web: string) {
-  const target = path.join(folder, `sample-${web}`);
+async function verify(...options: string[]) {
+  const label = options.join(" ");
+  const target = path.join(folder, `sample-${options.join("").replaceAll("--", "-")}`);
   const run = (command: string, ...args: string[]) =>
     execute(command, args, { cwd: target, maxBuffer: 2 ** 26 }).catch((error) => {
       throw new Error(
-        `${web}: ${command} ${args.join(" ")}\n${error.stdout}${error.stderr}`,
+        `${label}: ${command} ${args.join(" ")}\n${error.stdout}${error.stderr}`,
       );
     });
 
-  await execute("node", [create, target, "--web", web, "--open-source"], {
+  await execute("node", [create, target, ...options], {
     maxBuffer: 2 ** 26,
   });
   await run("pnpm", "check");
@@ -52,16 +53,16 @@ async function verify(web: string) {
     .then(({ stdout }) => stdout)
     .catch(() => "");
   if (leftovers)
-    throw new Error(`${web}: the template's name is still used\n${leftovers}`);
-  console.log(`ok ${web}`);
+    throw new Error(`${label}: the template's name is still used\n${leftovers}`);
+  console.log(`ok ${label}`);
 }
 
 for (const name of fs.readdirSync(skills)) verifySkill(name);
 console.log("ok skills");
 
 try {
-  await Promise.all([verify("both"), verify("none")]);
-  await Promise.all([verify("vite"), verify("next")]);
+  await Promise.all([verify("--web", "vite", "--site", "--open-source"), verify("--web", "none")]);
+  await Promise.all([verify("--web", "next"), verify("--web", "vite")]);
   fs.rmSync(folder, { recursive: true });
 } catch (error) {
   console.error(error, `\n\nThe projects are in ${folder}`);

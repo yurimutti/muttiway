@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/turbo/schema.json",
+  "globalDependencies": ["tsconfig.json", "vitest.shared.ts"],
+  "globalPassThroughEnv": ["API_URL", "DATABASE_URL", "HOST", "PORT"],
+  "tasks": {
+    "transit": { "dependsOn": ["^transit"] },
+    "test": { "dependsOn": ["transit"] },
+    "//#test:root": {},
+    "typecheck": { "dependsOn": ["transit"] },
+    "//#typecheck:root": {},
+    "//#lint:root": {},
+    "build": { "dependsOn": ["transit"], "outputs": ["dist/**"] },
+    "start": { "cache": false, "persistent": true },
+    "dev": { "cache": false, "persistent": true },
+    "db:generate": { "cache": false },
+    "db:migrate": { "cache": false }
+  }
+}

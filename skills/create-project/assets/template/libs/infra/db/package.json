@@ -1,5 +1,5 @@
 {
-  "name": "@acme/db",
+  "name": "@acme/infra-db",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,11 +8,12 @@
     "./testing": "./testing.ts"
   },
   "scripts": {
+    "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --env-file-if-exists=../../../.env migrate.ts"
+    "db:migrate": "node --env-file-if-exists=../../../.env --env-file-if-exists=../../../.env.local migrate.ts"
   },
   "dependencies": {
-    "drizzle-orm": "catalog:",
+    "drizzle-orm": "^0.45.4",
     "postgres": "^4.3.0"
   },
   "devDependencies": {

@@ -1,5 +1,6 @@
 {
   "extends": "../../libs/ui/tsconfig.json",
   "compilerOptions": { "types": ["node", "vite/client"] },
-  "include": ["src", "*.config.ts"]
+  "include": ["src", "*.config.ts"],
+  "exclude": ["node_modules"]
 }

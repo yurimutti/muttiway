@@ -1,0 +1,58 @@
+# The release stack. Run from the repository root:
+#   docker compose -f docker/docker-compose.yml up --build
+name: acme
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: acme
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a password of letters and digits}
+      POSTGRES_DB: acme
+    volumes:
+      - acme_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U acme"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Applies pending migrations, then exits. The API waits for it.
+  migrate:
+    build:
+      context: ..
+      dockerfile: apps/server/Dockerfile
+    restart: "no"
+    command: ["node", "libs/infra/db/migrate.ts"]
+    environment:
+      DATABASE_URL: postgres://acme:${POSTGRES_PASSWORD}@postgres:5432/acme
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/server/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://acme:${POSTGRES_PASSWORD}@postgres:5432/acme
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  acme_pgdata:

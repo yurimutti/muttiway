@@ -7,8 +7,9 @@ import { parseArgs } from "node:util";
 const USAGE = `Usage: node create.ts <folder> [options]
 
   --name <name>    package scope and database name (default: the folder's name)
-  --web <choice>   vite, next, both or none (required)
-  --open-source    add CONTRIBUTING, SECURITY and issue templates`;
+  --web <choice>   the product's frontend: vite, next or none (required)
+  --site           add a static public site
+  --open-source    add an MIT licence and the community files`;
 
 function fail(message: string): never {
   console.error(`${message}\n\n${USAGE}`);
@@ -22,6 +23,7 @@ function readOptions() {
       options: {
         name: { type: "string" },
         web: { type: "string" },
+        site: { type: "boolean", default: false },
         "open-source": { type: "boolean", default: false },
       },
     });
@@ -36,15 +38,8 @@ if (!folder || extra.length > 0) fail("Give one folder.");
 
 const target = path.resolve(folder);
 const name = values.name ?? path.basename(target);
-const choices: Record<string, string[]> = {
-  vite: ["web"],
-  next: ["site"],
-  both: ["web", "site"],
-  none: [],
-};
-const frontends = choices[values.web ?? ""];
-
-if (!frontends) fail("Choose --web vite, next, both or none.");
+const web = values.web ?? "";
+if (!["vite", "next", "none"].includes(web)) fail("Choose --web vite, next or none.");
 if (!/^[a-z][a-z0-9-]*$/.test(name)) {
   fail(`"${name}" is not a valid name. Use lowercase letters, digits and hyphens.`);
 }
@@ -56,16 +51,42 @@ if (!isFresh) {
 
 const assets = path.resolve(import.meta.dirname, "../assets");
 fs.cpSync(path.join(assets, "template"), target, { recursive: true });
+if (web === "next") {
+  fs.rmSync(path.join(target, "apps/web"), { recursive: true });
+  fs.cpSync(path.join(assets, "web-next"), path.join(target, "apps/web"), {
+    recursive: true,
+  });
+}
 if (values["open-source"]) {
   fs.cpSync(path.join(assets, "open-source"), target, { recursive: true });
 }
 
-const optionalFolders = { web: "apps/web", site: "apps/site", ui: "libs/ui" };
-const kept = frontends.length > 0 ? [...frontends, "ui"] : [];
-const dropped = Object.entries(optionalFolders).filter(([part]) => !kept.includes(part));
-for (const [, folderName] of dropped) {
-  fs.rmSync(path.join(target, folderName), { recursive: true });
+const parts = {
+  web: web !== "none",
+  vite: web === "vite",
+  next: web === "next" || values.site,
+  site: values.site,
+  ui: web !== "none" || values.site,
+  "open-source": values["open-source"],
+};
+const optional = [
+  { folder: "apps/web", script: "dev:web", kept: parts.web },
+  { folder: "apps/site", script: "dev:site", kept: parts.site },
+  { folder: "libs/ui", script: "ui:add", kept: parts.ui },
+];
+
+const manifest = path.join(target, "package.json");
+const packageJson = JSON.parse(fs.readFileSync(manifest, "utf8"));
+for (const { folder: unused, script, kept } of optional) {
+  if (kept) continue;
+  fs.rmSync(path.join(target, unused), { recursive: true });
+  delete packageJson.scripts[script];
 }
+if (values["open-source"]) packageJson.license = "MIT";
+fs.writeFileSync(manifest, JSON.stringify(packageJson, null, 2));
+
+const git = spawnSync("git", ["config", "user.name"], { encoding: "utf8" });
+const author = git.stdout?.trim() || `the ${name} contributors`;
 
 const files = fs
   .readdirSync(target, { recursive: true, withFileTypes: true })
@@ -74,13 +95,14 @@ const files = fs
 
 for (const file of files) {
   let text = fs.readFileSync(file, "utf8");
-  for (const [part] of dropped) {
-    text = text.replaceAll(
-      new RegExp(`<!-- ${part} -->\\n[^]*?<!-- /${part} -->\\n`, "g"),
-      "",
-    );
+  for (const [part, kept] of Object.entries(parts)) {
+    const block = new RegExp(`<!-- ${part} -->\\n([^]*?)<!-- /${part} -->\\n`, "g");
+    text = text.replaceAll(block, kept ? "$1" : "");
   }
-  text = text.replaceAll(/<!-- \/?(?:web|site|ui) -->\n/g, "").replaceAll("acme", name);
+  text = text
+    .replaceAll("acme", name)
+    .replaceAll("{{year}}", String(new Date().getFullYear()))
+    .replaceAll("{{author}}", author);
   fs.writeFileSync(file, text);
 }
 
@@ -100,5 +122,6 @@ run("pnpm", "fmt");
 
 console.log(`\nCreated ${target}`);
 console.log("Next: README.md starts it, and `pnpm check` verifies it.");
-if (values["open-source"])
-  console.log("Still yours to choose: a LICENSE and a code of conduct.");
+if (values["open-source"]) {
+  console.log(`LICENSE is MIT, in the name of ${author}. Check both before publishing.`);
+}

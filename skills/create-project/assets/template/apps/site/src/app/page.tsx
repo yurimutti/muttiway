@@ -1,5 +1,3 @@
-import { OrdersPage } from "../features/orders/index.ts";
+import { LandingPage } from "../landing/index.ts";
 
-export const dynamic = "force-dynamic";
-
-export default OrdersPage;
+export default LandingPage;

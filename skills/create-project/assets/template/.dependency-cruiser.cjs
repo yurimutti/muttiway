@@ -1,4 +1,6 @@
 const tests = "(?:^|/)tests/|[.](?:test|spec)[.]tsx?$";
+const modules = "^libs/(?!infra/|ui/)";
+const wiring = "^apps/server/src/composition/";
 
 const npm = (...names) => {
   const list = names.join("|");
@@ -19,68 +21,73 @@ module.exports = {
       name: "module-public-surface",
       comment: "Use a business module only through its index.ts.",
       severity: "error",
-      from: { path: "^(?:apps|libs)/", pathNot: ["^libs/modules/", tests] },
-      to: { path: "^libs/modules/[^/]+/", pathNot: "^libs/modules/[^/]+/index[.]ts$" },
+      from: { path: "^apps/", pathNot: tests },
+      to: { path: `${modules}[^/]+/`, pathNot: "^libs/[^/]+/index[.]ts$" },
     },
     {
       name: "modules-stay-independent",
       comment:
-        "A module never imports another. Declare the function you need and wire it in apps/api/src/composition.ts.",
+        "A module never imports another. Declare the function you need and wire it in apps/server/src/composition/.",
       severity: "error",
-      from: { path: "^libs/modules/([^/]+)/", pathNot: tests },
-      to: { path: "^libs/modules/", pathNot: "^libs/modules/$1/" },
+      from: { path: `${modules}([^/]+)/`, pathNot: tests },
+      to: { path: `${modules}[^/]+/`, pathNot: "^libs/$1/" },
     },
     {
       name: "slices-stay-independent",
       comment:
         "A slice never imports a sibling slice. Share a pure rule in a file at the module root.",
       severity: "error",
-      from: { path: "^libs/modules/([^/]+)/([^/]+)/", pathNot: tests },
-      to: { path: "^libs/modules/[^/]+/[^/]+/", pathNot: "^libs/modules/$1/$2/" },
+      from: { path: `${modules}([^/]+)/([^/]+)/`, pathNot: tests },
+      to: { path: `${modules}[^/]+/[^/]+/`, pathNot: "^libs/$1/$2/" },
+    },
+    {
+      name: "modules-declare-what-they-need",
+      comment:
+        "A slice declares a function type for the database or a provider. The composition passes the real one.",
+      severity: "error",
+      from: { path: modules, pathNot: tests },
+      to: { path: ["^libs/infra/", ...npm("drizzle-orm", "postgres")] },
     },
     {
       name: "modules-know-no-framework",
       comment: "Business code does not know HTTP, RPC or the UI.",
       severity: "error",
-      from: { path: "^libs/modules/", pathNot: tests },
+      from: { path: modules, pathNot: tests },
       to: { path: npm("fastify", "@trpc", "react", "next") },
     },
     {
       name: "infra-knows-no-business",
       severity: "error",
       from: { path: "^libs/infra/", pathNot: tests },
-      to: { path: "^libs/modules/" },
+      to: { path: modules },
     },
     {
       name: "ui-knows-no-business",
-      comment: "Shared UI draws what it receives. Data and rules stay in the features.",
+      comment: "Shared UI draws what it receives. Data and rules stay in the apps.",
       severity: "error",
       from: { path: "^libs/ui/" },
-      to: { path: "^libs/(?:modules|infra)/" },
+      to: { path: "^libs/(?!ui/)" },
     },
     {
       name: "backend-knows-no-ui",
       severity: "error",
-      from: { path: "^(?:apps/api|libs/(?:modules|infra))/" },
+      from: { path: "^(?:apps/server|libs/(?!ui/)[^/]+)/" },
       to: { path: "^libs/ui/" },
     },
     {
       name: "only-composition-wires",
       comment:
-        "Transport receives ready use cases. Only composition.ts knows the modules and the database.",
+        "Routes receive ready use cases. Only composition/ knows the modules and the infrastructure.",
       severity: "error",
-      from: {
-        path: "^apps/api/src/",
-        pathNot: ["^apps/api/src/composition[.]ts$", tests],
-      },
-      to: { path: "^libs/(?:modules|infra)/" },
+      from: { path: "^apps/server/src/", pathNot: [wiring, tests] },
+      to: { path: "^libs/" },
     },
     {
       name: "container-stays-in-composition",
       comment:
         "Everything else receives its dependencies as arguments, never the container.",
       severity: "error",
-      from: { path: "^(?:apps|libs)/", pathNot: "^apps/api/src/composition[.]ts$" },
+      from: { path: "^(?:apps|libs)/", pathNot: wiring },
       to: { path: npm("inversify") },
     },
     {
@@ -93,36 +100,30 @@ module.exports = {
       name: "only-the-router-type-is-shared",
       severity: "error",
       from: { path: "^apps/([^/]+)/" },
-      to: { path: "^apps/", pathNot: ["^apps/$1/", "^apps/api/src/router[.]ts$"] },
+      to: { path: "^apps/", pathNot: ["^apps/$1/", "^apps/server/src/router[.]ts$"] },
+    },
+    {
+      name: "only-src-api-knows-the-server",
+      comment: "The rest of a frontend uses the client that src/api exports.",
+      severity: "error",
+      from: { path: "^apps/([^/]+)/", pathNot: "^apps/[^/]+/src/api/" },
+      to: { path: "^apps/", pathNot: "^apps/$1/" },
     },
     {
       name: "frontends-use-no-server-code",
       comment: "A frontend reaches the backend through the API, never the database.",
       severity: "error",
-      from: { path: "^apps/", pathNot: "^apps/api/" },
-      to: { path: "^libs/(?:modules|infra)/" },
+      from: { path: "^apps/", pathNot: "^apps/server/" },
+      to: { path: "^libs/(?!ui/)" },
     },
     {
-      name: "feature-public-surface",
-      comment: "Routes and pages use a feature only through its index.ts.",
+      name: "vertical-public-surface",
+      comment: "Use another folder of src/ only through its index.ts.",
       severity: "error",
-      from: { path: "^apps/[^/]+/src/", pathNot: ["^apps/[^/]+/src/features/", tests] },
+      from: { path: "^apps/([^/]+)/src/([^/]+)", pathNot: tests },
       to: {
-        path: "^apps/[^/]+/src/features/[^/]+/",
-        pathNot: "^apps/[^/]+/src/features/[^/]+/index[.]ts$",
-      },
-    },
-    {
-      name: "features-use-public-surfaces",
-      comment: "A feature uses another only through its index.ts.",
-      severity: "error",
-      from: { path: "^apps/([^/]+)/src/features/([^/]+)/", pathNot: tests },
-      to: {
-        path: "^apps/[^/]+/src/features/[^/]+/",
-        pathNot: [
-          "^apps/$1/src/features/$2/",
-          "^apps/[^/]+/src/features/[^/]+/index[.]ts$",
-        ],
+        path: "^apps/$1/src/(?!app/|routes/)[^/]+/",
+        pathNot: ["^apps/$1/src/$2/", "^apps/$1/src/[^/]+/index[.]tsx?$"],
       },
     },
     {
@@ -134,7 +135,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: "^apps/[^/]+/(?:dist|[.]next)/" },
+    exclude: { path: "^apps/[^/]+/(?:dist|out|[.]next|[.]output)/|[.]gen[.]ts$" },
     tsConfig: { fileName: "tsconfig.json" },
     tsPreCompilationDeps: true,
     // Why: by default, dependency-cruiser does not resolve packages that use "exports".

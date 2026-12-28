@@ -1,0 +1,12 @@
+.git
+.dockerignore
+.pnpm-store
+**/.env
+**/.env.*
+**/.next
+**/.turbo
+**/Dockerfile
+**/dist
+**/node_modules
+**/out
+**/*.tsbuildinfo

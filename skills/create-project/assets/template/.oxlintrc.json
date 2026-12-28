@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "jsPlugins": ["./tools/comments.ts"],
   "plugins": ["typescript", "unicorn", "oxc", "import", "react", "jsx-a11y"],
-  "categories": { "correctness": "error", "suspicious": "error" },
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "warn" },
   "rules": {
     "comments/only-why": "error",
     "typescript/no-explicit-any": "error",
@@ -19,6 +19,7 @@
       { "terms": ["todo", "fixme", "hack", "xxx"] }
     ],
     "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "oxc/no-map-spread": "off",
     "react/react-in-jsx-scope": "off"
   },
   "options": { "reportUnusedDisableDirectives": "error" },
@@ -27,8 +28,12 @@
     ".claude/**",
     "**/dist/**",
     "**/.next/**",
+    "**/out/**",
+    "**/*.gen.ts",
     "**/*.d.ts",
     "libs/infra/db/migrations/**",
-    "libs/ui/src/**"
+    "libs/ui/src/components/**",
+    "libs/ui/src/hooks/**",
+    "libs/ui/src/lib/**"
   ]
 }

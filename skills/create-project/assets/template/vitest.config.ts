@@ -1,17 +1,14 @@
 import { defineConfig } from "vitest/config";
 
+import { backendTest } from "./vitest.shared.ts";
+
 export default defineConfig({
   test: {
     projects: [
-      {
-        test: {
-          name: "backend",
-          environment: "node",
-          include: ["apps/api/**/*.test.ts", "libs/**/*.test.ts"],
-        },
-      },
-      { test: { name: "repo", environment: "node", include: ["tests/**/*.test.ts"] } },
+      { test: { ...backendTest, name: "root", include: ["tests/**/*.test.ts"] } },
       "apps/*/vitest.config.ts",
+      "libs/*/vitest.config.ts",
+      "libs/infra/*/vitest.config.ts",
     ],
   },
 });
