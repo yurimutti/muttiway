@@ -1,56 +1,60 @@
 ---
 name: create-project
-description: Creates a new web project from a tested template, with a Fastify and tRPC API, optional React frontends in Vite or Next.js, checks, CI and documentation. Use when the user wants to start, scaffold or bootstrap a project, app, API, MVP or proof of concept, including in another stack.
+description: The procedure for starting a new web project from a tested starter, by running a deterministic generator. It produces a monorepo with a Fastify and tRPC API, a React frontend in Vite, Next.js or TanStack Start, checks, CI, Docker and documentation. Use when the user wants to start, scaffold or bootstrap a project, an app, an API, an MVP or a proof of concept.
 ---
 
 # Create a project
 
+The generator writes the project. Do not write by hand what it writes.
+
 ## 1. Agree on the shape
 
-First read the `engineering-principles` skill. Then ask only what is missing:
+Ask only what is missing:
 
-- What does it do, and what is the first thing a user can do?
-- Is there a frontend? A product behind a login suits Vite. Public pages that need search engines suit Next.js.
-- Will the code be kept, or is it a proof of concept? Both start from the same template. A proof of concept needs one main path tested and a README, and nothing more.
-- Will it be public? If so, add `--open-source`.
-- Which stack? Offer the default: Fastify, tRPC, Zod, Inversify, Postgres, and React with shadcn/ui and Tailwind CSS.
+- What is the first thing a user can do?
+- The name: lowercase letters, digits and hyphens. It becomes the package scope, the database name and the prefix of environment variables.
+- The frontend's framework: `vite`, `nextjs` or `tanstack-start`. The three have the same architecture, so the choice is the user's.
+- Is there a public site beside the product? If so, `--site`.
+- Will the repository be public? If so, `--open-source`, with the licence and the GitHub owner. The licence is a legal choice: ask, never pick.
 
-**Finished when** the user confirms the answers, the name and the folder.
+A proof of concept, an MVP and a product start from the same starter. The conventions do not change with size.
 
-## 2. Create it
+**Finished when** the user has confirmed the answers and the folder.
 
-**Default stack.** Run the script in this skill's folder. It needs Node 24, pnpm and git:
+## 2. Generate
+
+It needs Node 24, pnpm and git. If this skill was installed with the whole toolkit, the generator is two folders up:
 
 ```sh
-node <this skill>/scripts/create.ts <folder> --name <name> --web <vite|next|both|none> [--open-source]
+node <this skill's folder>/../../dist/create.js <folder> --starter <vite|nextjs|tanstack-start> [--name <name>] [--site] [--open-source --license <SPDX id> --owner <owner>]
 ```
 
-**Another stack.** There is no template. Start from the framework's official setup, read its current documentation, and translate:
+If that file does not exist, run the same version from the repository:
 
-| Practice | Default stack | NestJS | Python (FastAPI) |
-| --- | --- | --- | --- |
-| Slice | Function in its own folder | Provider in its own folder | Function in its own module |
-| Thin transport | tRPC procedure | Controller | Router |
-| Injection | Inversify, in `composition.ts` | Nest modules | `Depends` or arguments |
-| Validation | Zod | Pipes and DTOs | Pydantic |
-| Import rules | dependency-cruiser | dependency-cruiser | import-linter |
-| Lint and format | oxlint, oxfmt | The same | Ruff |
-| Tests | Vitest | Nest's testing module | pytest |
+```sh
+npx --yes github:yurimutti/muttiway#v0.1.0 <folder> --starter <vite|nextjs|tanstack-start> [options]
+```
 
-Copy the shape of `AGENTS.md` and `docs/` in `assets/template`, and write what is true in that stack.
+It composes the starter, installs the locked dependencies and formats the result. The project it writes does not depend on this toolkit.
 
-**Finished when** `pnpm check`, or that stack's equivalent, passes.
+**Finished when** `pnpm check`, `pnpm test` and `pnpm build` pass in the new folder.
 
-Then offer the libraries' official skills. `docs/reference/library-skills.md` in the new project lists them with the command. Install only the ones the user accepts.
+## 3. Build the first behaviour
 
-## 3. Replace the example
+`tasks` is an example that shows every convention once. Build the user's first real behaviour with the `add-feature` skill, following the project's own `AGENTS.md` and `docs/`. Then delete the example: its module, table, procedures, screens and tests, and generate the migrations again before anything is deployed.
 
-`orders` and `payments` show the pattern. Build the user's first real behaviour with the `add-feature` skill, then delete the example: its modules, table, procedures, screens and tests. Before anything is deployed, also delete the migrations folder and generate it again.
-
-**Finished when** a search for `orders` and `payments` finds only what the product needs, and the checks pass. `tests/architecture.test.ts` can keep them, because there they are invented names.
+**Finished when** a search for `tasks` finds only what the product needs, and the checks pass.
 
 ## 4. Make the documents true
 
-Write the README's first sentence, and correct `AGENTS.md` and `docs/`. The `project-docs` skill says what belongs where.
+Write the README's first sentence, and correct `AGENTS.md` and `docs/` for the real product. The `project-docs` skill says what belongs where.
 
 **Finished when** someone with a clean checkout can start the project from the README alone.
+
+## 5. Offer the official skills
+
+The references of the `frontend-architecture`, `backend-architecture`, `code-quality` and `monorepo` skills name the official skill or documentation of each library in the stack. Offer them, and install only the ones the user accepts.
+
+## Another stack
+
+There is no starter. Use that framework's official generator, then apply the `engineering-principles`, `backend-architecture`, `frontend-architecture`, `monorepo`, `code-quality` and `project-docs` skills. Their conventions hold in any stack, and the framework decides the mechanics.

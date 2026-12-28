@@ -1,104 +1,78 @@
 ---
 name: backend-architecture
-description: How to structure a TypeScript backend with Fastify, tRPC and Zod in vertical slices, with explicit dependency injection through Inversify and pnpm workspaces. Use when adding or reviewing modules, use cases, procedures, database access or errors.
+description: Where code belongs in a backend and what may depend on what, in any framework, covering business modules, use cases as plain functions that receive their dependencies, named outcomes, persistence in one library with queries passed in as functions, one composition root and a thin transport. It does not teach a framework or a library. Its references say where each convention lives with TypeScript, Fastify, tRPC, Drizzle and InversifyJS. Use when adding or reviewing a module, a use case, an endpoint, a query, a migration or an API error.
 ---
 
-# Backend
+# Backend architecture
 
-## Anatomy of a slice
+## Conventions
 
-One folder, one behaviour. A slice is a function that receives its dependencies and returns the use case. This is `libs/modules/orders/place-order/place-order.ts`:
+- Business code lives in modules, one per vocabulary. Each use case has its own folder. There are no `controllers`, `services`, `repositories` or `utils` folders: a folder is named for what the code does.
+- A use case is a plain function, `useCase(deps, input)`. It declares the functions it needs as narrow types of its own. It never receives the database, the framework or a container.
+- A use case returns a named outcome for every result the caller can act on, refusals included. Bugs and outages throw, and the client sees only a generic error.
+- Everything that knows the database lives in one infra library: schema, migrations and queries. A query is a function that takes the database as its first argument.
+- One composition root, inside the app, joins modules to infra. It has one builder per use case, which closes over the database and returns that use case's dependencies. A dependency-injection container is imported only there.
+- Transport is thin: validate, call the use case, map each outcome to the protocol. Framework imports stay in the app.
+- The API contract is one type or schema that the server exports. A client imports only that.
+- Validate at every untrusted edge: request input and output, and environment variables. Inside, trust the types.
+- A module's entry point is its only public surface. A use case never imports another use case. A module never imports another module: one declares a function type, and composition passes the other's function.
+- A check enforces the import table below.
 
-```ts
-type ChargePayment = (charge: {
-  customerEmail: string;
-  amountCents: number;
-}) => Promise<{ status: "charged" | "declined" }>;
+## Where code lives
 
-export type PlaceOrderOutcome =
-  | { status: "placed"; orderId: string }
-  | { status: "payment-declined" };
+| Path | Holds |
+| --- | --- |
+| `libs/<module>/` | One business module, with a folder per use case and its tests inside |
+| `libs/<module>/index.ts` | The module's entry point: use cases and their types |
+| `libs/infra/db/` | Schema, migrations and every query |
+| `libs/infra/<name>/` | Another technical library, such as a logger or a provider's client |
+| `apps/server/src/composition/` | The composition root, one file per module |
+| `apps/server/src/routes/` | Transport, one file per module |
+| `apps/server/src/server.ts` | Builds the app from its dependencies and exports the API contract |
 
-export function createPlaceOrder(deps: { db: Database; chargePayment: ChargePayment }) {
-  return async (input: { customerEmail: string; totalCents: number }): Promise<PlaceOrderOutcome> => {
-    const payment = await deps.chargePayment({
-      customerEmail: input.customerEmail,
-      amountCents: input.totalCents,
-    });
-    if (payment.status === "declined") return { status: "payment-declined" };
+## Adding a use case
 
-    const [order] = await deps.db.insert(orders).values(input).returning({ id: orders.id });
-    if (!order) throw new Error("insert returned no order");
-    return { status: "placed", orderId: order.id };
-  };
-}
-```
+Work from the inside out, and finish each step with its test.
 
-**Injection** happens in `apps/api/src/composition.ts`, the only file that knows Inversify. Each binding lists what it needs:
-
-```ts
-const TOKENS = {
-  db: token<Database>("db"),
-  chargePayment: token<ChargePayment>("chargePayment"),
-  placeOrder: token<ReturnType<typeof createPlaceOrder>>("placeOrder"),
-};
-
-container
-  .bind(TOKENS.placeOrder)
-  .toResolvedValue(
-    (db: Database, charge: ChargePayment) => createPlaceOrder({ db, chargePayment: charge }),
-    [TOKENS.db, TOKENS.chargePayment],
-  );
-```
-
-Use no decorators: Node cannot run them without a build. Resolve every use case in `buildUseCases`, so a missing binding stops the start and not a request.
-
-**The procedure** validates, calls and maps. Nothing else:
-
-```ts
-place: publicProcedure
-  .input(z.object({ customerEmail: z.email(), totalCents: z.int().positive() }))
-  .mutation(async ({ ctx, input }) => {
-    const outcome = await ctx.useCases.placeOrder(input);
-    if (outcome.status === "payment-declined") {
-      throw new TRPCError({ code: "PAYMENT_REQUIRED", message: "payment declined" });
-    }
-    return { orderId: outcome.orderId };
-  }),
-```
+1. Persistence: change the schema, generate the migration, add the query.
+2. The use case, tested with plain functions as its dependencies. It needs no database.
+3. Export it from the module's entry point.
+4. Wire it in the composition root.
+5. Expose it in the transport, and test it through the real app.
+6. Run every check.
 
 ## Decisions
 
 | Question | Answer |
 | --- | --- |
-| Does the slice receive `db` or a query function? | `db`. It owns its queries. |
-| When does it declare a function type? | When the work belongs to another module or an external provider. |
-| Two slices need the same rule? | A pure function in a file at the module's root. |
-| Two slices look alike? | Leave them. Extract only what must change together. |
-| Two modules need each other? | Neither imports the other. Composition passes the function. |
-| Two writes must succeed together? | One `db.transaction` inside the slice. Keep calls to providers outside it. |
-| Where does Zod go? | At every untrusted edge: procedure input, environment, provider responses. |
-| Which failures are outcomes? | The ones a caller can act on. Bugs and outages throw, and the client sees only `internal error`. |
+| A rule two use cases share? | A pure function at the module's root, with its own test |
+| Two use cases look alike? | Leave them |
+| Which failures are outcomes? | The ones a caller can act on |
+| A check before a write? | Prefer one statement that does both, so two requests cannot race |
+| The transport needs a value list the database owns? | It keeps its own copy, since transport does not import infra, and a test compares the two |
+| An external provider? | An infra library of its own. The use case declares a function type, and the provider's responses are validated at that edge. |
 
 ## Who may import what
 
 | From | May import |
 | --- | --- |
-| Transport | Use cases from the context, never a module or the database |
-| `composition.ts` | Every module's `index.ts`, and `libs/infra` |
-| Slice | Its module's root files, and `libs/infra` |
-| `libs/infra` | No business module |
-| Frontend | The `AppRouter` type, and nothing else from the API |
+| Transport | A module's entry point. Never infra, never a file inside a module. |
+| Composition root | Every module's entry point, and infra |
+| A use case | Its module's root files, and types from infra |
+| A module | No other module's inner files, and no app |
+| Infra | No business module |
+| Framework and container packages | Only inside the app |
+| A frontend | Only the type of the API contract |
 
 ## Library guidance
 
-For how a library works, read its own skill or documentation. `docs/reference/library-skills.md` in the project says where each one is. tRPC's skills come inside its packages, in `node_modules/@trpc/server/skills/`.
+Use official skills and version-matched documentation for how a framework or a library works. Apply these conventions when deciding where code belongs and how the parts interact.
 
-This skill decides where code goes. The library's skill decides how to call it.
+## References
 
-## Avoid
+- [TypeScript](references/typescript.md): the shape of a use case and of a module.
+- [Fastify and tRPC](references/fastify-trpc.md): transport and the API contract.
+- [Drizzle and Postgres](references/drizzle.md): persistence.
+- [InversifyJS](references/inversify.md): the container.
 
-- `controllers`, `services`, `repositories` and `utils` folders.
-- An interface with one implementation.
-- Passing the container around, or calling `container.get` outside `composition.ts`.
-- Returning database rows without deciding what the client should see.
+In another stack, apply the conventions and let the framework decide the mechanics.

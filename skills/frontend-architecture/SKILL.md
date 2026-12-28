@@ -1,85 +1,35 @@
 ---
 name: frontend-architecture
-description: How to structure React frontends, in Vite or Next.js, in vertical slices that consume a tRPC API and share shadcn/ui components. Use when adding or reviewing features, screens, components, state, data fetching or forms.
+description: Where code belongs in a frontend and what may depend on what, in any framework, covering domains with one public entry point, routing apart from business logic, one API client, one owner per kind of state, a shared presentational UI library and tests beside the behaviour. It does not teach a framework or a library. Its references say where each convention lives in React, Vite, Next.js and TanStack Start. Use when adding or reviewing a screen, a domain, state, data access, a shared component or a frontend test.
 ---
 
-# Frontend
+# Frontend architecture
 
-## Shape
+## Conventions
 
-```text
-src/
-  api/                    the only place that creates the tRPC client
-  routes.tsx or app/      routing only
-  features/<domain>/
-    index.ts              the only public surface
-    orders-screen.tsx     what the user sees
-    order-input.ts        pure rules
-    orders-screen.test.tsx
-```
-
-Name features after the business, not after the widget. Use the same word as the backend module.
-
-## UI
-
-shadcn/ui, in one package that every frontend shares: `libs/ui`.
-
-```tsx
-import { Button } from "@acme/ui/button";
-```
-
-Look for a piece in this order:
-
-1. One that is already in `libs/ui`.
-2. A combination of those.
-3. One from shadcn/ui: `pnpm ui:add dialog`.
-4. A new one, beside the feature that uses it.
-
-- `libs/ui` draws what it receives. It knows no data, routes or business rules.
-- Use the theme's tokens, such as `bg-primary` and `text-muted-foreground`, not raw colours. The theme is in `libs/ui/src/styles.css`.
-
-## One owner per kind of state
-
-| State | Owner |
-| --- | --- |
-| Data from the API | TanStack Query in Vite. Server components in Next.js. |
-| Filters, tabs, pages | The URL |
-| A form being filled | The form |
-| Something open or selected | `useState`, in the closest component |
-
-Do not copy one into another. Calculate what can be calculated.
-
-## Vite or Next.js
-
-| | Vite | Next.js |
-| --- | --- | --- |
-| Reads | `useQuery(api.orders.list.queryOptions())` | `await api.orders.list.query()` in a server component |
-| Writes | `useMutation`, then invalidate the query | Server action, then `revalidatePath` |
-| API access | From the browser | From the server |
-| Client code | Everything | Only what needs interaction |
-
-## Rules
-
-- Every request has four states: loading, error, empty and data. Show all of them.
-- Use the platform for behaviour: `<form>`, `type="email"`, `required`.
-- Every input has a label, and every error has `role="alert"`.
-- Form checks help the user. The API validates again.
-- Do not add `useEffect` to fetch or to derive data.
-- Keep a piece beside the feature that uses it. There are no `components` or `hooks` folders.
+- Organise source by what the code does: one folder per business domain, named for the user's job. Never by technical type, so there are no `components`, `hooks`, `utils` or `shared` folders.
+- Infrastructure that several domains use is a folder of its own, named for what it does, such as `api` or `query`.
+- Each folder exposes one public entry point. Code outside imports only that.
+- Keep routing separate from business logic. A route file composes screens and holds no rules.
+- Configure the API client in one place. A domain reaches the network only through it.
+- The type the server exports is the API contract. Do not validate a response a second time.
+- Import a third-party client library through one facade file, so a version bump or a swap touches one file. A facade holds no business logic.
+- Each kind of state has one owner, and owners do not overlap: data from the API in the server-state cache, selection and filters in the URL, client-only state that several components of a screen share in a store, and what dies with a component inside it. Derive a value instead of keeping a second copy.
+- Data keeps the domain's name. Screens, routes and folders are named after the user's job. One file per domain maps one vocabulary to the other.
+- Shared presentational components live in the shared UI library. It owns the design tokens and depends on no business domain, data or route.
+- Before writing a component, look for one in the UI library, then a combination of those, then the component registry. A new one starts beside the screen that uses it.
+- No literal text in a screen. Every string a user reads goes through the message catalogue.
+- A screen that asks for data shows four states: loading, error, empty and data.
+- Colocate tests with the behaviour they verify. A test acts as the user would and replaces the network at the boundary, never one of the app's own modules.
+- A check enforces the import rules: entry points, facades and framework-free modules.
 
 ## Library guidance
 
-Before writing UI, read these skills when they are installed. If they are not, `docs/reference/library-skills.md` in the project has the commands.
+Use official skills and version-matched documentation for how a framework or a library works. Apply these conventions when deciding where code belongs and how the parts interact. When the two disagree about where code goes, the convention wins. When they disagree about how to call an API, the library wins.
 
-| For | Skill |
-| --- | --- |
-| React performance and rendering | `vercel-react-best-practices` |
-| Components and theme | `shadcn` |
-| HTML, CSS and browser APIs | `modern-web-guidance` |
-| Next.js | The documentation in `node_modules/next/dist/docs/` |
+## References
 
-This skill decides where code goes. Theirs decide how to write it.
+- [React](references/react.md): where each convention lives in a React app.
+- [TanStack Start](references/tanstack-start.md): what the framework changes.
 
-## Test
-
-Render the screen, act as the user would, and find elements by label and role. Replace the network with MSW, not your own functions. Cover one refusal.
+In another framework, apply the conventions and use that framework's native structure for routing and state. Do not reproduce React.
