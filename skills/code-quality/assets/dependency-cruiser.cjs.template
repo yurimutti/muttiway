@@ -195,7 +195,7 @@ module.exports = {
     {
       name: "no-intra-module-slice-imports",
       comment:
-        "A slice never imports a sibling slice of its module — that's what a declared dependency + the composition root are for. Another module's slice is no-cross-module-imports. Module-level pure-policy files live at the module root (e.g. libs/tasks/title-limit.ts), one path segment up from any slice folder, so this pattern alone tells them apart from a slice's own files.",
+        "A slice never imports the behaviour of a sibling slice of its module — that's what a declared dependency + the composition root are for. A type, such as a sibling's outcome, compiles away and is allowed. Another module's slice is no-cross-module-imports. Module-level pure-policy files live at the module root (e.g. libs/tasks/title-limit.ts), one path segment up from any slice folder, so this pattern alone tells them apart from a slice's own files.",
       severity: "error",
       from: {
         path: `^libs/(${businessModules})/([^/]+)/`,
@@ -204,6 +204,7 @@ module.exports = {
       to: {
         path: "^libs/$1/[^/]+/",
         pathNot: "^libs/$1/$2/",
+        dependencyTypesNot: ["type-only"],
       },
     },
     {

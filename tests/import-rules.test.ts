@@ -31,6 +31,7 @@ const allowed: Record<string, string> = {
   "libs/test-utils/index.ts": `import { sql } from "drizzle-orm";\nimport { insertTask } from "@acme/infra-db";\nexport const testDatabase = [sql, insertTask];\n`,
   "libs/tasks/title-limit.ts": `export const TITLE_LIMIT = 120;\n`,
   "libs/tasks/create-task/create-task.ts": `import type { TaskRow } from "@acme/infra-db";\nimport { log } from "@acme/infra-logger";\nimport { zero } from "@acme/money";\nimport { TITLE_LIMIT } from "../title-limit.ts";\nexport type CreateTaskDeps = { insertTask(title: string): TaskRow };\nexport function createTask(deps: CreateTaskDeps, title: string) { log(String(zero.cents + TITLE_LIMIT)); return deps.insertTask(title); }\n`,
+  "libs/tasks/rename-task/rename-task.ts": `import type { CreateTaskDeps } from "../create-task/create-task.ts";\nexport type RenameTaskDeps = CreateTaskDeps;\n`,
   "libs/tasks/index.ts": `export { createTask, type CreateTaskDeps } from "./create-task/create-task.ts";\n`,
   "libs/tasks/tests/create-task.test.ts": `import { sql } from "drizzle-orm";\nimport { insertTask } from "@acme/infra-db";\nimport { listProjects } from "@acme/projects";\nimport { testDatabase } from "@acme/test-utils";\nexport const probe = [sql, insertTask, listProjects, testDatabase];\n`,
   "libs/projects/list-projects/list-projects.ts": `export function listProjects() { return []; }\n`,

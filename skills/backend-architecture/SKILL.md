@@ -74,7 +74,7 @@ Work from the inside out.
 | --- | --- |
 | Transport | A module's entry point. Never infra, never a file inside a module. |
 | Composition root | Every module's entry point, and infra |
-| A use case | Its module's root files, infra and domain libraries. From the database library only types: a query arrives as a dependency. Never a sibling use case. |
+| A use case | Its module's root files, infra and domain libraries. From the database library only types: a query arrives as a dependency. From a sibling use case only a type, never its behaviour. |
 | A module | Never another module, not even its entry point or a type, and no app. What it needs from another module arrives as a dependency, wired from that module's entry point. |
 | Infra | No business module |
 | A domain library | No business module and no infra |
