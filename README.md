@@ -44,6 +44,8 @@ Then open a new session and ask for what you want:
 
 Without installing, tell the agent to read `AGENTS.md` in this folder.
 
+Installed inside a project instead of globally, the skills folder holds source files that a project copies. Leave that folder out of the project's lint and format.
+
 ### Update
 
 | Tool | Command |

@@ -10,11 +10,11 @@ Read the project's `AGENTS.md` first, when it has one, and the code around the c
 1. **Name the behaviour** with a verb and a noun, such as `complete-task`. Two verbs usually mean two slices.
 2. **Find its module.** Use the one that owns the data it changes. Create a module only when none does.
 3. **List the outcomes** before writing code: the success, and every refusal the caller must handle.
-4. **Build from the inside out:** persistence, use case, wiring, transport, screen. Follow the project's own how-to guides. For where a piece belongs, use the **backend-architecture** skill and the **frontend-architecture** skill. For tests, comments and checks, use the **code-quality** skill. For how to call a library, use its official skill or documentation.
+4. **Build from the inside out:** persistence, use case, wiring, transport, screen. Follow the project's own how-to guides. For where a piece belongs, use the **backend-architecture** skill and the **frontend-architecture** skill. For tests, comments and checks, use the **code-quality** skill. Write no comment, except one line above the code for a reason that comes from outside it: `// Why: <reason>`. For how to call a library, use its official skill or documentation.
 5. **Test through a real entry point:** the success and each refusal. If it touches a user's data, also test that another user cannot reach it. Break the code once and watch the test fail.
 6. **Run every check** the project has.
 7. **Correct the documentation** that is no longer true.
 
-**Finished when** the checks pass and you have seen the behaviour work, not only its tests.
+**Finished when** the checks pass, you have seen the behaviour work and not only its tests, and your report names each convention that did not fit this project.
 
 A capability that is not one behaviour, such as sign-in, payments, background jobs or file storage, is not a feature. Add it when it is needed, from the library's official guidance, in the place the architecture skills give it. With cookie-based sign-in, add the CSRF protection the library's documentation recommends.
