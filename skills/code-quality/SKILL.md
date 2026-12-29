@@ -1,6 +1,6 @@
 ---
 name: code-quality
-description: Which check answers which question in a repository, and the rules for comments, tests, commits, Git hooks and CI, in any language. It does not teach a tool. Its reference names the tool, the configuration file and the command used for each question in a TypeScript monorepo. Use when writing a test or a comment, deciding where a test belongs, adding a check, fixing one that fails, writing a commit message, or reviewing how a repository protects its architecture.
+description: Which check answers which question in a repository, and the rules for tests, tool directives, commits, Git hooks and CI, in any language. It does not teach a tool. Its reference names the tool, the configuration file and the command used for each question in a TypeScript monorepo. Use when writing a test, deciding where a test belongs, adding a check, fixing one that fails, writing a commit message, or reviewing how a repository protects its architecture.
 ---
 
 # Code quality
@@ -11,6 +11,7 @@ description: Which check answers which question in a repository, and the rules f
 - A structural rule, such as which folder may import which, is a check and not a sentence in a document. Each rule carries its reason, so a failure says why.
 - A rule about intent is written in the nearest `AGENTS.md` and held by review. Do not approximate it with a pattern: a false positive on a legitimate case is worse than an unenforced rule.
 - When a rule fails, change the code. Change the rule only when the architecture changed.
+- A directive that turns a rule off carries its reason, and the linter the project has refuses one without it. That is all a check says about a comment: whether one is worth keeping is for review.
 - Rules that list modules read the folders where the tool allows it, so a new module is protected on its first day.
 - Before trusting a new check or a new test, break the code once and watch it fail.
 - Hooks are fast and see only what changed. The full suite belongs to CI, because a hook that takes a minute is a hook people disable.
@@ -33,23 +34,6 @@ description: Which check answers which question in a repository, and the rules f
 | Is the commit message clear? | Commit linter |
 
 A project answers only the questions it has. A kind of check enters when a behaviour needs it: browser tests when only a browser can answer, tests that compose the apps when there are several.
-
-## Comments
-
-Avoid them. A comment is not checked, so it stays after the code changes.
-
-| What you want to say | Where it goes |
-| --- | --- |
-| What the code does | A better name, or a smaller piece |
-| What a value may be | A type |
-| How it behaves in a case | A test with that name |
-| Why this design was chosen | The project's explanation documents |
-| What changed, and why | The commit body |
-| How complicated code works | Simpler code |
-
-A comment is for what none of these can hold: a constraint from outside the code, such as a provider's limit or a race; a behaviour a dependency imposes that is not obvious; the contract of a public API; a licence; a tool directive, which gives its reason when it turns a rule off.
-
-Whether a comment earns its place is judged by what it says, in review. No format makes one valid, and no check decides it.
 
 ## Tests
 
@@ -92,7 +76,7 @@ Ready-made checks for a TypeScript monorepo with this layout. Each file ends in 
 
 ## In a project with other tools
 
-Keep the project's tools and layout, and add no tool without the user's agreement: a new rule goes into a tool that is installed, or the report says that no check holds it. Each question still has one owner, tests still go through the real entry point, and the convention on comments still holds, unless the project states its own.
+Keep the project's tools and layout, and add no tool without the user's agreement: a new rule goes into a tool that is installed, or the report says that no check holds it. Each question still has one owner, and tests still go through the real entry point.
 
 ## Library guidance
 

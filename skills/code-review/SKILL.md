@@ -31,7 +31,7 @@ Read the root `AGENTS.md` and the nearest one, when they exist, and the live cod
 
 ## Comments in the diff
 
-Judge every comment the change adds or substantially changes by what it says, never by its form. One stays when it tells the reader what the code cannot say: a constraint from outside, a behaviour a dependency imposes, a public contract, a licence or a justified tool directive. Flag one that narrates the code, repeats a type or a name, or duplicates a document, and recommend deleting it, not rewording it. Where a comment explains code that is hard to follow, the finding is the code: recommend making it simpler. Where the project has its own comment rule, that rule wins. Do not touch comments the change did not touch.
+Judge every comment the change adds or substantially changes by the value it brings, never by its form. One stays when it tells the reader something that the code, its names, its types and its tests cannot. Flag one that narrates the code, repeats a type or a name, or duplicates a document, and recommend deleting it, not rewording it. Where a comment explains code that is hard to follow, the finding is the code: recommend making it simpler. Where it records a decision or a long explanation, recommend moving it to the project's documents. A directive that turns a rule off without a reason is a finding where no linter already refuses it. Where the project has its own comment rule, that rule wins. Do not touch comments the change did not touch.
 
 ## Report
 
