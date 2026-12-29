@@ -5,6 +5,8 @@ description: Where code belongs in a backend and what may depend on what, in any
 
 # Backend architecture
 
+These conventions hold for backend code wherever it runs: a server app, or the server side of a full-stack framework that owns business logic and data. Code that renders on the server, or that calls an API another system owns, does not become a use case because of where it runs.
+
 ## Conventions
 
 - Business code lives in modules, one per vocabulary. Each use case has its own folder, named with a verb and a noun, with a file of the same name. The folder holds whatever that behaviour needs: one file for a simple read, several for a complex process. There is no mandatory template inside it, and a richer pattern is earned by observed complexity. There are no `controllers`, `services`, `repositories`, `use-cases`, `core`, `common`, `shared` or `utils` folders: a folder is named for what the code does.

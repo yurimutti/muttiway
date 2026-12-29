@@ -56,6 +56,8 @@ src/
 
 A business module and the frontend domain of the same vocabulary are then one folder, such as `src/notes/`. Inside it the slices stay, and server and browser code stay apart as the framework requires. An app that is only a frontend has no composition root and no `infra/`: do not create them. What several of its domains share is a folder named for what it does, as the frontend conventions say.
 
+A backend and a frontend share this architecture without being identical inside. The backend conventions define a use case, and the frontend conventions define a domain.
+
 Nothing beyond the structure exists by default. A tool, a kind of test, a capability or an abstraction is there because the request or the project needs it, and each one can say why. The simplest implementation that keeps the structure and follows the official guidance is the right one. More files, and more skills applied, are not a measure of quality.
 
 A requirement you did not keep is reported with its reason. Size is not one.
