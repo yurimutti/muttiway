@@ -32,6 +32,8 @@ description: Which check answers which question in a repository, and the rules f
 | Does it work in a browser? | Browser tests |
 | Is the commit message clear? | Commit linter |
 
+A project answers only the questions it has. A kind of check enters when a behaviour needs it: browser tests when only a browser can answer, tests that compose the apps when there are several.
+
 ## Comments
 
 Write none. A comment is not checked, so it stays after the code changes.
@@ -90,7 +92,7 @@ Ready-made checks for a TypeScript monorepo with this layout. Each file ends in 
 
 ## In a project with other tools
 
-Keep the project's tools and layout. Each question still has one owner, tests still go through the real entry point, and the comment rule still holds, unless the project states its own.
+Keep the project's tools and layout, and add no tool without the user's agreement: a new rule goes into a tool that is installed, or the report says that no check holds it. Each question still has one owner, tests still go through the real entry point, and the comment rule still holds, unless the project states its own.
 
 ## Library guidance
 

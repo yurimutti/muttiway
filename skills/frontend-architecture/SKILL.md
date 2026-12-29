@@ -22,7 +22,7 @@ description: Where code belongs in a frontend and what may depend on what, in an
 - Where the product is translated, no literal text in a screen: every string a user reads goes through the message catalogue.
 - A screen that asks for data shows each state it can reach, among loading, error, empty and data. Do not build a state the screen cannot be in.
 - Colocate tests with the behaviour they verify. A test acts as the user would and replaces the network at the boundary, never one of the app's own modules.
-- Import rules, in the tool the stack has for them, enforce entry points, facades and framework-free modules. Where no such tool is set up, review holds them, and the report says that no check does.
+- Import rules enforce entry points, facades and framework-free modules, where a tool the project has can express them. A new project sets them up in the simplest tool that can. A project that exists gets a new tool only when the user agrees. Where no check holds a rule, review does, and the report says so.
 
 ## Library guidance
 
@@ -33,6 +33,6 @@ Use official skills and version-matched documentation for how a framework or a l
 - [React](references/react.md): where each convention lives in a React app.
 - [TanStack Start](references/tanstack-start.md): what the framework adds.
 
-In another framework, apply the conventions and use that framework's native structure for routing and state. Do not reproduce React.
+In another framework, every convention above still holds: domains, entry points, facades and one owner per kind of state. The framework's native structure decides routing, rendering and where the server and the browser split. Do not reproduce React.
 
-In a project that already has another structure, keep it. Apply the conventions that fit inside it, and say which ones did not apply. Propose a change of structure. Do not make one to add a screen.
+In a project that exists, its explicit constraints win. Inside them, new code follows these conventions. Code that is already there is not moved to add a screen: propose that change, and report each convention a constraint kept you from applying.

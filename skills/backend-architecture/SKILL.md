@@ -14,7 +14,7 @@ description: Where code belongs in a backend and what may depend on what, in any
 - Everything that knows the database lives in one infra library: schema, migrations and queries. A query is a function that takes the database client as its first argument. The library exports the types of its rows, and a module imports those types. The app's entry point opens the client and passes it in, or the pool or factory where the driver's connections cannot be shared. Use the driver's own, not a wrapper around it.
 - A schema change is a migration: a committed file, applied once by the stack's migration tool as its own step of a release, and never when the app starts. Do not write a runner. Read a generated migration before committing it, and name it for the change, not for the table. A column stores a fact, never something a query can derive.
 - Prefer the library's or the platform's own primitive to a wrapper, and write no abstraction over a provider for an implementation that does not exist. A constraint, a transaction or a policy in the database is the truth. A sentence in a document does not replace it.
-- One composition root, inside the app, joins modules to infra. It has one builder per use case, which closes over the database client and returns that use case's dependencies. The builders run once, when the app is built, and each transport receives the finished dependencies of its module. Where the project wires them with a dependency-injection container, the container is used only there.
+- One composition root, inside the app, joins modules to infra. It has one builder per use case, which closes over the database client and returns that use case's dependencies. The builders run once, when the app is built, and each transport receives the finished dependencies of its module through the framework's own mechanism: an argument where code builds the app, the framework's dependency injection where it has one, or an import of the composition root where the framework loads the route file itself. Where the project wires them with a dependency-injection container, the container is used only there.
 - Configuration enters through the composition root, validated when the app starts, so a missing or malformed value stops it there. A library receives it as an argument and never reads the environment.
 - Transport is thin: validate, call the use case, map each outcome to the protocol. Its schema checks shape. A business rule is decided in the use case. Framework imports stay in the app. The transport of a module receives that module's dependencies and nothing else.
 - The API contract is one type or schema that the server exports. A client imports only that.
@@ -25,11 +25,11 @@ description: Where code belongs in a backend and what may depend on what, in any
 - When code seems shared, test in this order. It changes with one request: it stays in that use case, even if a near-copy exists. It is a technical mechanism: infra. It is a stable domain concept that several modules use: a named domain library, with the reason written down. It has no I/O, and the import rules list it by name, apart from the business modules. It is meant to be public: a published package.
 - Where a schema validates a concept, the schema is the source and the type is inferred from it. Where consumers need the list at run time, the list is the source and the type is derived from it. A list written a second time in the same package is duplication.
 - A repeated literal gets one named source only when two files produce or compare it and nothing types them together. A union declared once is already the single source, and a literal used once stays inline. A key that two processes must spell identically is always shared.
-- Import rules, in the tool the stack has for them, enforce every prohibition in the table below. Where no such tool is set up, review holds the table, and the report says that no check does. A boundary about intent is written in the nearest `AGENTS.md` and held by review, never approximated by a rule.
+- Import rules enforce every prohibition in the table below that a tool the project has can express. A new project sets them up in the simplest tool that can. A project that exists gets a new tool only when the user agrees. Where no check holds a prohibition, review does, and the report says so. A boundary about intent is written in the nearest `AGENTS.md` and held by review, never approximated by a rule.
 
 ## Where code lives
 
-The paths are those of the TypeScript reference, in a repository with several packages. In another language, keep the shape and use that language's own file names. In a single app, keep the shape in folders of that app: each module, the database code and the composition root is a folder with one entry point.
+The paths are those of the TypeScript reference, in a repository with several packages. In another language, keep the shape and use that language's own file names. In a single app, the same folders sit inside its source root, each with one entry point and none of them a package: `src/<module>/`, `src/infra/` and `src/composition/`.
 
 | Path | Holds |
 | --- | --- |
@@ -72,7 +72,7 @@ Work from the inside out.
 
 | From | May import |
 | --- | --- |
-| Transport | A module's entry point. Never infra, never a file inside a module. |
+| Transport | A module's entry point, and the composition root where the framework gives it no other way to receive its dependencies. Never infra, never a file inside a module. |
 | Composition root | Every module's entry point, and infra |
 | A use case | Its module's root files, infra and domain libraries. From the database library only types: a query arrives as a dependency. From a sibling use case only a type, never its behaviour. |
 | A module | Never another module, not even its entry point or a type, and no app. What it needs from another module arrives as a dependency, wired from that module's entry point. |
@@ -92,6 +92,6 @@ Use official skills and version-matched documentation for how a framework or a l
 - [Drizzle and Postgres](references/drizzle.md): persistence.
 - [InversifyJS](references/inversify.md): the container.
 
-In another stack, apply the conventions and let the framework decide the mechanics.
+In another stack, every convention above still holds, and the framework decides the mechanics.
 
-In a project that already has another structure, keep it. Apply the conventions that fit inside it, and say which ones did not apply. Propose a change of structure. Do not make one to add a behaviour.
+In a project that exists, its explicit constraints win. Inside them, new code follows these conventions. Code that is already there is not moved to add a behaviour: propose that change, and report each convention a constraint kept you from applying.

@@ -18,7 +18,7 @@ Ask only what is missing:
 - The stack of each part. The choice is the user's, and no convention makes it.
 - Will the repository be public? The licence is a legal choice: ask, never pick.
 
-A proof of concept, an MVP and a product start the same way: the boundaries do not change with size. What changes is how much exists on the first day. Build what the first behaviour needs, and add a capability such as sign-in, CI, containers, translation or a documentation tree when the request or the project needs it.
+A proof of concept, an MVP and a product start the same way: the structure and the conventions do not change with size or with the stack. What changes is how much exists on the first day. Build what the first behaviour needs, and add a capability such as sign-in, CI, containers, translation or a documentation tree when the request or the project needs it.
 
 **Finished when** the user has confirmed the answers and the folder. When nobody can answer, take the request as the shape, decide the rest by the conventions, and list each decision in the final report.
 
@@ -26,7 +26,7 @@ A proof of concept, an MVP and a product start the same way: the boundaries do n
 
 Create each part with its framework's own generator, in its current version, and each shared configuration with the tool's own `init` command where it has one. Where a skill ships a configuration as an asset, copy the asset. A part with no generator that fits is written from the conventions. Read the generator's options before running it, and prefer its minimal output to a demo.
 
-When the project has more than one part, or will have, make it one repository with the apps and libraries apart. The **monorepo** skill has the layout.
+When the project has more than one part, make it one repository with the apps and libraries apart. The **monorepo** skill has the layout. A single app stays a single app, with the same folders inside its source root.
 
 **Finished when** each part starts with its own command, untouched.
 
@@ -42,12 +42,12 @@ Move and wire what was generated. Do not rewrite it.
 | Where backend code belongs | The **backend-architecture** skill | It has a backend |
 | Where frontend code belongs | The **frontend-architecture** skill | It has a frontend |
 | A component or a screen state | The **ui-before-you-build** skill | It has screens |
-| Apps, libraries and which way dependencies point | The **monorepo** skill | It has more than one part, or will have |
+| Apps, libraries and which way dependencies point | The **monorepo** skill | It has more than one part |
 | The files of a public repository | The **open-source-repository** skill | It will be public |
 
 A reference file applies once its technology is the one chosen. It is never a reason to choose it.
 
-Add a check with the rule it protects, and break the code once to watch it fail.
+Keep the checks the generator wrote. Add a check with the rule it protects, in the simplest tool that can hold it: a rule in a tool already installed comes before a new tool. Break the code once to watch it fail.
 
 **Finished when** every check passes from the root, and a clean checkout starts from the README alone.
 
