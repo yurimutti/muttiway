@@ -1,17 +1,28 @@
 ---
 name: open-source-repository
-description: How to prepare and run a public repository, covering community files, contribution path, security and history. Use when a project starts public or a private project becomes public.
+description: What a public repository needs and what to check before making one public, covering community files, the licence decision, secrets in the history and the contribution path, on any host. Its reference covers the GitHub settings. Use when a project starts public or a private project becomes public.
 ---
 
-# Open source
+# Open-source repository
+
+## Conventions
+
+- The licence is a legal choice. Ask the user. Never pick one.
+- A code of conduct needs a person who answers reports. Ask the user who that is.
+- Publishing is the user's decision. Prepare it, show what you found, and stop.
+- One change per pull request, with evidence proportional to it: a screenshot for interface, a request and its response for an API, proof that a migration applies for the database, before and after for a fix, and `N/A` where nothing is visible. Large work starts as an issue.
+- A contribution comes under the project's own licence, inbound the same as outbound. Commits are signed off with `git commit -s`, which asserts the Developer Certificate of Origin. `CONTRIBUTING.md` says both.
+- Code from a fork never runs with the repository's secrets.
 
 ## Files
 
-| File | Source |
+| File | Says |
 | --- | --- |
-| `CONTRIBUTING.md`, `SECURITY.md`, issue templates | The `create-project` skill: `--open-source` for a new project, or its `assets/open-source` for an existing one |
-| `LICENSE` | **Ask the user.** It is a legal choice. |
-| `CODE_OF_CONDUCT.md` | Ask the user, because someone must answer reports |
+| `LICENSE` | The terms, in the official text |
+| `CONTRIBUTING.md` | How to set up, what a pull request must contain, and where to start |
+| `SECURITY.md` | How to report a vulnerability in private |
+| `CODE_OF_CONDUCT.md` | The expected behaviour and who receives reports |
+| Issue and discussion templates | What a useful report contains |
 
 ## Before making a repository public
 
@@ -20,12 +31,8 @@ description: How to prepare and run a public repository, covering community file
 3. Check that every dependency and asset allows this use.
 4. Start the project from a clean checkout, using only the README.
 5. Turn on private vulnerability reporting, because `SECURITY.md` points to it.
-6. Protect `main`: pull requests only, with the CI jobs required.
+6. Protect the main branch: pull requests only, with the CI jobs required.
 
-Publishing is the user's decision. Prepare it, show what you found, and stop.
+## References
 
-## Contribution path
-
-- One change per pull request, with evidence.
-- Large work starts as an issue.
-- Pull requests from forks run without secrets. Do not use `pull_request_target` to run their code.
+- [GitHub](references/github.md): the settings and workflows.

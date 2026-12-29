@@ -1,8 +1,18 @@
 # muttiway
 
-Skills and a project template that teach any LLM to build web projects my way.
+An opinionated engineering toolkit for AI coding agents.
 
-The skills follow the [Agent Skills](https://agentskills.io) format. A project created here does not depend on this repository.
+It is a set of skills that carry one way of building software: where code belongs, what may depend on what, which check proves it, how it is documented and how a change is reviewed. An agent applies them to a new project or to one that already exists.
+
+The skills follow the [Agent Skills](https://agentskills.io) format, with no extension of any tool. A tool loads a skill by its description, and each skill works when installed alone.
+
+## What a skill says, and what it leaves out
+
+A library teaches how to use its API. These skills say where, when and under which conventions to use it.
+
+- For how a framework or a library works, the source is its official skill and its version-matched documentation. Each skill names them and restates nothing.
+- `SKILL.md` holds the conventions, which do not depend on a technology. `references/` says where each one lives in a supported technology. `assets/` holds a check a project can copy. Each asset ends in `.template`, so installing the skills inside a project does not disturb that project's lint, type check or tests.
+- In a stack with no reference, apply the conventions and let the framework decide the mechanics.
 
 ## Install
 
@@ -30,9 +40,9 @@ npx skills add yurimutti/muttiway --skill '*' -g
 
 Then open a new session and ask for what you want:
 
-> Create a project for support tickets, with an API and a Vite frontend.
+> Add password reset to this API.
 
-In Claude Code you can also call a skill by name, such as `/muttiway:create-project`. Without installing, tell the LLM to read `AGENTS.md` in this folder.
+Without installing, tell the agent to read `AGENTS.md` in this folder.
 
 ### Update
 
@@ -44,39 +54,37 @@ In Claude Code you can also call a skill by name, such as `/muttiway:create-proj
 
 ## Skills
 
-| Kind | Skills | Answer |
+| Kind | Skill | Answers |
 | --- | --- | --- |
-| **Do** | `create-project`, `add-feature`, `grow-project` | Which steps, in which order, and when is it finished? |
-| **Decide** | `backend-architecture`, `frontend-architecture`, `code-quality`, `project-docs`, `open-source-repository` | How should this part look? |
-| **Why** | `engineering-principles` | What holds in any stack? |
+| Principles | `engineering-principles` | What holds in any stack, and how to build on official guidance? |
+| Architecture | `monorepo` | What is an app, what is a library, and which way do dependencies point? |
+| | `backend-architecture` | Where does backend code belong? References: TypeScript, Fastify and tRPC, Drizzle and Postgres, InversifyJS. |
+| | `frontend-architecture` | Where does frontend code belong? References: React, TanStack Start. |
+| | `code-quality` | Which check answers which question, and the rules for comments, tests, commits, hooks and CI. Reference: a TypeScript monorepo. Assets: import rules, comment rule, commit rule. |
+| | `project-docs` | Where is each kind of knowledge written: Diátaxis docs, README, `AGENTS.md`, project skills. |
+| | `open-source-repository` | What does a public repository need? Reference: GitHub. |
+| Procedures | `create-project` | How to start a project with the framework's official generator and the conventions. |
+| | `add-feature` | How to add a behaviour as a vertical slice. |
+| | `ui-before-you-build` | Who owns a piece of interface, and which component already exists? |
+| Reviews | `architecture-review` | Where does a behaviour or a data conversion belong, and does a boundary earn its place? |
+| | `code-review` | Does a change keep the conventions? Read-only, with findings by severity. |
+| | `security-review` | Do origins, secrets, user isolation and outbound requests hold? |
 
-## Create a project by hand
+Ten skills stand alone: each one states its conventions in full and needs nothing else installed. Three are composed procedures: `create-project`, `add-feature` and `code-review` coordinate the others and name each one they rely on. A composed procedure still works alone, from the summary it carries, and does more with the skills it names installed.
 
-```sh
-node skills/create-project/scripts/create.ts ../my-project --web vite
-```
+## Not here
 
-| `--web` | Frontend |
-| --- | --- |
-| `vite` | React single-page app |
-| `next` | Next.js |
-| `both` | Both, sharing one API |
-| `none` | API only |
+Project generation. The skills use each framework's official generator. A generator and starters of our own are paused, and what exists is in the `scaffolding` branch.
 
-Add `--open-source` for the community files. The script needs Node 24, pnpm and git.
-
-A project gets Fastify, tRPC, Zod and Inversify in vertical slices, Postgres with Drizzle, checked import boundaries, tests, CI and Diátaxis docs. Frontends share one shadcn/ui package. Lint rejects comments. `docs/reference/library-skills.md` lists the official skill or documentation of every library. It has no sign-in or deployment.
+Sign-in, billing, background jobs and file storage have no skill. A project adds each one when it needs it, from the library's official guidance, in the place the architecture skills give it.
 
 ## Change it
 
-| Folder | Holds |
-| --- | --- |
-| `skills/<name>/` | One responsibility. It works when installed alone, apart from the skills it names. |
-| `skills/create-project/assets/` | The project template and the open-source files |
-| `scripts/` | Checks for this repository |
-| `plugin.json`, `.claude-plugin/` | What tools need to load this folder as a plugin |
+```sh
+node --test
+```
 
-Run `node scripts/test.ts` after any change. It checks the skills, creates all four kinds of project and runs every check in each, in about a minute and a half.
+It needs Node 24. `tests/skills.test.ts` needs nothing installed. It checks the front matter, that a skill links only inside its own folder, that every file a skill ships is reachable from its `SKILL.md`, and that no skill depends on this repository. `tests/import-rules.test.ts` runs the import rules a project copies against a small tree, through `npx`: every import the conventions allow passes, and each forbidden one is reported under its own rule.
 
 Add a rule only after the same problem has happened twice.
 

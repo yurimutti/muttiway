@@ -1,17 +1,27 @@
-# Instructions for any LLM
+# Instructions for any agent
 
-If your tool did not load these skills by itself, pick one by what the user wants and read its `SKILL.md`. When a skill names another one, read that one too.
+The skills in `skills/` work when installed, each one alone. They do not need this file. Use it when your tool did not load them: pick one by what the user wants and read its `SKILL.md`. Read a file in its `references/` only for the technology in use.
 
 | The user wants | Skill |
 | --- | --- |
 | A project that does not exist yet | [create-project](skills/create-project/SKILL.md) |
 | A new behaviour | [add-feature](skills/add-feature/SKILL.md) |
-| A new capability, app or provider | [grow-project](skills/grow-project/SKILL.md) |
-| To know the reasoning behind all of it | [engineering-principles](skills/engineering-principles/SKILL.md) |
+| The reasoning behind the conventions | [engineering-principles](skills/engineering-principles/SKILL.md) |
+| Apps, libraries, packages or the task graph | [monorepo](skills/monorepo/SKILL.md) |
 | Backend structure | [backend-architecture](skills/backend-architecture/SKILL.md) |
 | Frontend structure | [frontend-architecture](skills/frontend-architecture/SKILL.md) |
-| Types, lint, boundaries, tests or CI | [code-quality](skills/code-quality/SKILL.md) |
-| Documentation | [project-docs](skills/project-docs/SKILL.md) |
+| A component or a screen state | [ui-before-you-build](skills/ui-before-you-build/SKILL.md) |
+| Types, lint, boundaries, tests, hooks or CI | [code-quality](skills/code-quality/SKILL.md) |
+| Documentation or agent guidance | [project-docs](skills/project-docs/SKILL.md) |
 | A public repository | [open-source-repository](skills/open-source-repository/SKILL.md) |
+| To place or move a behaviour | [architecture-review](skills/architecture-review/SKILL.md) |
+| A review of a change | [code-review](skills/code-review/SKILL.md) |
+| A review of security boundaries | [security-review](skills/security-review/SKILL.md) |
 
-To change this repository, read [README.md](README.md) and run `node scripts/test.ts`.
+## Changing this repository
+
+- A skill has one responsibility and works alone. A composed procedure (`create-project`, `add-feature`, `code-review`) coordinates other skills: it names each one in bold, and carries enough of its own to be useful without them. No other skill depends on another.
+- A skill states conventions: where code belongs, what may depend on what, and which check proves it. It does not restate what a library's official skill or documentation teaches. It names the source.
+- `SKILL.md` holds what does not depend on a technology. `references/` says where each convention lives in one technology. `assets/` holds a file a project copies, named with a `.template` suffix so that no tool reads it as source where the skill is installed. Add a folder only when a skill needs it.
+- Only `name` and `description` go in the front matter, and the description says when to use the skill.
+- Run `node --test` after a change. It needs Node 24, and `npx` for the import rules test. A change to the import rules asset comes with a case in `tests/import-rules.test.ts`.

@@ -1,104 +1,97 @@
 ---
 name: backend-architecture
-description: How to structure a TypeScript backend with Fastify, tRPC and Zod in vertical slices, with explicit dependency injection through Inversify and pnpm workspaces. Use when adding or reviewing modules, use cases, procedures, database access or errors.
+description: Where code belongs in a backend and what may depend on what, in any framework, covering business modules, use cases as plain functions that receive their dependencies, named outcomes, persistence in one library with queries passed in as functions, one composition root and a thin transport. It does not teach a framework or a library. Its references say where each convention lives with TypeScript, Fastify, tRPC, Drizzle and InversifyJS. Use when adding or reviewing a module, a use case, an endpoint, a query, a migration or an API error.
 ---
 
-# Backend
+# Backend architecture
 
-## Anatomy of a slice
+## Conventions
 
-One folder, one behaviour. A slice is a function that receives its dependencies and returns the use case. This is `libs/modules/orders/place-order/place-order.ts`:
+- Business code lives in modules, one per vocabulary. Each use case has its own folder, named with a verb and a noun, with a file of the same name. The folder holds whatever that behaviour needs: one file for a simple read, several for a complex process. There is no mandatory template inside it, and a richer pattern is earned by observed complexity. There are no `controllers`, `services`, `repositories`, `use-cases`, `core`, `common`, `shared` or `utils` folders: a folder is named for what the code does.
+- A use case is a plain function, `useCase(deps, input)`. It declares the functions it needs as narrow types of its own, gathered in one `deps` object. It never receives the framework or a container, and it never imports a query: each query reaches it as a declared dependency. When several writes must happen together, it declares a transaction dependency and passes the transaction it receives to the queries that take one.
+- Repeating a dependency's type in each use case that needs it is expected. Repeating its implementation is not.
+- A use case returns a named outcome when the caller must tell results apart, refusals included. A read with one answer returns the value. Bugs and outages throw, and the client sees only a generic error.
+- Everything that knows the database lives in one infra library: schema, migrations and queries. A query is a function that takes the database client as its first argument. The library exports the types of its rows, and a module imports those types. The app's entry point opens the client and passes it in, or the pool or factory where the driver's connections cannot be shared. Use the driver's own, not a wrapper around it.
+- A schema change is a migration: a committed file, applied once by the stack's migration tool as its own step of a release, and never when the app starts. Do not write a runner. Read a generated migration before committing it, and name it for the change, not for the table. A column stores a fact, never something a query can derive.
+- Prefer the library's or the platform's own primitive to a wrapper, and write no abstraction over a provider for an implementation that does not exist. A constraint, a transaction or a policy in the database is the truth. A sentence in a document does not replace it.
+- One composition root, inside the app, joins modules to infra. It has one builder per use case, which closes over the database client and returns that use case's dependencies. The builders run once, when the app is built, and each transport receives the finished dependencies of its module. Where the stack wires them with a dependency-injection container, as the TypeScript reference does, the container is used only there.
+- Configuration enters through the composition root, validated. A library receives it as an argument and never reads the environment.
+- Transport is thin: validate, call the use case, map each outcome to the protocol. Its schema checks shape. A business rule is decided in the use case. Framework imports stay in the app. The transport of a module receives that module's dependencies and nothing else.
+- The API contract is one type or schema that the server exports. A client imports only that.
+- Validate at every untrusted edge: request input, environment variables, and what a provider returns. Inside, trust the types. Do not validate a value whose type already comes from the declaration that produced it, such as a row the database constrains or a response the API contract types. Validation added for symmetry is a finding. A type written on a column or on a query is a claim, not a check.
+- A value changes shape in one named place, owned by the module that owns the concept.
+- Data that belongs to a user is read and written scoped to that user. Identity comes from the session, never from a value the client sends. Another user's id answers exactly like an unknown one.
+- A module's entry point is its only public surface, and it is not a convenience barrel: an export exists because the transport calls it or the composition root needs it. A use case never imports another use case's behaviour. From one of its own module it may import a type, such as an outcome. A module never imports another module: one declares a function type, and composition passes the other's function.
+- When code seems shared, test in this order. It changes with one request: it stays in that use case, even if a near-copy exists. It is a technical mechanism: infra. It is a stable domain concept that several modules use: a named domain library, with the reason written down. It has no I/O, and the import rules list it by name, apart from the business modules. It is meant to be public: a published package.
+- Where a schema validates a concept, the schema is the source and the type is inferred from it. Where consumers need the list at run time, the list is the source and the type is derived from it. A list written a second time in the same package is duplication.
+- A repeated literal gets one named source only when two files produce or compare it and nothing types them together. A union declared once is already the single source, and a literal used once stays inline. A key that two processes must spell identically is always shared.
+- Import rules, in the tool the stack has for them, enforce every prohibition in the table below. Where no such tool is set up, review holds the table. A boundary about intent is written in the nearest `AGENTS.md` and held by review, never approximated by a rule.
 
-```ts
-type ChargePayment = (charge: {
-  customerEmail: string;
-  amountCents: number;
-}) => Promise<{ status: "charged" | "declined" }>;
+## Where code lives
 
-export type PlaceOrderOutcome =
-  | { status: "placed"; orderId: string }
-  | { status: "payment-declined" };
+The paths are those of the TypeScript reference. In another language, keep the shape and use that language's own file names.
 
-export function createPlaceOrder(deps: { db: Database; chargePayment: ChargePayment }) {
-  return async (input: { customerEmail: string; totalCents: number }): Promise<PlaceOrderOutcome> => {
-    const payment = await deps.chargePayment({
-      customerEmail: input.customerEmail,
-      amountCents: input.totalCents,
-    });
-    if (payment.status === "declined") return { status: "payment-declined" };
+| Path | Holds |
+| --- | --- |
+| `libs/<module>/` | One business module, with a folder per use case and its tests inside |
+| `libs/<module>/index.ts` | The module's entry point: use cases and their types |
+| `libs/infra/db/` | Schema, migrations and every query |
+| `libs/infra/<name>/` | Another technical library, such as a logger or a provider's client |
+| `apps/server/src/composition/` | The composition root, one file per module |
+| `apps/server/src/routes/` | Transport, one file per group of routes. Each receives the dependencies of one module. |
+| `apps/server/src/server.ts` | Builds the app: calls each builder once, mounts the transport and exports the API contract |
+| `apps/server/src/main.ts` | Reads the configuration, opens the database client and starts the app |
+| `apps/server/tests/` | Tests through the real app |
 
-    const [order] = await deps.db.insert(orders).values(input).returning({ id: orders.id });
-    if (!order) throw new Error("insert returned no order");
-    return { status: "placed", orderId: order.id };
-  };
-}
-```
+## Adding a use case
 
-**Injection** happens in `apps/api/src/composition.ts`, the only file that knows Inversify. Each binding lists what it needs:
+Work from the inside out.
 
-```ts
-const TOKENS = {
-  db: token<Database>("db"),
-  chargePayment: token<ChargePayment>("chargePayment"),
-  placeOrder: token<ReturnType<typeof createPlaceOrder>>("placeOrder"),
-};
-
-container
-  .bind(TOKENS.placeOrder)
-  .toResolvedValue(
-    (db: Database, charge: ChargePayment) => createPlaceOrder({ db, chargePayment: charge }),
-    [TOKENS.db, TOKENS.chargePayment],
-  );
-```
-
-Use no decorators: Node cannot run them without a build. Resolve every use case in `buildUseCases`, so a missing binding stops the start and not a request.
-
-**The procedure** validates, calls and maps. Nothing else:
-
-```ts
-place: publicProcedure
-  .input(z.object({ customerEmail: z.email(), totalCents: z.int().positive() }))
-  .mutation(async ({ ctx, input }) => {
-    const outcome = await ctx.useCases.placeOrder(input);
-    if (outcome.status === "payment-declined") {
-      throw new TRPCError({ code: "PAYMENT_REQUIRED", message: "payment declined" });
-    }
-    return { orderId: outcome.orderId };
-  }),
-```
+1. Persistence: change the schema, create the migration and read it, add the query, and test the query against the real schema, in the database library's own tests.
+2. The use case. One with decisions of its own may be tested directly, with plain functions as its dependencies.
+3. Export it from the module's entry point.
+4. Wire it in the composition root.
+5. Expose it in the transport, and test it through the real app: the success and each refusal. Every use case has this test.
+6. Run every check the project has.
 
 ## Decisions
 
 | Question | Answer |
 | --- | --- |
-| Does the slice receive `db` or a query function? | `db`. It owns its queries. |
-| When does it declare a function type? | When the work belongs to another module or an external provider. |
-| Two slices need the same rule? | A pure function in a file at the module's root. |
-| Two slices look alike? | Leave them. Extract only what must change together. |
-| Two modules need each other? | Neither imports the other. Composition passes the function. |
-| Two writes must succeed together? | One `db.transaction` inside the slice. Keep calls to providers outside it. |
-| Where does Zod go? | At every untrusted edge: procedure input, environment, provider responses. |
-| Which failures are outcomes? | The ones a caller can act on. Bugs and outages throw, and the client sees only `internal error`. |
+| A rule two use cases share? | A pure function at the module's root, with its own test |
+| Two use cases look alike? | Leave them |
+| Which failures are outcomes? | The ones a caller can act on |
+| A check before a write? | Prefer one statement that does both, so two requests cannot race |
+| The transport needs a value list the database owns? | It keeps its own copy, since transport does not import infra, and a test compares the two. Any other copy is duplication to remove. |
+| A response states a conversion, such as a date to text? | The schema performs it and the handler calls it, so reading and writing cannot disagree |
+| The transport needs something a module does not export? | The module's entry point grows an explicit export, or the behaviour belongs elsewhere. Never a deeper import. |
+| A SQL condition repeats a rule the code owns? | It says which rule it expresses, and a test through the transport holds it to that rule |
+| An external provider? | An infra library of its own. The use case declares a function type, and the provider's responses are validated at that edge. |
 
 ## Who may import what
 
 | From | May import |
 | --- | --- |
-| Transport | Use cases from the context, never a module or the database |
-| `composition.ts` | Every module's `index.ts`, and `libs/infra` |
-| Slice | Its module's root files, and `libs/infra` |
-| `libs/infra` | No business module |
-| Frontend | The `AppRouter` type, and nothing else from the API |
+| Transport | A module's entry point. Never infra, never a file inside a module. |
+| Composition root | Every module's entry point, and infra |
+| A use case | Its module's root files, infra and domain libraries. From the database library only types: a query arrives as a dependency. From a sibling use case only a type, never its behaviour. |
+| A module | Never another module, not even its entry point or a type, and no app. What it needs from another module arrives as a dependency, wired from that module's entry point. |
+| Infra | No business module |
+| A domain library | No business module and no infra |
+| Framework and container packages | Only inside the app, and the container only in the composition root |
+| A frontend | From the server, only the type of the API contract. Never the database library, not even for a type. |
 
 ## Library guidance
 
-For how a library works, read its own skill or documentation. `docs/reference/library-skills.md` in the project says where each one is. tRPC's skills come inside its packages, in `node_modules/@trpc/server/skills/`.
+Use official skills and version-matched documentation for how a framework or a library works. Apply these conventions when deciding where code belongs and how the parts interact.
 
-This skill decides where code goes. The library's skill decides how to call it.
+## References
 
-## Avoid
+- [TypeScript](references/typescript.md): the shape of a use case and of a module.
+- [Fastify and tRPC](references/fastify-trpc.md): transport and the API contract.
+- [Drizzle and Postgres](references/drizzle.md): persistence.
+- [InversifyJS](references/inversify.md): the container.
 
-- `controllers`, `services`, `repositories` and `utils` folders.
-- An interface with one implementation.
-- Passing the container around, or calling `container.get` outside `composition.ts`.
-- Returning database rows without deciding what the client should see.
+In another stack, apply the conventions and let the framework decide the mechanics.
+
+In a project that already has another structure, keep it. Apply the conventions that fit inside it, and say which ones did not apply. Propose a change of structure. Do not make one to add a behaviour.
