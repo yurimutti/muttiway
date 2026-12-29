@@ -49,14 +49,16 @@ A single app keeps the same folders inside its source root. None of them is a pa
 src/
   <routing>/     only the files the framework requires there
   libs/          facades
+  ui/            shared presentational components
   <domain>/      the domain's screens and its slices
-    index.ts     contracts and use cases, for the composition root
-    screens.ts   screens, for the routing folder
-  infra/         backend technical code, such as the database
-  composition/   the composition root, when the app has backend dependencies
+    index.ts     the domain's only public entry
+  infra/         technical code the app owns, such as the database, when it has some
+  composition/   what connects the parts, when it needs a folder
 ```
 
-A business module and the frontend domain of the same vocabulary are then one folder, such as `src/notes/`. It has two entry files, each with its own consumer. `index.ts` exports contracts and use cases, and the composition root imports it. `screens.ts` exports the screens, and the routing folder imports it. It exports what else a route needs to show a screen, such as a loader, only when it does. The composition root never imports `screens.ts`, so no cycle closes through the interface. An entry file with no consumer is not created: a domain with no backend side has no `index.ts`. Another language keeps the two roles under its own file names. Inside it the slices stay, and server and browser code stay apart as the framework requires. An app that is only a frontend has no composition root and no `infra/`: do not create them. What several of its domains share is a folder named for what it does, as the frontend conventions say.
+A business module and the frontend domain of the same vocabulary are then one folder, such as `src/notes/`. `index.ts` is its only public entry. It exports the screens, and what else a route needs to show one, such as a loader, only when it does. The routing folder consumes it, and so may the interface of another domain, as the frontend conventions say. The composition root imports no domain there. It builds each use case's dependencies from infra, and the adapter beside the use case takes them, so the dependencies point one way: from the routing folder to a domain, from a domain to the composition root, and from there to infra. The composition root then never reaches a piece of interface, and no cycle closes. A domain has no second entry file, whatever the framework. Another language keeps the role under its own file name. Inside the domain the slices stay, and server and browser code stay apart as the framework requires. What several of its domains share is a folder named for what it does, as the frontend conventions say.
+
+Composition is a responsibility every app has, and a folder only where it is needed. That folder is `composition/`, in a frontend as in a backend. A backend connects its use cases to infra there. A frontend connects its providers, its router and its clients in the file where the app starts, with the framework's own mechanisms, and moves them to `composition/` only when that file stops being simple. `infra/` exists when the app has infrastructure of its own to hold, with a backend or without one. Neither folder is created ahead of the need, and a frontend gets no structure for injecting dependencies.
 
 Inside a domain, a file is named for its context and for what it is responsible for, so the name says what the file holds: `create-note-form`, `edit-note-screen`, `note-list-error`. The first part names the context and the last part the responsibility. No name, suffix or file is required of a slice beyond what these conventions state: a state such as loading, empty or error becomes a file of its own only when that makes the code clearer. A bare name the framework defines, such as its error or loading file, is used only where the framework reads it, spelled as the framework spells it.
 
@@ -93,6 +95,6 @@ Use the tools it already has. A new rule goes into a tool that is installed and 
 
 **The framework decides the mechanics. The principle decides the grouping.** Use the framework's own routing, rendering, injection and configuration, as its official guidance says, and group by module and request. Do not rebuild another framework inside it.
 
-The framework is the door into a domain, never the owner of its implementation. Its routing folder holds only the files it requires there, and each one renders or calls what a domain exports: it holds no rule and no content of a domain. Everything about a behaviour sits in its slice: the business logic, the adapter the framework needs to call it, and the interface. Only the business logic must stay free of the framework: the goal is an architecture and a business logic that can move, not a framework hidden behind abstractions. Changing the framework then rewrites the routing files and the adapters, and leaves the domain where it is.
+The framework is the door into a domain, never the owner of its implementation. Its routing folder holds only the files it requires there. Each one renders or calls what a domain exports, or holds what belongs to the app as a whole, such as its layout or a generic error: it holds no rule and no content of a domain. Everything about a behaviour sits in its slice: the business logic, the adapter the framework needs to call it, and the interface. Only the business logic must stay free of the framework: the goal is an architecture and a business logic that can move, not a framework hidden behind abstractions. Changing the framework then rewrites the routing files and the adapters, and leaves the domain where it is.
 
-Beyond those entry files, a module splits an entry between the server and the browser only where the framework requires it, and in the way the framework's own guidance says.
+A domain keeps its one entry in every framework. Server and browser code are kept apart with the framework's own mechanism, as its guidance says, never with a second entry file.

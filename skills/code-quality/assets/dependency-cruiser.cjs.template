@@ -22,7 +22,7 @@ const businessModules = readdirSync(path.join(__dirname, "libs"), { withFileType
 
 const productionSource = `^(?:apps/(?:server|web)/src|libs/(?:${businessModules}|${domainLibraries}|infra|ui/src))/`;
 
-// The folders of apps/web/src that other folders may reach only through an entry file. Add each new one here.
+// The folders of apps/web/src that other folders may reach only through index.ts. Add each new one here.
 const webIndexOnlyVerticals = "api|query|tasks";
 
 function externalPackage(name) {
@@ -227,7 +227,7 @@ module.exports = {
     {
       name: "web-vertical-index-only",
       comment:
-        "A file outside a vertical may only reach it through its entry file: screens.ts for the screens a route shows, index.ts for an infrastructure folder — the same idea as a route reaching a business module only through its index.ts.",
+        "A file outside a vertical may only reach it through its index.ts — the same idea as a route reaching a business module only through its index.ts.",
       severity: "error",
       from: {
         path: "^apps/web/src/",
@@ -235,13 +235,13 @@ module.exports = {
       },
       to: {
         path: `^apps/web/src/(?:${webIndexOnlyVerticals})/[^/]`,
-        pathNot: `^apps/web/src/(?:${webIndexOnlyVerticals})/(?:index|screens)[.]ts$`,
+        pathNot: `^apps/web/src/(?:${webIndexOnlyVerticals})/index[.]ts$`,
       },
     },
     {
       name: "web-vertical-no-cross-deep-imports",
       comment:
-        "Same rule as web-vertical-index-only, for one of these verticals reaching a sibling's internals directly instead of through its entry file.",
+        "Same rule as web-vertical-index-only, for one of these verticals reaching a sibling's internals directly instead of through its index.ts.",
       severity: "error",
       from: {
         path: `^apps/web/src/(${webIndexOnlyVerticals})/`,
@@ -251,7 +251,7 @@ module.exports = {
         path: `^apps/web/src/(?:${webIndexOnlyVerticals})/[^/]`,
         pathNot: [
           `^apps/web/src/$1/`,
-          `^apps/web/src/(?:${webIndexOnlyVerticals})/(?:index|screens)[.]ts$`,
+          `^apps/web/src/(?:${webIndexOnlyVerticals})/index[.]ts$`,
         ],
       },
     },

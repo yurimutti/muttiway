@@ -49,8 +49,6 @@ const allowed: Record<string, string> = {
   "apps/web/src/tasks/use-tasks.ts": `import { useState } from "react";\nimport { api } from "../api/index.ts";\nexport function useTasks() { return [useState, api]; }\n`,
   "apps/web/src/tasks/index.ts": `export { useTasks } from "./use-tasks.ts";\nexport type { Row } from "./model.ts";\n`,
   "apps/web/src/routes/index.ts": `import { useTasks } from "../tasks/index.ts";\nexport const route = useTasks;\n`,
-  "apps/web/src/tasks/screens.ts": `export { useTasks as TasksScreen } from "./use-tasks.ts";\n`,
-  "apps/web/src/routes/tasks.ts": `import { TasksScreen } from "../tasks/screens.ts";\nexport const route = TasksScreen;\n`,
 };
 
 // One file per forbidden import, with the only rule that must report it.
