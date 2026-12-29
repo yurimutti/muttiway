@@ -34,9 +34,9 @@ Then open a new session and ask for what you want:
 
 The tool loads the skill whose description fits. To have the whole task coordinated, from the request to checks and review, start with the entry point:
 
-> /muttiway add password reset to this API.
+> /muttiway:mode add password reset to this API.
 
-In Claude Code the plugin prefixes it: `/muttiway:muttiway`. Without installing, tell the agent to read `AGENTS.md` in this folder.
+That is the name in Claude Code. In Codex it is `$muttiway:mode`, and installed with `npx skills` it is `/mode`. Without installing, tell the agent to read `AGENTS.md` in this folder.
 
 ### Update
 
@@ -50,7 +50,7 @@ In Claude Code the plugin prefixes it: `/muttiway:muttiway`. Without installing,
 
 | Kind | Skill | Answers |
 | --- | --- | --- |
-| Workflows: how to carry a task | `muttiway` | The entry point. Which skills does this task need, who does the work and what proves it? |
+| Workflows: how to carry a task | `mode` | The entry point. Which skills does this task need, who does the work and what proves it? |
 | | `create-project` | How to start a project with the framework's official generator and the conventions. |
 | | `add-feature` | How to add a behaviour as a vertical slice, inside the project's own structure. |
 | | `code-review` | Does a change keep the conventions? Read-only, with findings by severity. |

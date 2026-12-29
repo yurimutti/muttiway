@@ -1,5 +1,5 @@
 ---
-name: muttiway
+name: mode
 description: The entry point for a task in any project, new or existing. It frames the goal, reads the stack and the installed versions, picks the workflow and the skills that apply, sizes delegation to the task, and ends with checks, a review and a report that carries evidence. It holds no convention of its own. Use when the user invokes it by name, or wants a task carried from the request to a verified result.
 ---
 
