@@ -48,7 +48,7 @@ A single app keeps the same folders inside its source root. None of them is a pa
 ```text
 src/
   <routing>/     only the files the framework requires there
-  libs/          facades
+  libs/          facades and reusable technical capabilities
   ui/            shared presentational components
   <domain>/      the domain's screens and its slices
     index.ts     the domain's only public entry

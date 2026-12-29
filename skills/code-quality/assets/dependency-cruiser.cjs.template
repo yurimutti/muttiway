@@ -23,7 +23,7 @@ const businessModules = readdirSync(path.join(__dirname, "libs"), { withFileType
 const productionSource = `^(?:apps/(?:server|web)/src|libs/(?:${businessModules}|${domainLibraries}|infra|ui/src))/`;
 
 // The folders of apps/web/src that other folders may reach only through index.ts. Add each new one here.
-const webIndexOnlyVerticals = "api|query|tasks";
+const webIndexOnlyVerticals = "libs/api|libs/query|tasks";
 
 function externalPackage(name) {
   return `(?:^${name}(?:/|$)|(?:^|/)node_modules/${name}(?:/|$))`;
@@ -117,7 +117,7 @@ module.exports = {
       severity: "error",
       from: {
         path: "^apps/([^/]+)/",
-        pathNot: "^apps/web/src/api/index[.]ts$",
+        pathNot: "^apps/web/src/libs/api/index[.]ts$",
       },
       to: {
         path: "^apps/",
@@ -130,7 +130,7 @@ module.exports = {
       comment:
         "The frontend's API client imports one thing from the server: the type of the API contract, exported by server.ts.",
       severity: "error",
-      from: { path: "^apps/web/src/api/index[.]ts$" },
+      from: { path: "^apps/web/src/libs/api/index[.]ts$" },
       to: {
         path: "^apps/(?!web/)",
         pathNot: "^apps/server/src/server[.]ts$",
@@ -214,7 +214,7 @@ module.exports = {
       from: {
         path: "^apps/web/src/[^/]+/[^/]+[.]ts$",
         pathNot: [
-          "^apps/web/src/(?:api|i18n|routes|test)/",
+          "^apps/web/src/(?:libs|i18n|routes|test)/",
           "(?:^|/)use-[^/]+[.]ts$",
           testPath,
         ],
