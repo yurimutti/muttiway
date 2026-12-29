@@ -49,12 +49,14 @@ A single app keeps the same folders inside its source root. None of them is a pa
 src/
   <routing>/     only the files the framework requires there
   libs/          facades
-  <domain>/      the domain's screens, its slices and its entry point
+  <domain>/      the domain's screens and its slices
+    index.ts     contracts and use cases, for the composition root
+    screens.ts   screens, for the routing folder
   infra/         backend technical code, such as the database
   composition/   the composition root, when the app has backend dependencies
 ```
 
-A business module and the frontend domain of the same vocabulary are then one folder, such as `src/notes/`. Inside it the slices stay, and server and browser code stay apart as the framework requires. An app that is only a frontend has no composition root and no `infra/`: do not create them. What several of its domains share is a folder named for what it does, as the frontend conventions say.
+A business module and the frontend domain of the same vocabulary are then one folder, such as `src/notes/`. It has two entry files, each with its own consumer. `index.ts` exports contracts and use cases, and the composition root imports it. `screens.ts` exports the screens, and the routing folder imports it. It exports a loader or an error state too, only when the route needs one to show the screen. The composition root never imports `screens.ts`, so no cycle closes through the interface. An entry file with no consumer is not created: a domain with no backend side has no `index.ts`. Another language keeps the two roles under its own file names. Inside it the slices stay, and server and browser code stay apart as the framework requires. An app that is only a frontend has no composition root and no `infra/`: do not create them. What several of its domains share is a folder named for what it does, as the frontend conventions say.
 
 A backend and a frontend share this architecture without being identical inside. The backend conventions define a use case, and the frontend conventions define a domain.
 
@@ -91,4 +93,4 @@ Use the tools it already has. A new rule goes into a tool that is installed and 
 
 The framework is the door into a domain, never the owner of its implementation. Its routing folder holds only the files it requires there, and each one renders or calls what a domain exports: it holds no rule and no content of a domain. Everything about a behaviour sits in its slice: the business logic, the adapter the framework needs to call it, and the interface. Only the business logic must stay free of the framework: the goal is an architecture and a business logic that can move, not a framework hidden behind abstractions. Changing the framework then rewrites the routing files and the adapters, and leaves the domain where it is.
 
-A module keeps one entry point. It splits that entry point between the server and the browser only where the framework requires it, and in the way the framework's own guidance says.
+Beyond those entry files, a module splits an entry between the server and the browser only where the framework requires it, and in the way the framework's own guidance says.
