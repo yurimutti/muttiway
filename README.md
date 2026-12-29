@@ -2,17 +2,7 @@
 
 An opinionated engineering toolkit for AI coding agents.
 
-It is a set of skills that carry one way of building software: where code belongs, what may depend on what, which check proves it, how it is documented and how a change is reviewed. An agent applies them to a new project or to one that already exists.
-
-The skills follow the [Agent Skills](https://agentskills.io) format, with no extension of any tool. A tool loads a skill by its description, and each skill works when installed alone.
-
-## What a skill says, and what it leaves out
-
-A library teaches how to use its API. These skills say where, when and under which conventions to use it.
-
-- For how a framework or a library works, the source is its official skill and its version-matched documentation. Each skill names them and restates nothing.
-- `SKILL.md` holds the conventions, which do not depend on a technology. `references/` says where each one lives in a supported technology. `assets/` holds a check a project can copy. Each asset ends in `.template`, so installing the skills inside a project does not disturb that project's lint, type check or tests.
-- In a stack with no reference, apply the conventions and let the framework decide the mechanics.
+A set of skills that carry one way of building software: where code belongs, what may depend on what, which check proves it, how it is documented and how a change is reviewed. They apply to a new project or to one that already exists, in any tool that reads the [Agent Skills](https://agentskills.io) format.
 
 ## Install
 
@@ -42,7 +32,7 @@ Then open a new session and ask for what you want:
 
 > Add password reset to this API.
 
-Without installing, tell the agent to read `AGENTS.md` in this folder.
+The tool loads the skill whose description fits. Without installing, tell the agent to read `AGENTS.md` in this folder.
 
 ### Update
 
@@ -70,13 +60,22 @@ Without installing, tell the agent to read `AGENTS.md` in this folder.
 | | `code-review` | Does a change keep the conventions? Read-only, with findings by severity. |
 | | `security-review` | Do origins, secrets, user isolation and outbound requests hold? |
 
-Ten skills stand alone: each one states its conventions in full and needs nothing else installed. Three are composed procedures: `create-project`, `add-feature` and `code-review` coordinate the others and name each one they rely on. A composed procedure still works alone, from the summary it carries, and does more with the skills it names installed.
+Ten skills stand alone. `create-project`, `add-feature` and `code-review` are procedures that coordinate the others and name each one they rely on. Each still works when installed alone.
+
+## How a skill is built
+
+A library teaches how to use its API. These skills say where, when and under which conventions to use it.
+
+- `SKILL.md` holds the conventions, which do not depend on a technology.
+- `references/` says where each convention lives in one technology. In a stack with no reference, apply the conventions and let the framework decide the mechanics.
+- `assets/` holds a check a project copies, such as the import rules. Each asset ends in `.template`, so installed skills do not disturb a project's lint, type check or tests.
+
+For how a framework or a library works, each skill names the official skill or the version-matched documentation and restates nothing.
 
 ## Not here
 
-Project generation. The skills use each framework's official generator. A generator and starters of our own are paused, and what exists is in the `scaffolding` branch.
-
-Sign-in, billing, background jobs and file storage have no skill. A project adds each one when it needs it, from the library's official guidance, in the place the architecture skills give it.
+- Project generation. The skills use each framework's official generator. A generator of our own is paused in the `scaffolding` branch.
+- Sign-in, billing, background jobs and file storage. A project adds each one from the library's official guidance, in the place the architecture skills give it.
 
 ## Change it
 
@@ -84,7 +83,10 @@ Sign-in, billing, background jobs and file storage have no skill. A project adds
 node --test
 ```
 
-It needs Node 24. `tests/skills.test.ts` needs nothing installed. It checks the front matter, that a skill links only inside its own folder, that every file a skill ships is reachable from its `SKILL.md`, and that no skill depends on this repository. `tests/import-rules.test.ts` runs the import rules a project copies against a small tree, through `npx`: every import the conventions allow passes, and each forbidden one is reported under its own rule.
+It needs Node 24, and `npx` for the second test.
+
+- `tests/skills.test.ts` checks the front matter, that a skill links only inside its own folder, that every file a skill ships is reachable from its `SKILL.md`, and that no skill depends on this repository.
+- `tests/import-rules.test.ts` runs the import rules against a small tree: every import the conventions allow passes, and each forbidden one is reported under its own rule.
 
 Add a rule only after the same problem has happened twice.
 
