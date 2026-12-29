@@ -15,14 +15,15 @@ description: Where code belongs in a frontend and what may depend on what, in an
 - The type the server exports is the API contract. Do not validate a response a second time. Where a shape must be declared again, tie the copy to the contract's type, so a drift fails the type check.
 - Import a third-party client library through one facade file, so a version bump or a swap touches one file. A facade holds no business logic.
 - Each kind of state has one owner, and owners do not overlap: data from the API in the server-state cache, selection and filters in the URL, client-only state that several components of a screen share in a store, and what dies with a component inside it. Derive a value instead of keeping a second copy: nothing is copied from the server-state cache into a store, and no effect keeps two copies in step.
+- Keep interface, state and business logic apart. A rule is a plain function that imports no interface library, and a component calls it. Where a frontend owns business logic and persistence, with no backend behind it, that logic keeps the principles: dependencies passed explicitly and effects at the edges. The use case shape of a backend is not required of a frontend.
 - Data keeps the domain's name. Screens, routes and folders are named after the user's job. One file per domain maps one vocabulary to the other.
 - Shared presentational components live in the shared UI library. It owns the design tokens and depends on no business domain, data or route. A screen styles with those tokens only. A one-off value in a screen means a token is missing.
 - Structure enters a layout through a slot, and content through children. A screen returns content and never positions itself.
 - Before writing a component, look for one in the UI library, then a combination of those, then the component registry. The **ui-before-you-build** skill has the full order.
-- No literal text in a screen. Every string a user reads goes through the message catalogue.
+- Where the product is translated, no literal text in a screen: every string a user reads goes through the message catalogue.
 - A screen that asks for data shows each state it can reach, among loading, error, empty and data. Do not build a state the screen cannot be in.
 - Colocate tests with the behaviour they verify. A test acts as the user would and replaces the network at the boundary, never one of the app's own modules.
-- A check enforces the import rules: entry points, facades and framework-free modules.
+- Import rules enforce entry points, facades and framework-free modules, where a tool the project has can express them. A new project sets them up in the simplest tool that can. A project that exists gets a new tool only when the user agrees. Where no check holds a rule, review does, and the report says so.
 
 ## Library guidance
 
@@ -33,6 +34,6 @@ Use official skills and version-matched documentation for how a framework or a l
 - [React](references/react.md): where each convention lives in a React app.
 - [TanStack Start](references/tanstack-start.md): what the framework adds.
 
-In another framework, apply the conventions and use that framework's native structure for routing and state. Do not reproduce React.
+In another framework, every convention above still holds: domains, entry points, facades and one owner per kind of state. The framework's native structure decides routing, rendering and where the server and the browser split. Do not reproduce React.
 
-In a project that already has another structure, keep it. Apply the conventions that fit inside it, and say which ones did not apply. Propose a change of structure. Do not make one to add a screen.
+In a project that exists, its explicit constraints win. Inside them, new code follows these conventions. Code that is already there is not moved to add a screen: propose that change, and report each convention a constraint kept you from applying.

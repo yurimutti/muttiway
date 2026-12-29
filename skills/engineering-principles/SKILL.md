@@ -21,11 +21,52 @@ They hold in any language and framework.
 12. **Delete** what no longer has a use.
 13. **Do with code what code can do.** Scaffolding, configuration and validation are deterministic, so a script or a check does them. Judgement is for requirements, design and adaptation.
 
+## How strictly a convention binds
+
+Know which kind a convention is before applying it.
+
+| Kind | What it is | How it binds |
+| --- | --- | --- |
+| Requirement | An architectural convention, stated in a skill's `SKILL.md`: how code is grouped and named, what each part owns, and what may depend on what | Always, in any stack and at any size. No choice of technology makes one optional. |
+| Preference | A technology or a tool, described in a `references/` file | When the project uses that technology. A reference never chooses it: the user and the project do. |
+| Contextual | A capability, such as translation, containers, CI, sign-in, owners or a documentation tree | When the project needs it. The convention then says where it goes. |
+| Native | How a framework or a library works | Its official guidance for the installed version decides how its API is used. It never decides how our code is grouped. |
+
+## The structure is the standard
+
+The structure is the same in a proof of concept, an exercise, an MVP and a product, in a monorepo and in a single app, in any framework. Two projects in different stacks are recognisable as built the same way, and each stays idiomatic in its own technology. Proportion applies to how much exists, never to the conventions: one slice or fifty, the same shape.
+
+| Always the same | Varies with the project |
+| --- | --- |
+| Code organised by business domain and in vertical slices, as the architecture skills define them for a backend and for a frontend | How many slices, and how many files in each |
+| The names of folders and files, the `libs/` convention, facades and entry points | The framework and the libraries |
+| The boundaries between modules, and what each one owns | The tools that check them |
+| Business logic apart from infrastructure and from the framework | How much code, how many dependencies and how much infrastructure |
+
+A single app keeps the same folders inside its source root. None of them is a package, and it needs no monorepo:
+
+```text
+src/
+  <routing>/     the framework's own routing folder
+  libs/          facades
+  <domain>/      the domain's slices, and its entry point
+  infra/         backend technical code, such as the database
+  composition/   the composition root, when the app has backend dependencies
+```
+
+A business module and the frontend domain of the same vocabulary are then one folder, such as `src/notes/`. Inside it the slices stay, and server and browser code stay apart as the framework requires. An app that is only a frontend has no composition root and no `infra/`: do not create them. What several of its domains share is a folder named for what it does, as the frontend conventions say.
+
+A backend and a frontend share this architecture without being identical inside. The backend conventions define a use case, and the frontend conventions define a domain.
+
+Nothing beyond the structure exists by default. A tool, a kind of test, a capability or an abstraction is there because the request or the project needs it, and each one can say why. The simplest implementation that keeps the structure and follows the official guidance is the right one. More files, and more skills applied, are not a measure of quality.
+
+A requirement you did not keep is reported with its reason. Size is not one.
+
 ## Reuse the ecosystem
 
 A library teaches how to use its API. A project's conventions say where, when and under which rules to use it. The conventions complement the ecosystem's standards. They never replace them.
 
-- For how a framework or a library works, the source of truth is its official skill, its version-matched documentation and its native conventions. Look in this order: inside the installed package, in its repository, on its website.
+- For how a framework or a library works, the source of truth is its official skill, its version-matched documentation and its native conventions. Look in this order: inside the installed package, in its repository, on its website. [Finding official guidance](references/official-guidance.md) says how.
 - When official guidance and a convention disagree about how to call an API, the official guidance wins. When they disagree about where code lives or what may depend on what, the convention wins.
 - Do not restate official guidance in a project's documents or skills. Link to it.
 - Do not write a wrapper, an abstraction or a tool for a problem the ecosystem already solves well. Use the framework's own generator, router, injection and configuration.
@@ -40,8 +81,12 @@ A library teaches how to use its API. A project's conventions say where, when an
 
 ## In a project that already exists
 
-The project's own structure and rules come first. Follow them, apply the principles that fit inside them, and say which ones did not apply. Propose a change of structure. Do not make one to add a behaviour.
+What binds in a project that exists is its explicit constraints: what its instructions, its owner or the exercise state. Inside them, new code follows the structure above, whole. A generated app or an exercise handed to you rarely forbids it. Code that already exists is not moved to add a behaviour: propose that change. Report each convention a constraint kept you from applying, with the constraint.
+
+Use the tools it already has. A new rule goes into a tool that is installed and can express it. A new tool, a new kind of test or other infrastructure is proposed to the user. It is not added to deliver a behaviour.
 
 ## When a framework disagrees
 
-**The framework decides the mechanics. The principle decides the grouping.** Use the framework's own routing, injection and configuration, and group by module and request. Do not rebuild another framework inside it.
+**The framework decides the mechanics. The principle decides the grouping.** Use the framework's own routing, rendering, injection and configuration, as its official guidance says, and group by module and request. Adapt the conventions to the framework's native structure: its routing folder holds routes, and everything else keeps our folders. Do not rebuild another framework inside it.
+
+A module keeps one entry point. It splits that entry point between the server and the browser only where the framework requires it, and in the way the framework's own guidance says.

@@ -1,6 +1,6 @@
 # React
 
-Where the [frontend conventions](../SKILL.md) live in a React app. Paths are inside `apps/web/src/`.
+Where the [frontend conventions](../SKILL.md) live in a React app. Paths are inside `apps/web/src/`, or inside `src/` in a single app.
 
 | Convention | Place |
 | --- | --- |

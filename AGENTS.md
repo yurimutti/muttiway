@@ -4,6 +4,7 @@ The skills in `skills/` work when installed, each one alone. They do not need th
 
 | The user wants | Skill |
 | --- | --- |
+| A task carried from the request to a verified result | [muttiway](skills/muttiway/SKILL.md) |
 | A project that does not exist yet | [create-project](skills/create-project/SKILL.md) |
 | A new behaviour | [add-feature](skills/add-feature/SKILL.md) |
 | The reasoning behind the conventions | [engineering-principles](skills/engineering-principles/SKILL.md) |
@@ -20,7 +21,8 @@ The skills in `skills/` work when installed, each one alone. They do not need th
 
 ## Changing this repository
 
-- A skill has one responsibility and works alone. A composed procedure (`create-project`, `add-feature`, `code-review`) coordinates other skills: it names each one in bold, and carries enough of its own to be useful without them. No other skill depends on another.
+- A skill has one responsibility and works alone. A specialised skill says which rules apply. A workflow (`muttiway`, `create-project`, `add-feature`, `code-review`) says how to carry a task: it names each skill it relies on in bold, carries enough of its own to be useful without them, and names no technology. No other skill depends on another.
+- A convention is a requirement, a preference, contextual or native, as `engineering-principles` defines them. A requirement goes in a `SKILL.md`, and no wording about technology, size or an existing project makes it optional. A technology goes in a `references/` file, and nothing outside it makes that technology the choice. A capability is written as applying when the project needs it. How a framework works is left to its official guidance.
 - A skill states conventions: where code belongs, what may depend on what, and which check proves it. It does not restate what a library's official skill or documentation teaches. It names the source.
 - `SKILL.md` holds what does not depend on a technology. `references/` says where each convention lives in one technology. `assets/` holds a file a project copies, named with a `.template` suffix so that no tool reads it as source where the skill is installed. Add a folder only when a skill needs it.
 - Only `name` and `description` go in the front matter, and the description says when to use the skill.

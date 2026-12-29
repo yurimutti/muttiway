@@ -30,7 +30,7 @@ packages/<name>/          a package published for others
 docs/  docker/  e2e/  tests/  tools/
 ```
 
-`tests/` at the root holds the rules of the repository itself. `e2e/` holds the flows that cross apps. `docker/` holds the Docker files that several apps share, such as the local infrastructure. An app's Dockerfile stays beside the app.
+A root folder exists once it has something to hold. `tests/` holds the rules of the repository itself. `e2e/` holds the flows that cross apps. Where the project uses containers, `docker/` holds the Docker files that several apps share, such as the local infrastructure, and an app's Dockerfile stays beside the app.
 
 ## References
 

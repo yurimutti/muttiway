@@ -44,4 +44,4 @@ A new module is added to `paths` in the root `tsconfig.json` and to the dependen
 
 ## The composition root
 
-`apps/server/src/composition/<module>.ts` has one `build<UseCase>Deps(db)` per use case. It returns the use case's `Deps`, with each query closed over the database client. `container.ts`, in the same folder, registers every builder: see [InversifyJS](inversify.md).
+`apps/server/src/composition/<module>.ts` has one `build<UseCase>Deps(db)` per use case. It returns the use case's `Deps`, with each query closed over the database client. Where a container registers the builders, it lives in the same folder: see [InversifyJS](inversify.md).
