@@ -25,6 +25,7 @@ const workspace = {
 // Every import below is one the conventions allow. The tree must pass with no violation.
 const allowed: Record<string, string> = {
   "libs/money/index.ts": `export type Money = { cents: number };\nexport const zero: Money = { cents: 0 };\n`,
+  "libs/money/tests/money.test.ts": `import { log } from "@acme/infra-logger";\nimport { createTask } from "@acme/tasks";\nexport const probe = [log, createTask];\n`,
   "libs/infra/db/index.ts": `import { sql } from "drizzle-orm";\nexport type Database = { run: typeof sql };\nexport type TaskRow = { id: string };\nexport function insertTask(db: Database, title: string): TaskRow { return { id: String(db) + title }; }\n`,
   "libs/infra/db/tests/queries.test.ts": `import { sql } from "drizzle-orm";\nexport const probe = sql;\n`,
   "libs/infra/logger/index.ts": `import { zero } from "@acme/money";\nexport function log(message: string) { return [message, zero]; }\n`,
@@ -64,6 +65,10 @@ const forbidden: Record<string, [rule: string, source: string]> = {
   "apps/server/src/routes/imports-container.ts": ["container-only-in-composition", `import { Container } from "inversify";\nexport const probe = Container;\n`],
   "apps/server/tests/rebinds.test.ts": ["container-only-in-composition", `import { Container } from "inversify";\nexport const probe = Container;\n`],
   "apps/web/src/tasks/row-type.ts": ["web-no-database", `import type { TaskRow } from "@acme/infra-db";\nexport type Probe = TaskRow;\n`],
+  "apps/web/src/tasks/reads-rows.ts": ["web-no-database", `import { insertTask } from "@acme/infra-db";\nexport const probe = insertTask;\n`],
+  "apps/web/tests/rows.test.ts": ["web-no-database", `import { insertTask } from "@acme/infra-db";\nexport const probe = insertTask;\n`],
+  "libs/money/types-from-module.ts": ["domain-stays-pure", `import type { CreateTaskDeps } from "@acme/tasks";\nexport type Probe = CreateTaskDeps;\n`],
+  "libs/money/types-from-db.ts": ["domain-stays-pure", `import type { TaskRow } from "@acme/infra-db";\nexport type Probe = TaskRow;\n`],
   "libs/money/imports-module.ts": ["domain-stays-pure", `import { createTask } from "@acme/tasks";\nexport const probe = createTask;\n`],
   "libs/money/imports-infra.ts": ["domain-stays-pure", `import { log } from "@acme/infra-logger";\nexport const probe = log;\n`],
   "libs/tasks/create-task/imports-sibling.ts": ["no-intra-module-slice-imports", `import { probe } from "../delete-task/delete-task.ts";\nexport const again = probe;\n`],
@@ -84,7 +89,7 @@ function write(root: string, file: string, content: string) {
   writeFileSync(target, content);
 }
 
-function project(files: Record<string, string>): string {
+function project(files: Record<string, string>, domainLibraryNames = ["money"]): string {
   const root = mkdtempSync(path.join(tmpdir(), "import-rules-"));
   for (const [file, content] of Object.entries(files)) write(root, file, content);
   // Why: a real package publishes from dist/, and the rules once dropped every such package from the graph.
@@ -108,11 +113,13 @@ function project(files: Record<string, string>): string {
       },
     }),
   );
-  const config = readFileSync(asset, "utf8").replace(
-    "const domainLibraryNames = [];",
-    'const domainLibraryNames = ["money"];',
+  const shipped = "const domainLibraryNames = [];";
+  const source = readFileSync(asset, "utf8");
+  assert.ok(source.includes(shipped), "the asset ships with no domain library named");
+  const config = source.replace(
+    shipped,
+    `const domainLibraryNames = ${JSON.stringify(domainLibraryNames)};`,
   );
-  assert.match(config, /domainLibraryNames = \["money"\]/, "the asset names its domain libraries in one list");
   write(root, ".dependency-cruiser.cjs", config);
   return root;
 }
@@ -161,6 +168,18 @@ test("the import rules report each forbidden import, under its own rule and no o
       .map(([file, [rule]]) => `${rule}: ${file}`)
       .toSorted();
     assert.deepEqual(violations(root), expected);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a library the asset does not name as a domain library is held to the business module rules", () => {
+  const root = project(allowed, []);
+  try {
+    assert.deepEqual(violations(root), [
+      "no-cross-module-imports: libs/tasks/create-task/create-task.ts",
+      "no-infra-to-modules: libs/infra/logger/index.ts",
+    ]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

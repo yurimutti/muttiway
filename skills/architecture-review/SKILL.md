@@ -28,7 +28,7 @@ Prefer subtraction. Extract only when the new boundary removes a concept from it
 
 1. Name the request, the user action or the system event that runs it.
 2. Keep what changes with it in the use case that owns it, inside the business module that owns its data.
-3. A use case never imports another use case, in the same module or not. It declares the function it needs, and the composition root passes the real one.
+3. A use case never imports another use case's behaviour, in the same module or not. A type from a use case of its own module is fine. It declares the function it needs, and the composition root passes the real one.
 4. A stable rule that several use cases of one module share is a pure function at the module's root, with no dependency of its own.
 5. Protocol translation stays in the app. A technical mechanism stays in its infrastructure library.
 6. In a frontend, group by the user's job. Shared UI and global infrastructure do not become parallel application layers.

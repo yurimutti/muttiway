@@ -8,8 +8,7 @@ const sharedLibraries = new Set(["infra", "ui", "fixtures", "test-utils"]);
 
 // Why: a domain library holds rules and types that several modules share, and it is the only library in libs/ a module may import besides infra. A folder is one only when it is named here, so a new folder starts as a business module.
 const domainLibraryNames = [];
-// Why: an empty list must match no path, and an empty alternative would match every one.
-const domainLibraries = domainLibraryNames.join("|") || "(?!)";
+const domainLibraries = domainLibraryNames.join("|");
 
 const businessModules = readdirSync(path.join(__dirname, "libs"), { withFileTypes: true })
   .filter(
@@ -228,7 +227,7 @@ module.exports = {
     {
       name: "web-vertical-index-only",
       comment:
-        "A file outside a vertical may only reach it through its index.ts — same shape as no-cross-module-deep-imports on the backend.",
+        "A file outside a vertical may only reach it through its index.ts — the same idea as a route reaching a business module only through its index.ts.",
       severity: "error",
       from: {
         path: "^apps/web/src/",
