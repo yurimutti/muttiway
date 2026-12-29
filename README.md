@@ -32,7 +32,11 @@ Then open a new session and ask for what you want:
 
 > Add password reset to this API.
 
-The tool loads the skill whose description fits. Without installing, tell the agent to read `AGENTS.md` in this folder.
+The tool loads the skill whose description fits. To have the whole task coordinated, from the request to checks and review, start with the entry point:
+
+> /muttiway add password reset to this API.
+
+In Claude Code the plugin prefixes it: `/muttiway:muttiway`. Without installing, tell the agent to read `AGENTS.md` in this folder.
 
 ### Update
 
@@ -46,28 +50,29 @@ The tool loads the skill whose description fits. Without installing, tell the ag
 
 | Kind | Skill | Answers |
 | --- | --- | --- |
-| Principles | `engineering-principles` | What holds in any stack, and how to build on official guidance? |
-| Architecture | `monorepo` | What is an app, what is a library, and which way do dependencies point? |
+| Workflows: how to carry a task | `muttiway` | The entry point. Which skills does this task need, who does the work and what proves it? |
+| | `create-project` | How to start a project with the framework's official generator and the conventions. |
+| | `add-feature` | How to add a behaviour as a vertical slice, inside the project's own structure. |
+| | `code-review` | Does a change keep the conventions? Read-only, with findings by severity. |
+| Specialised: which rules apply | `engineering-principles` | What holds in any stack, how strictly each convention binds, and where official guidance is found. |
+| | `monorepo` | What is an app, what is a library, and which way do dependencies point? |
 | | `backend-architecture` | Where does backend code belong? References: TypeScript, Fastify and tRPC, Drizzle and Postgres, InversifyJS. |
 | | `frontend-architecture` | Where does frontend code belong? References: React, TanStack Start. |
 | | `code-quality` | Which check answers which question, and the rules for comments, tests, commits, hooks and CI. Reference: a TypeScript monorepo. Assets: import rules, comment rule, commit rule. |
 | | `project-docs` | Where is each kind of knowledge written: Diátaxis docs, README, `AGENTS.md`, project skills. |
 | | `open-source-repository` | What does a public repository need? Reference: GitHub. |
-| Procedures | `create-project` | How to start a project with the framework's official generator and the conventions. |
-| | `add-feature` | How to add a behaviour as a vertical slice. |
 | | `ui-before-you-build` | Who owns a piece of interface, and which component already exists? |
-| Reviews | `architecture-review` | Where does a behaviour or a data conversion belong, and does a boundary earn its place? |
-| | `code-review` | Does a change keep the conventions? Read-only, with findings by severity. |
+| | `architecture-review` | Where does a behaviour or a data conversion belong, and does a boundary earn its place? |
 | | `security-review` | Do origins, secrets, user isolation and outbound requests hold? |
 
-Ten skills stand alone. `create-project`, `add-feature` and `code-review` are procedures that coordinate the others and name each one they rely on. Each still works when installed alone.
+Ten skills stand alone. The four workflows coordinate them and name each one they rely on. Each still works when installed alone, and none chooses a stack.
 
 ## How a skill is built
 
 A library teaches how to use its API. These skills say where, when and under which conventions to use it.
 
 - `SKILL.md` holds the conventions, which do not depend on a technology.
-- `references/` says where each convention lives in one technology. In a stack with no reference, apply the conventions and let the framework decide the mechanics.
+- `references/` says where each convention lives in one technology. A reference applies when the project uses that technology and never chooses it. In a stack with no reference, apply the conventions and let the framework decide the mechanics.
 - `assets/` holds a check a project copies, such as the import rules. Each asset ends in `.template`, so installed skills do not disturb a project's lint, type check or tests.
 
 For how a framework or a library works, each skill names the official skill or the version-matched documentation and restates nothing.
@@ -75,7 +80,7 @@ For how a framework or a library works, each skill names the official skill or t
 ## Not here
 
 - Project generation. The skills use each framework's official generator. A generator of our own is paused in the `scaffolding` branch.
-- Sign-in, billing, background jobs and file storage. A project adds each one from the library's official guidance, in the place the architecture skills give it.
+- Sign-in, billing, background jobs and file uploads. A project adds each one from the library's official guidance, in the place the architecture skills give it.
 
 ## Change it
 
@@ -85,7 +90,7 @@ node --test
 
 It needs Node 24, and `npx` for the second test.
 
-- `tests/skills.test.ts` checks the front matter, that a skill links only inside its own folder, that every file a skill ships is reachable from its `SKILL.md`, and that no skill depends on this repository.
+- `tests/skills.test.ts` checks the front matter, that a skill links only inside its own folder, that every file a skill ships is reachable from its `SKILL.md`, that no skill depends on this repository, and that no workflow names a technology.
 - `tests/import-rules.test.ts` runs the import rules against a small tree: every import the conventions allow passes, and each forbidden one is reported under its own rule.
 
 Add a rule only after the same problem has happened twice.

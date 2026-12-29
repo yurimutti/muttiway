@@ -15,10 +15,10 @@ Ask only what is missing:
 
 - What is the first thing a user can do?
 - Which parts it has: a frontend, an API, a database. Start with the parts the first behaviour needs.
-- The stack of each part. The choice is the user's.
+- The stack of each part. The choice is the user's, and no convention makes it.
 - Will the repository be public? The licence is a legal choice: ask, never pick.
 
-A proof of concept, an MVP and a product start the same way. The conventions do not change with size.
+A proof of concept, an MVP and a product start the same way: the boundaries do not change with size. What changes is how much exists on the first day. Build what the first behaviour needs, and add a capability such as sign-in, CI, containers, translation or a documentation tree when the request or the project needs it.
 
 **Finished when** the user has confirmed the answers and the folder. When nobody can answer, take the request as the shape, decide the rest by the conventions, and list each decision in the final report.
 
@@ -34,16 +34,18 @@ When the project has more than one part, or will have, make it one repository wi
 
 Move and wire what was generated. Do not rewrite it.
 
-| Decide | With |
-| --- | --- |
-| Apps, libraries and which way dependencies point | The **monorepo** skill |
-| Where backend code belongs | The **backend-architecture** skill |
-| Where frontend code belongs | The **frontend-architecture** skill |
-| Which checks exist, hooks and CI | The **code-quality** skill |
-| README, `AGENTS.md` and `docs/` | The **project-docs** skill |
-| A component or a screen state | The **ui-before-you-build** skill |
-| The files of a public repository | The **open-source-repository** skill |
-| The principles behind all of them | The **engineering-principles** skill |
+| Decide | With | When |
+| --- | --- | --- |
+| The principles, and how strictly each convention binds | The **engineering-principles** skill | Always |
+| Which checks exist, and later hooks and CI | The **code-quality** skill | Always |
+| README and `AGENTS.md`, and later `docs/` | The **project-docs** skill | Always |
+| Where backend code belongs | The **backend-architecture** skill | It has a backend |
+| Where frontend code belongs | The **frontend-architecture** skill | It has a frontend |
+| A component or a screen state | The **ui-before-you-build** skill | It has screens |
+| Apps, libraries and which way dependencies point | The **monorepo** skill | It has more than one part, or will have |
+| The files of a public repository | The **open-source-repository** skill | It will be public |
+
+A reference file applies once its technology is the one chosen. It is never a reason to choose it.
 
 Add a check with the rule it protects, and break the code once to watch it fail.
 

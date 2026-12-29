@@ -21,11 +21,26 @@ They hold in any language and framework.
 12. **Delete** what no longer has a use.
 13. **Do with code what code can do.** Scaffolding, configuration and validation are deterministic, so a script or a check does them. Judgement is for requirements, design and adaptation.
 
+## How strictly a convention binds
+
+Know which kind a convention is before applying it.
+
+| Kind | What it is | How it binds |
+| --- | --- | --- |
+| Requirement | A boundary, an owner or a direction of dependency, stated in a skill's `SKILL.md` | Always, in any stack and at any size. What binds is the boundary, not the path that draws it. |
+| Preference | A technology or a tool, described in a `references/` file | When the project uses that technology. A reference never chooses it: the user and the project do. |
+| Contextual | A capability, such as translation, containers, CI, sign-in, owners or a documentation tree | When the project needs it. The convention then says where it goes. |
+| Native | How a framework or a library works | Its official guidance for the installed version decides |
+
+Size decides the capabilities, never the requirements. A small exercise keeps every boundary and gets only what it asked for, not the capabilities of a product. Where a skill draws a boundary with packages and the project is a single app, the same boundary is a folder with one entry point.
+
+A requirement you did not keep is reported with its reason. Size is not one.
+
 ## Reuse the ecosystem
 
 A library teaches how to use its API. A project's conventions say where, when and under which rules to use it. The conventions complement the ecosystem's standards. They never replace them.
 
-- For how a framework or a library works, the source of truth is its official skill, its version-matched documentation and its native conventions. Look in this order: inside the installed package, in its repository, on its website.
+- For how a framework or a library works, the source of truth is its official skill, its version-matched documentation and its native conventions. Look in this order: inside the installed package, in its repository, on its website. [Finding official guidance](references/official-guidance.md) says how.
 - When official guidance and a convention disagree about how to call an API, the official guidance wins. When they disagree about where code lives or what may depend on what, the convention wins.
 - Do not restate official guidance in a project's documents or skills. Link to it.
 - Do not write a wrapper, an abstraction or a tool for a problem the ecosystem already solves well. Use the framework's own generator, router, injection and configuration.
@@ -45,3 +60,5 @@ The project's own structure and rules come first. Follow them, apply the princip
 ## When a framework disagrees
 
 **The framework decides the mechanics. The principle decides the grouping.** Use the framework's own routing, injection and configuration, and group by module and request. Do not rebuild another framework inside it.
+
+Where a framework separates the code that runs on the server from the code that runs in the browser, a module keeps one entry point for each side, as the framework requires.

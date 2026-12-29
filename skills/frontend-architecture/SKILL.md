@@ -19,10 +19,10 @@ description: Where code belongs in a frontend and what may depend on what, in an
 - Shared presentational components live in the shared UI library. It owns the design tokens and depends on no business domain, data or route. A screen styles with those tokens only. A one-off value in a screen means a token is missing.
 - Structure enters a layout through a slot, and content through children. A screen returns content and never positions itself.
 - Before writing a component, look for one in the UI library, then a combination of those, then the component registry. The **ui-before-you-build** skill has the full order.
-- No literal text in a screen. Every string a user reads goes through the message catalogue.
+- Where the product is translated, no literal text in a screen: every string a user reads goes through the message catalogue.
 - A screen that asks for data shows each state it can reach, among loading, error, empty and data. Do not build a state the screen cannot be in.
 - Colocate tests with the behaviour they verify. A test acts as the user would and replaces the network at the boundary, never one of the app's own modules.
-- A check enforces the import rules: entry points, facades and framework-free modules.
+- Import rules, in the tool the stack has for them, enforce entry points, facades and framework-free modules. Where no such tool is set up, review holds them, and the report says that no check does.
 
 ## Library guidance
 
