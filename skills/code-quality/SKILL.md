@@ -36,7 +36,7 @@ A project answers only the questions it has. A kind of check enters when a behav
 
 ## Comments
 
-Write none. A comment is not checked, so it stays after the code changes.
+Avoid them. A comment is not checked, so it stays after the code changes.
 
 | What you want to say | Where it goes |
 | --- | --- |
@@ -45,9 +45,11 @@ Write none. A comment is not checked, so it stays after the code changes.
 | How it behaves in a case | A test with that name |
 | Why this design was chosen | The project's explanation documents |
 | What changed, and why | The commit body |
-| A reason that comes from outside the code, such as a provider's limit or a race | One line above the code that starts with `Why:`, in the language's own comment syntax: `// Why: <reason>` in TypeScript, `# Why: <reason>` in Python |
+| How complicated code works | Simpler code |
 
-Only the last form is accepted, as one line that is never beside code and never followed by a second one. Tool directives stay, and each one that turns a rule off gives its reason.
+A comment is for what none of these can hold: a constraint from outside the code, such as a provider's limit or a race; a behaviour a dependency imposes that is not obvious; the contract of a public API; a licence; a tool directive, which gives its reason when it turns a rule off.
+
+Whether a comment earns its place is judged by what it says, in review. No format makes one valid, and no check decides it.
 
 ## Tests
 
@@ -86,13 +88,11 @@ Ready-made checks for a TypeScript monorepo with this layout. Each file ends in 
 | File | Check |
 | --- | --- |
 | `assets/dependency-cruiser.cjs.template` | The import rules of the backend and frontend conventions, with the reason in each rule. It reads the business module folders, so a new module needs no edit. Two lists are written by hand: the domain libraries, and the frontend folders reached only through their entry point. |
-| `assets/comments.ts.template` | The comment rule, as an oxlint plugin |
-| `assets/comments.test.ts.template` | Proof that the comment rule rejects and accepts what it should |
 | `assets/commitlint.config.mjs.template` | Commit scopes read from the workspace folders |
 
 ## In a project with other tools
 
-Keep the project's tools and layout, and add no tool without the user's agreement: a new rule goes into a tool that is installed, or the report says that no check holds it. Each question still has one owner, tests still go through the real entry point, and the comment rule still holds, unless the project states its own.
+Keep the project's tools and layout, and add no tool without the user's agreement: a new rule goes into a tool that is installed, or the report says that no check holds it. Each question still has one owner, tests still go through the real entry point, and the convention on comments still holds, unless the project states its own.
 
 ## Library guidance
 

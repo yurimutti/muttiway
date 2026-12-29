@@ -3,10 +3,10 @@ const path = require("node:path");
 
 const testPath = "(?:^|/)(?:tests|e2e)/|[.](?:test|spec)[.](?:[cm]?[jt]sx?)$";
 
-// Why: a hand-written list leaves a module added after it outside every rule below.
+// A hand-written list leaves a module added after it outside every rule below.
 const sharedLibraries = new Set(["infra", "ui", "fixtures", "test-utils"]);
 
-// Why: a domain library holds rules and types that several modules share, and it is the only library in libs/ a module may import besides infra. A folder is one only when it is named here, so a new folder starts as a business module.
+// A domain library holds rules and types that several modules share, and it is the only library in libs/ a module may import besides infra. A folder is one only when it is named here, so a new folder starts as a business module.
 const domainLibraryNames = [];
 const domainLibraries = domainLibraryNames.join("|");
 
@@ -22,7 +22,7 @@ const businessModules = readdirSync(path.join(__dirname, "libs"), { withFileType
 
 const productionSource = `^(?:apps/(?:server|web)/src|libs/(?:${businessModules}|${domainLibraries}|infra|ui/src))/`;
 
-// Why: the folders of apps/web/src that other folders may reach only through an entry file. Add each new one here.
+// The folders of apps/web/src that other folders may reach only through an entry file. Add each new one here.
 const webIndexOnlyVerticals = "api|query|tasks";
 
 function externalPackage(name) {
@@ -284,7 +284,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "^node_modules" },
-    // Why: a package publishes from dist/, and excluding that too lets a forbidden import of it pass unreported.
+    // A package publishes from dist/, and excluding that too lets a forbidden import of it pass unreported.
     exclude: {
       path: "^(?!.*node_modules/).*(?:^|/)(?:dist|out|coverage|[.]next)(?:/|$)",
     },

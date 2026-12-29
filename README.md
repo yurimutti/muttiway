@@ -58,7 +58,7 @@ That is the name in Claude Code. In Codex it is `$muttiway:mode`, and installed 
 | | `monorepo` | What is an app, what is a library, and which way do dependencies point? |
 | | `backend-architecture` | Where does backend code belong? References: TypeScript, Fastify and tRPC, Drizzle and Postgres, InversifyJS. |
 | | `frontend-architecture` | Where does frontend code belong? References: React, TanStack Start. |
-| | `code-quality` | Which check answers which question, and the rules for comments, tests, commits, hooks and CI. Reference: a TypeScript monorepo. Assets: import rules, comment rule, commit rule. |
+| | `code-quality` | Which check answers which question, and the rules for comments, tests, commits, hooks and CI. Reference: a TypeScript monorepo. Assets: import rules, commit rule. |
 | | `project-docs` | Where is each kind of knowledge written: Diátaxis docs, README, `AGENTS.md`, project skills. |
 | | `open-source-repository` | What does a public repository need? Reference: GitHub. |
 | | `ui-before-you-build` | Who owns a piece of interface, and which component already exists? |

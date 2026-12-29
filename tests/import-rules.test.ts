@@ -94,7 +94,7 @@ function write(root: string, file: string, content: string) {
 function project(files: Record<string, string>, domainLibraryNames = ["money"]): string {
   const root = mkdtempSync(path.join(tmpdir(), "import-rules-"));
   for (const [file, content] of Object.entries(files)) write(root, file, content);
-  // Why: a real package publishes from dist/, and the rules once dropped every such package from the graph.
+  // A real package publishes from dist/, and the rules once dropped every such package from the graph.
   for (const name of packages) {
     write(root, `node_modules/${name}/package.json`, JSON.stringify({ name, main: "dist/index.js" }));
     write(root, `node_modules/${name}/dist/index.js`, "module.exports = {};\n");

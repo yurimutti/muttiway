@@ -19,7 +19,6 @@ The tool that owns each question of the [code quality conventions](../SKILL.md).
 - The compiler is strict beyond `strict`: `noUncheckedIndexedAccess`, `noPropertyAccessFromIndexSignature`, `exactOptionalPropertyTypes`, `useUnknownInCatchVariables`, `noImplicitOverride` and `verbatimModuleSyntax`.
 - A workspace with its own `tsconfig.json` is also checked on its own, with `pnpm exec tsc --noEmit` inside it, because the root pass can compile none of its files.
 - dependency-cruiser owns the import boundaries. oxlint repeats the ones an editor should show: a cycle (`import/no-cycle`), and what one package must not depend on (`no-restricted-imports` scoped to its files, with the reason in the message).
-- The comment rule is `comments/only-why`, an oxlint plugin in `tools/comments.ts`, registered under `jsPlugins` in `.oxlintrc.json` and tested in `tests/comments.test.ts`. Both are in this skill's `assets/`.
 - A cast or a non-null assertion needs a concrete reason, such as a verified limitation of a third-party type. Prefer narrowing, a schema or the library's own type.
 - Lint: `correctness` and `suspicious` are errors, and `perf` warns. No `any`, no `@ts-ignore`, and `@ts-expect-error` needs a description. No `todo` or `fixme` comments. An `oxlint-disable` needs `-- <reason>`, and an unused one is an error.
 - Queries and API tests run on PGlite, an in-memory Postgres, with the real migrations. Screen tests replace the network with MSW.

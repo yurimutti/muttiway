@@ -31,7 +31,7 @@ Read the root `AGENTS.md` and the nearest one, when they exist, and the live cod
 
 ## Comments in the diff
 
-Look at every comment added or substantially changed. The only accepted form is one line above the code that starts with `Why:`, in the language's own comment syntax, whose reason comes from outside the code: a correctness constraint, a limitation of a library or a platform, or a business invariant. Flag a comment that narrates the code, repeats a type or a name, duplicates a document or runs over one line, and recommend deleting it, not rewording it. Where the project has its own comment rule, that rule wins. Do not touch comments the change did not touch.
+Judge every comment the change adds or substantially changes by what it says, never by its form. One stays when it tells the reader what the code cannot say: a constraint from outside, a behaviour a dependency imposes, a public contract, a licence or a justified tool directive. Flag one that narrates the code, repeats a type or a name, or duplicates a document, and recommend deleting it, not rewording it. Where a comment explains code that is hard to follow, the finding is the code: recommend making it simpler. Where the project has its own comment rule, that rule wins. Do not touch comments the change did not touch.
 
 ## Report
 
