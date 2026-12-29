@@ -19,6 +19,7 @@ These conventions hold for backend code wherever it runs: a server app, or the s
 - One composition root, inside the app, joins modules to infra. It has one builder per use case, which closes over the database client and returns that use case's dependencies. The builders run once, when the app is built, and each transport receives the finished dependencies of its module through the framework's own mechanism: an argument where code builds the app, the framework's dependency injection where it has one, or an import of the composition root where the framework loads the route file itself. Where the project wires them with a dependency-injection container, the container is used only there.
 - Configuration enters through the composition root, validated when the app starts, so a missing or malformed value stops it there. A library receives it as an argument and never reads the environment.
 - Transport is thin: validate, call the use case, map each outcome to the protocol. Its schema checks shape. A business rule is decided in the use case. Framework imports stay in the app. The transport of a module receives that module's dependencies and nothing else.
+- In a single full-stack app, where the framework lets a handler live in any file, the handler of a use case sits in that use case's folder as its adapter, beside the use case and its interface. The schema of the use case's input sits in that folder too, written once. The adapter applies it, takes the dependencies from the composition root, calls the use case and maps the outcome. Validation and conversion that belong to the protocol stay in the adapter. Where the API is a separate app, its contract stays with the transport, as above. Only an adapter may import the composition root from inside a module. The use case file and the module's root files still import no framework and no composition root. The composition root takes from a module its use cases and their types, never an adapter or a piece of interface, so no cycle closes between a slice, its adapter and the composition root. The framework's own boundary between server and browser code is kept, and the checks the project has prove both: its build, and its import rules where they can express them.
 - The API contract is one type or schema that the server exports. A client imports only that.
 - Validate at every untrusted edge: request input, environment variables, and what a provider returns. Inside, trust the types. Do not validate a value whose type already comes from the declaration that produced it, such as a row the database constrains or a response the API contract types. Validation added for symmetry is a finding. A type written on a column or on a query is a claim, not a check.
 - A value changes shape in one named place, owned by the module that owns the concept.
@@ -31,7 +32,7 @@ These conventions hold for backend code wherever it runs: a server app, or the s
 
 ## Where code lives
 
-The paths are those of the TypeScript reference, in a repository with several packages. In another language, keep the shape and use that language's own file names. In a single app, the same folders sit inside its source root, each with one entry point and none of them a package: `src/<module>/`, `src/infra/` and `src/composition/`.
+The paths are those of the TypeScript reference, in a repository with several packages. In another language, keep the shape and use that language's own file names. In a single app, the same folders sit inside its source root, each with one entry point and none of them a package: `src/<module>/`, `src/infra/` and `src/composition/`. The framework's routing folder keeps only the files the framework requires there.
 
 | Path | Holds |
 | --- | --- |
@@ -75,12 +76,13 @@ Work from the inside out.
 | From | May import |
 | --- | --- |
 | Transport | A module's entry point, and the composition root where the framework gives it no other way to receive its dependencies. Never infra, never a file inside a module. |
-| Composition root | Every module's entry point, and infra |
+| Composition root | Every module's entry point, and infra. From a module only use cases and their types, never an adapter or a piece of interface. |
 | A use case | Its module's root files, infra and domain libraries. From the database library only types: a query arrives as a dependency. From a sibling use case only a type, never its behaviour. |
 | A module | Never another module, not even its entry point or a type, and no app. What it needs from another module arrives as a dependency, wired from that module's entry point. |
 | Infra | No business module |
 | A domain library | No business module and no infra |
-| Framework and container packages | Only inside the app, and the container only in the composition root |
+| An adapter inside a use case's folder, in a single full-stack app | Its own use case, the framework and the composition root |
+| Framework and container packages | Only inside the app, and the container only in the composition root. In a single app, never in a use case file or a module's root file. |
 | A frontend | From the server, only the type of the API contract. Never the database library, not even for a type. |
 
 ## Library guidance

@@ -47,9 +47,9 @@ A single app keeps the same folders inside its source root. None of them is a pa
 
 ```text
 src/
-  <routing>/     the framework's own routing folder
+  <routing>/     only the files the framework requires there
   libs/          facades
-  <domain>/      the domain's slices, and its entry point
+  <domain>/      the domain's screens, its slices and its entry point
   infra/         backend technical code, such as the database
   composition/   the composition root, when the app has backend dependencies
 ```
@@ -87,6 +87,8 @@ Use the tools it already has. A new rule goes into a tool that is installed and 
 
 ## When a framework disagrees
 
-**The framework decides the mechanics. The principle decides the grouping.** Use the framework's own routing, rendering, injection and configuration, as its official guidance says, and group by module and request. Adapt the conventions to the framework's native structure: its routing folder holds routes, and everything else keeps our folders. Do not rebuild another framework inside it.
+**The framework decides the mechanics. The principle decides the grouping.** Use the framework's own routing, rendering, injection and configuration, as its official guidance says, and group by module and request. Do not rebuild another framework inside it.
+
+The framework is the door into a domain, never the owner of its implementation. Its routing folder holds only the files it requires there, and each one renders or calls what a domain exports: it holds no rule and no content of a domain. Everything about a behaviour sits in its slice: the business logic, the adapter the framework needs to call it, and the interface. Only the business logic must stay free of the framework: the goal is an architecture and a business logic that can move, not a framework hidden behind abstractions. Changing the framework then rewrites the routing files and the adapters, and leaves the domain where it is.
 
 A module keeps one entry point. It splits that entry point between the server and the browser only where the framework requires it, and in the way the framework's own guidance says.
