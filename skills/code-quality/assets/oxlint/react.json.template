@@ -1,0 +1,24 @@
+{
+  "extends": ["./base.json"],
+  "plugins": ["react"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/set-state-in-effect": "error",
+    "react/refs": "error",
+    "react/react-in-jsx-scope": "off",
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "react",
+            "importNames": ["default", "useEffect", "useLayoutEffect"],
+            "allowTypeImports": true,
+            "message": "Read https://react.dev/learn/you-might-not-need-an-effect before introducing an effect."
+          }
+        ]
+      }
+    ]
+  }
+}

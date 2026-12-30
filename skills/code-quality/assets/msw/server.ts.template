@@ -1,0 +1,4 @@
+import { setupServer } from "msw/node";
+
+// Pass each domain's handlers here. They describe the network when nothing has gone wrong.
+export const server = setupServer();

@@ -28,38 +28,7 @@ Where the [frontend conventions](../SKILL.md) live in a React app. Paths are ins
 
 - dependency-cruiser: a domain is imported only through its `index.ts`, like a capability folder such as `libs/api/`, a facade is the only importer of its library (the rule lists the libraries, so add each new facade to it), and a `.ts` module in a domain that is not a `use-*.ts` hook stays React-free.
 - The official React lint rules, from `eslint-plugin-react-hooks` or from the port of them the project's linter carries, as errors: the rules of hooks, exhaustive dependencies, state set in an effect, and refs. A project writes no custom lint rule for effects or memoisation. Whether a hook was needed at all is beyond these rules, and is judged in review.
-- `no-restricted-imports`, a rule the linter already has, refuses `useEffect` and `useLayoutEffect` imported from `react`, and the default and namespace imports that would carry them in unseen, so React is imported by name. A type-only import passes. An effect that is needed, in a component or in a custom hook, is imported under a directive that turns the rule off for that line and carries the reason. An unused directive is an error, and the reason is read in review. Where a generator writes the namespace import, such as a component copied from a registry, an override turns the rule off for those files only.
-
-  ```json
-  {
-    "options": { "reportUnusedDisableDirectives": "error" },
-    "rules": {
-      "react/rules-of-hooks": "error",
-      "react/exhaustive-deps": "error",
-      "react/set-state-in-effect": "error",
-      "react/refs": "error",
-      "react/react-in-jsx-scope": "off",
-      "eslint/no-restricted-imports": [
-        "error",
-        {
-          "paths": [
-            {
-              "name": "react",
-              "importNames": ["default", "useEffect", "useLayoutEffect"],
-              "allowTypeImports": true,
-              "message": "Read https://react.dev/learn/you-might-not-need-an-effect before using an effect."
-            }
-          ]
-        }
-      ]
-    }
-  }
-  ```
-
-  ```ts
-  // oxlint-disable-next-line no-restricted-imports -- <what the effect synchronises with>
-  import { useEffect } from "react";
-  ```
+- `no-restricted-imports`, a rule the linter already has, refuses `useEffect` and `useLayoutEffect` imported from `react`, and the default and namespace imports that would carry them in unseen, so React is imported by name. An effect that is needed, in a component or in a custom hook, is imported under a directive that turns the rule off for that line and carries the reason. The rule ships as an asset of the **code-quality** skill, with the official hook rules beside it. Copy it from there.
 - `src/tests/structure.test.ts`, a test the project writes: it globs the source and fails on a broken folder rule, such as a folder named for a technical bucket like `components`, `hooks` or `utils`.
 
 ## Official guidance

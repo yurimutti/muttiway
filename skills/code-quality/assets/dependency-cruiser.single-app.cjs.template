@@ -1,0 +1,80 @@
+const { readdirSync } = require("node:fs");
+const path = require("node:path");
+
+// The folder the framework reads routes from. Adapt it: "app", "routes", "pages".
+const routing = "app";
+
+const technical = new Set(["composition", "infra", "libs", "test", "ui", routing]);
+const testPath = "(?:^|/)(?:tests|e2e)/|[.](?:test|spec)[.]tsx?$";
+
+// Read from the folders, so a new domain is protected on its first day.
+const domains =
+  readdirSync(path.join(__dirname, "src"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !technical.has(entry.name))
+    .map((entry) => entry.name)
+    .join("|") || "no-domain-yet";
+
+const domain = `^src/(?:${domains})/`;
+const entry = `^src/(?:${domains})/index[.]ts$`;
+
+const rule = (name, comment, from, to) => ({
+  name,
+  comment,
+  severity: "error",
+  from: { pathNot: testPath, ...from },
+  to,
+});
+
+/** @type {import("dependency-cruiser").IConfiguration} */
+module.exports = {
+  forbidden: [
+    rule(
+      "routing-uses-domain-entries",
+      "A route renders what a domain exports. It reaches no domain file, no composition and no infra.",
+      { path: `^src/${routing}/` },
+      { path: [domain, "^src/(?:composition|infra)/"], pathNot: entry },
+    ),
+    rule(
+      "domain-through-its-entry",
+      "index.ts is a domain's only public entry, for another domain as for the rest of the app.",
+      { path: `^src/(${domains})/` },
+      { path: domain, pathNot: ["^src/$1/", entry] },
+    ),
+    rule(
+      "domain-knows-no-route",
+      "The framework is the door to a domain, not something the domain depends on.",
+      { path: domain },
+      { path: `^src/${routing}/` },
+    ),
+    rule(
+      "composition-wires-infra-only",
+      "The composition root imports no domain, so it never reaches a piece of interface.",
+      { path: "^src/composition/" },
+      { path: [domain, `^src/(?:ui|${routing})/`] },
+    ),
+    rule(
+      "domain-receives-infra",
+      "A domain takes only types from infra. What it runs arrives as a dependency.",
+      { path: domain },
+      { path: "^src/infra/", dependencyTypesNot: ["type-only"] },
+    ),
+    rule(
+      "technical-code-knows-no-domain",
+      "Infra, libs and the shared interface own no business vocabulary.",
+      { path: "^src/(?:infra|libs|ui)/" },
+      { path: [domain, `^src/(?:composition|${routing})/`] },
+    ),
+    {
+      name: "no-circular-dependencies",
+      comment: "A cycle makes load order decide behaviour.",
+      severity: "error",
+      from: {},
+      to: { circular: true },
+    },
+  ],
+  options: {
+    doNotFollow: { path: "node_modules" },
+    tsConfig: { fileName: "tsconfig.json" },
+    tsPreCompilationDeps: true,
+  },
+};

@@ -18,7 +18,7 @@ Ask only what is missing:
 - The stack of each part. The choice is the user's, and no convention makes it.
 - Will the repository be public? The licence is a legal choice: ask, never pick.
 
-A proof of concept, an MVP and a product start the same way: the structure and the conventions do not change with size or with the stack. What changes is how much exists on the first day. Build what the first behaviour needs, and add a capability such as sign-in, CI, containers, translation or a documentation tree when the request or the project needs it.
+A proof of concept, an MVP and a product start the same way: the structure and the conventions do not change with size or with the stack. What changes is how much exists on the first day. Build what the first behaviour needs, and add a capability such as sign-in, CI, containers, translation or a documentation tree when the request or the project needs it. The quality base is not such a capability: it is there before the first behaviour.
 
 **Finished when** the user has confirmed the answers and the folder. When nobody can answer, take the request as the shape, decide the rest by the conventions, and list each decision in the final report.
 
@@ -47,7 +47,7 @@ Move and wire what was generated. Do not rewrite it.
 
 A reference file applies once its technology is the one chosen. It is never a reason to choose it.
 
-Keep the checks the generator wrote. Add a check with the rule it protects, in the simplest tool that can hold it: a rule in a tool already installed comes before a new tool. Break the code once to watch it fail.
+Set up the quality base of the stack before the first behaviour: strict types, lint, format, unused code, import rules, hooks, the commit linter and the test runners. The **code-quality** skill says what the base is and ships each configuration as an asset, so copy the assets and write none from memory. A default the generator wrote for one of these questions gives way to the base. An explicit constraint of the request wins, and the report names what it kept out. Break the code once to watch each check fail.
 
 **Finished when** every check passes from the root, and a clean checkout starts from the README alone.
 
