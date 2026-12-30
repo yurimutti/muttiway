@@ -72,13 +72,13 @@ test("no skill depends on this repository, a generator or a starter", () => {
   const dependency = /muttiway|\bstarters?\b|dist\/create/i;
   for (const skill of skills) {
     for (const file of filesOf(path.join(root, "skills", skill))) {
-      assert.doesNotMatch(read("skills", skill, file).replace(/^name: .*$/m, ""), dependency, `${skill}/${file}`);
+      assert.doesNotMatch(read("skills", skill, file), dependency, `${skill}/${file}`);
     }
   }
 });
 
 test("a workflow names no technology, so it never chooses a stack", () => {
-  const workflows = ["muttiway", "create-project", "add-feature", "code-review"];
+  const workflows = ["mode", "create-project", "add-feature", "code-review"];
   const technology =
     /\b(typescript|javascript|python|node|react|next(\.js)?|vite|vitest|tanstack|fastify|trpc|zod|drizzle|postgres|inversify(js)?|pnpm|npm|turborepo|lingui|tailwind|shadcn|playwright|oxlint|docker|github)\b/i;
   for (const skill of workflows) {

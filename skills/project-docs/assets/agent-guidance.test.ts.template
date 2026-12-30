@@ -72,7 +72,7 @@ describe("agent guidance", () => {
       .filter((file) => file.startsWith(".agents/skills/"))
       .map((file) => path.basename(path.dirname(file)));
 
-    // Why: a vendor folder also holds skills installed from elsewhere, so only the shared names are checked.
+    // A vendor folder also holds skills installed from elsewhere, so only the shared names are checked.
     for (const vendor of [".claude", ".cursor"]) {
       for (const name of shared) {
         const entry = path.join(root, vendor, "skills", name);

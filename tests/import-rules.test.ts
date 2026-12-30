@@ -44,9 +44,9 @@ const allowed: Record<string, string> = {
   "apps/server/src/main.ts": `import type { Database } from "@acme/infra-db";\nimport { createApp } from "./server.ts";\nexport const started = (db: Database) => [createApp(), db];\n`,
   "apps/server/tests/tasks.test.ts": `import { sql } from "drizzle-orm";\nimport { createApp } from "../src/server.ts";\nexport const probe = [sql, createApp];\n`,
   "apps/web/src/libs/trpc.ts": `export { createTRPCClient } from "@trpc/client";\n`,
-  "apps/web/src/api/index.ts": `import type { AppRouter } from "@acme/server";\nimport { createTRPCClient } from "../libs/trpc.ts";\nexport const api = createTRPCClient as unknown as AppRouter;\n`,
+  "apps/web/src/libs/api/index.ts": `import type { AppRouter } from "@acme/server";\nimport { createTRPCClient } from "../trpc.ts";\nexport const api = createTRPCClient as unknown as AppRouter;\n`,
   "apps/web/src/tasks/model.ts": `import type { ReactNode } from "react";\nexport type Row = { label: ReactNode };\n`,
-  "apps/web/src/tasks/use-tasks.ts": `import { useState } from "react";\nimport { api } from "../api/index.ts";\nexport function useTasks() { return [useState, api]; }\n`,
+  "apps/web/src/tasks/use-tasks.ts": `import { useState } from "react";\nimport { api } from "../libs/api/index.ts";\nexport function useTasks() { return [useState, api]; }\n`,
   "apps/web/src/tasks/index.ts": `export { useTasks } from "./use-tasks.ts";\nexport type { Row } from "./model.ts";\n`,
   "apps/web/src/routes/index.ts": `import { useTasks } from "../tasks/index.ts";\nexport const route = useTasks;\n`,
 };
@@ -92,7 +92,7 @@ function write(root: string, file: string, content: string) {
 function project(files: Record<string, string>, domainLibraryNames = ["money"]): string {
   const root = mkdtempSync(path.join(tmpdir(), "import-rules-"));
   for (const [file, content] of Object.entries(files)) write(root, file, content);
-  // Why: a real package publishes from dist/, and the rules once dropped every such package from the graph.
+  // A real package publishes from dist/, and the rules once dropped every such package from the graph.
   for (const name of packages) {
     write(root, `node_modules/${name}/package.json`, JSON.stringify({ name, main: "dist/index.js" }));
     write(root, `node_modules/${name}/dist/index.js`, "module.exports = {};\n");
