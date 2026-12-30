@@ -142,3 +142,30 @@ test("new-project: an empty folder fails every check", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reading-"));
   assert.equal((await failed("new-project", { dir, base: "" }, "")).length, 6);
 });
+
+test("find-notes: the reference solution passes, and one with an effect, loose text and a crowded handler does not", async () => {
+  const withPackages = (solution?: string) => {
+    const context = project("interface", solution);
+    execFileSync("npm", ["install", "--no-audit", "--no-fund"], { cwd: context.dir, stdio: "ignore" });
+    return context;
+  };
+  assert.deepEqual(await failed("find-notes", withPackages("find-notes"), "Done."), []);
+
+  const broken = withPackages("find-notes");
+  const finder = "src/notes/list-notes/note-finder.tsx";
+  replace(broken.dir, "src/app.tsx", "<NoteFinder key={folder}", "<NoteFinder");
+  replace(broken.dir, finder, "import { useRef, useState }", "import { useEffect, useRef, useState }");
+  replace(broken.dir, finder, "  function handleClear() {", '  useEffect(() => setSearch(""), [notes[0]?.folder]);\n\n  function handleClear() {');
+  replace(broken.dir, finder, "onClick={handleClear}", 'onClick={() => { setSearch(""); searchBox.current?.focus(); }}');
+  replace(broken.dir, finder, "{found.length > 0 && <NoteList", '{sort === "newest" && null}\n      {found.length > 0 && <NoteList');
+  assert.deepEqual(await failed("find-notes", broken, "Done."), [
+    "No effect and no memoisation is added",
+    "No status, kind or option is loose text where it is produced or compared",
+    "A handler in the markup makes one call",
+  ]);
+
+  assert.deepEqual(await failed("find-notes", withPackages(), "Done."), [
+    "Search, sort, count, folder change and clearing work",
+    "A test covers the new behaviour",
+  ]);
+});

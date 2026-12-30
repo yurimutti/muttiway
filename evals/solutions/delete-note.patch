@@ -100,15 +100,19 @@ index 0000000..21010d2
 +});
 diff --git a/src/notes/delete-note/delete-note.ts b/src/notes/delete-note/delete-note.ts
 new file mode 100644
-index 0000000..e92bbd5
+index 0000000..e648797
 --- /dev/null
 +++ b/src/notes/delete-note/delete-note.ts
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,20 @@
 +export type DeleteNoteDeps = {
 +  deleteNoteOfOwner: (owner: string, id: number) => boolean;
 +};
 +
-+export type DeleteNoteOutcome = { ok: true } | { ok: false; reason: "not-found" };
++export const DELETE_NOTE_REFUSAL = { NOT_FOUND: "not-found" } as const;
++
++export type DeleteNoteOutcome =
++  | { ok: true }
++  | { ok: false; reason: typeof DELETE_NOTE_REFUSAL.NOT_FOUND };
 +
 +export function deleteNote(
 +  deps: DeleteNoteDeps,
@@ -116,7 +120,7 @@ index 0000000..e92bbd5
 +): DeleteNoteOutcome {
 +  const id = Number(input.id);
 +  if (!Number.isSafeInteger(id) || !deps.deleteNoteOfOwner(input.owner, id)) {
-+    return { ok: false, reason: "not-found" };
++    return { ok: false, reason: DELETE_NOTE_REFUSAL.NOT_FOUND };
 +  }
 +  return { ok: true };
 +}

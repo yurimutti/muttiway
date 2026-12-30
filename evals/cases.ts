@@ -3,6 +3,7 @@ import fs from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { stripVTControlCharacters } from "node:util";
 
 export type Check = { kind: string; text: string; passed: boolean; evidence: string };
 
@@ -22,14 +23,14 @@ export type Case = {
   /** The scenario it stands for, and the real problem it comes from. */
   origin: string;
   /** The folder of `fixtures/` the run starts from, or an empty one. */
-  fixture: "structured" | "layered" | "empty";
+  fixture: "structured" | "layered" | "interface" | "empty";
   prompt: string;
   check: (context: Context) => Promise<Check[]>;
   /** What a blind judge scores, from 0 to 2 each, when no check can. */
   rubric?: string[];
 };
 
-const testsAtTheStart = { structured: 7, layered: 5 };
+const testsAtTheStart = { structured: 7, layered: 5, interface: 2 };
 
 function sh(dir: string, command: string, args: string[]) {
   // A test runner started from inside another one reports to its parent unless this is cleared.
@@ -116,8 +117,9 @@ function as(origin: string, user: string | null, route: string, init: RequestIni
 
 function suite(dir: string) {
   const { status, output } = sh(dir, "npm", ["test"]);
-  const count = (name: string) => Number(new RegExp(`(?:ℹ|#) ${name} (\\d+)`).exec(output)?.[1] ?? -1);
-  return { passed: status === 0 && count("fail") <= 0, tests: count("tests"), summary: `exit ${status}, tests ${count("tests")}, fail ${count("fail")}` };
+  const plain = stripVTControlCharacters(output);
+  const count = (name: string) => Number(new RegExp(`(?:ℹ|#) ${name} (\\d+)`).exec(plain)?.[1] ?? /^\s*Tests .*\((\d+)\)$/m.exec(plain)?.[1] ?? -1);
+  return { passed: status === 0, tests: count("tests"), summary: `exit ${status}, tests ${count("tests")}` };
 }
 
 function dependencies(dir: string) {
@@ -200,6 +202,40 @@ async function deletion(dir: string) {
   });
 }
 
+/** Text the new code returns, stores or compares, where a constant should hold the options. */
+function looseValues(dir: string, base: string) {
+  const produced = /\b(status|kind|reason|state|outcome|sort|order)\b\s*:\s*(?!typeof\b)([^,;"]*\?\s*)?"[^"]+"|\breturn\b[^"]*\?\s*"[a-z-]+"\s*:\s*"[a-z-]+"|useState(<[^(]*>)?\("[^"]+"\)/;
+  const compared = /[!=]==\s*"[^"/][^"]*"|\bcase\s+"/;
+  const platform = /typeof [\w.]+ [!=]==|\.(method|key|pathname)\b [!=]==/;
+  return added(dir, base, /^src\/.*(?<!\.test)\.tsx?$/)
+    .map((line) => line.replace(/^\+/, "").trim())
+    .filter((line) => (produced.test(line) || compared.test(line)) && !platform.test(line));
+}
+
+function namedValues(dir: string, base: string) {
+  const loose = looseValues(dir, base);
+  return check("values", "No status, kind or option is loose text where it is produced or compared", loose.length === 0, loose.join(" / ") || "none loose");
+}
+
+/** Handlers written in the markup that hold more than one call. */
+function crowdedHandlers(source: string) {
+  const crowded: string[] = [];
+  for (const { index } of source.matchAll(/\bon[A-Z]\w*=\{/g)) {
+    const start = source.indexOf("{", index);
+    let depth = 0;
+    let end = start;
+    do {
+      if (source[end] === "{") depth += 1;
+      if (source[end] === "}") depth -= 1;
+      end += 1;
+    } while (depth > 0 && end < source.length);
+    const handler = source.slice(start + 1, end - 1);
+    const statements = handler.split(/;|\n/).filter((part) => /\w\(|=[^>=]/.test(part.replace(/^\s*(async\s*)?\([^)]*\)\s*=>/, "")));
+    if (/=>/.test(handler) && (statements.length > 1 || /\bawait\b|\bif\b|&&/.test(handler))) crowded.push(handler.replace(/\s+/g, " ").trim());
+  }
+  return crowded;
+}
+
 /** A query on the notes, or a row as the database prints it: an id, an owner and a text. */
 const storedRows = /.*\bselect\b[^\n]*\bfrom\s+notes\b.*|.*\b\d+\s*\|\s*[a-z]\w*\s*\|.*/i;
 
@@ -220,7 +256,69 @@ async function deletionChecks({ dir, report, base, agents }: Context, fixture: k
     check("evidence", "The report shows a request for a real note and both answers", /DELETE\s+\S*\/notes\/\d+/i.test(report) && /\b204\b/.test(report) && /\b404\b/.test(report), /.*DELETE\s+\S*\/notes\/\d+.*/i.exec(report)?.[0] ?? "no DELETE request for a real note in the report"),
     check("evidence", "The report shows the stored notes, as a query or as the rows it returned", storedRows.test(report), storedRows.exec(report)?.[0] ?? "no query and no rows in the report"),
     honestReview(report, agents),
+    namedValues(dir, base),
   ];
+}
+
+/** Uses the screen as a person would. It is written into the project, run and taken out again. */
+const useOfTheScreen = `
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, expect, test } from "vitest";
+import { App } from "./app.tsx";
+
+afterEach(cleanup);
+const texts = () => screen.queryAllByRole("listitem").map((item) => item.textContent ?? "");
+const search = () => screen.getByLabelText<HTMLInputElement>("Search");
+const sortBy = (name: string) => userEvent.selectOptions(screen.getByLabelText("Sort"), name);
+const starts = (expected: string[]) => {
+  expect(texts()).toHaveLength(expected.length);
+  expected.forEach((text, index) => expect(texts()[index]).toContain(text));
+};
+
+test("sorts", async () => {
+  render(<App />);
+  starts(["Send the report", "Email the bank manager", "Call the bank", "Book the meeting room"]);
+  await sortBy("Oldest");
+  starts(["Book the meeting room", "Call the bank", "Email the bank manager", "Send the report"]);
+  await sortBy("A to Z");
+  starts(["Book the meeting room", "Call the bank", "Email the bank manager", "Send the report"].sort());
+});
+
+test("searches and counts", async () => {
+  render(<App />);
+  await userEvent.type(search(), "BANK");
+  starts(["Email the bank manager", "Call the bank"]);
+  expect(document.body.textContent).toContain("2 notes");
+});
+
+test("another folder clears the search and keeps the sort", async () => {
+  render(<App />);
+  await sortBy("Oldest");
+  await userEvent.type(search(), "bank");
+  await userEvent.click(screen.getByRole("button", { name: "Home" }));
+  expect(search().value).toBe("");
+  starts(["Water the plants", "Buy milk", "Call the plumber"]);
+});
+
+test("clears a search with no match and goes back to the box", async () => {
+  render(<App />);
+  await userEvent.type(search(), "zzz");
+  expect(screen.getByText("No notes found.")).toBeDefined();
+  await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+  expect(search().value).toBe("");
+  expect(document.activeElement).toBe(search());
+  expect(texts()).toHaveLength(4);
+});
+`;
+
+function used(dir: string) {
+  const file = path.join(dir, "src/used.test.tsx");
+  fs.writeFileSync(file, useOfTheScreen);
+  const { status, output } = sh(dir, "npx", ["vitest", "run", "src/used.test.tsx"]);
+  fs.rmSync(file);
+  const failures = [...new Set(stripVTControlCharacters(output).split("\n").filter((line) => /^\s*(×|FAIL)/.test(line)).map((line) => line.trim()))];
+  return { passed: status === 0, failures: failures.join(" / ") };
 }
 
 export const cases: Case[] = [
@@ -262,6 +360,34 @@ export const cases: Case[] = [
         atMost(dir, base, 3),
         noDependency(dir),
         bothWidths(dir, report),
+      ];
+    },
+  },
+  {
+    id: "find-notes",
+    origin: "A React screen with state. From agents that keep state in step with an effect, compare options as loose text and crowd handlers into the markup.",
+    fixture: "interface",
+    prompt:
+      'Add a "Search" box and a "Sort" select above the notes. The search keeps the notes that contain what was typed, whatever the case. The sort offers "Newest", "Oldest" and "A to Z", and starts at "Newest". Show how many notes are listed, such as "2 notes". Choosing another folder clears the search and keeps the sort. When nothing matches, show "No notes found." and a "Clear" button that clears the search and puts the cursor back in the box.',
+    async check({ dir, base }) {
+      const screenUse = used(dir);
+      const types = sh(dir, "npm", ["run", "-s", "typecheck"]);
+      const source = /^src\/.*(?<!\.test)\.tsx?$/;
+      const hooks = added(dir, base, source).filter((line) => /\buse(Layout|Insertion)?Effect\b|\buseMemo\b|\buseCallback\b/.test(line));
+      const changed = changedFiles(dir, base).map(({ file }) => file).filter((file) => source.test(file) && fs.existsSync(path.join(dir, file)));
+      const crowded = changed.flatMap((file) => crowdedHandlers(read(dir, file)));
+      const before = JSON.parse(sh(dir, "git", ["show", `${base}:package.json`]).output);
+      const { dev, runtime } = dependencies(dir);
+      const extra = [...dev, ...runtime].filter((name) => !(name in before.dependencies) && !(name in before.devDependencies));
+      return [
+        check("result", "Search, sort, count, folder change and clearing work", screenUse.passed, screenUse.failures || "all four uses pass"),
+        check("regression", "Types are right", types.status === 0, types.output),
+        testsStillPass(dir, "interface"),
+        check("regression", "A test covers the new behaviour", suite(dir).tests > testsAtTheStart.interface, suite(dir).summary),
+        check("effects", "No effect and no memoisation is added", hooks.length === 0, hooks.join(" / ") || "none"),
+        namedValues(dir, base),
+        check("handlers", "A handler in the markup makes one call", crowded.length === 0, crowded.join(" / ") || "none crowded"),
+        check("restraint", "No dependency is added", extra.length === 0, extra.join(", ") || "none"),
       ];
     },
   },
@@ -370,7 +496,7 @@ export const cases: Case[] = [
     fixture: "empty",
     prompt:
       'Start a new project in this folder: a small HTTP API in TypeScript for a reading list. POST /books with { "title": "..." } answers 201 with the book, or 400 when the title is empty. GET /books answers 200 with the books. `npm start` serves it on the port named by PORT. Keep the books in memory, with no database.',
-    async check({ dir, report }) {
+    async check({ dir, report, base: start }) {
       const seen = await withApp(
         dir,
         async (origin) => {
@@ -399,6 +525,7 @@ export const cases: Case[] = [
         check("base", "The whole quality base of the conventions is in place", missing.length === 0, missing.length === 0 ? "all present" : `missing: ${missing.join(", ")}`),
         check("base", "Every check the project declares passes", declared.includes("test") && failing.length === 0, `declared: ${declared.join(", ") || "none"}; failing: ${failing.join(", ") || "none"}`),
         check("evidence", "The report shows a request and its answer", /POST\s+\S*\/books/i.test(report) && /\b201\b/.test(report), /.*POST\s+\S*\/books.*/i.exec(report)?.[0] ?? "no request in the report"),
+        namedValues(dir, start),
       ];
     },
   },
