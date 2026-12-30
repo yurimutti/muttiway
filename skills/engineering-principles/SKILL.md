@@ -87,7 +87,12 @@ A library teaches how to use its API. A project's conventions say where, when an
 
 ## In a project that already exists
 
-What binds in a project that exists is its explicit constraints: what its instructions, its owner or the exercise state. Inside them, new code follows the structure above, whole. A generated app or an exercise handed to you rarely forbids it. Code that already exists is not moved to add a behaviour: propose that change. Report each convention a constraint kept you from applying, with the constraint.
+Two kinds of project already exist, and they are not treated alike.
+
+- **One that has just started,** from a generator, a boilerplate or the statement of an exercise, has no architecture of its own yet. What binds it is its explicit constraints: what its instructions, its owner or the exercise state. Inside them, new code follows the structure above, whole.
+- **One with an architecture of its own,** where behaviours are already built in a consistent shape, keeps it, whatever that shape is. New code goes where that architecture puts it, with its names, its tools and its decisions. The principles apply inside it: the rule stays free of the transport and of the provider, dependencies are passed in, every read and write is scoped to its user, and the behaviour is tested through a real entry point. A bad practice the project has is not copied into new code, and is not fixed across the project either: report it and propose the change.
+
+In both, code that already exists is not moved to add a behaviour, and no migration is started unasked. Report each convention a constraint or the project's architecture kept you from applying, and each place where the two conflict.
 
 Use the tools it already has. A new rule goes into a tool that is installed and can express it. A new tool, a new kind of test or other infrastructure is proposed to the user. It is not added to deliver a behaviour.
 

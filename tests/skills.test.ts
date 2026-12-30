@@ -78,7 +78,7 @@ test("no skill depends on this repository, a generator or a starter", () => {
 });
 
 test("a workflow names no technology, so it never chooses a stack", () => {
-  const workflows = ["mode", "create-project", "add-feature", "code-review"];
+  const workflows = ["engineer", "create-project", "add-feature", "code-review"];
   const technology =
     /\b(typescript|javascript|python|node|react|next(\.js)?|vite|vitest|tanstack|fastify|trpc|zod|drizzle|postgres|inversify(js)?|pnpm|npm|turborepo|lingui|tailwind|shadcn|playwright|oxlint|docker|github)\b/i;
   for (const skill of workflows) {

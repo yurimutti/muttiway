@@ -100,4 +100,4 @@ Use official skills and version-matched documentation for how a framework or a l
 
 In another stack, every convention above still holds, and the framework decides the mechanics.
 
-In a project that exists, its explicit constraints win. Inside them, new code follows these conventions. Code that is already there is not moved to add a behaviour: propose that change, and report each convention a constraint kept you from applying.
+In a project that exists, its explicit constraints win, and so does an architecture it already has: where behaviours are built in a consistent shape of its own, new code goes where that shape puts it, keeps these principles inside it and copies no bad practice it carries. In a project that has just started, new code follows these conventions whole. Code that is already there is not moved to add a behaviour: propose that change, and report each convention you could not apply, with what kept you from it.

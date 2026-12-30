@@ -32,11 +32,11 @@ Then open a new session and ask for what you want:
 
 > Add password reset to this API.
 
-The tool loads the skill whose description fits. To have the whole task coordinated, from the request to checks and review, start with the entry point:
+The tool loads the skill whose description fits. To have the whole task carried the way an engineer would, from understanding it to checks, evidence and review, start with the entry point:
 
-> /muttiway:mode add password reset to this API.
+> /muttiway:engineer add password reset to this API.
 
-That is the name in Claude Code. In Codex it is `$muttiway:mode`, and installed with `npx skills` it is `/mode`. Without installing, tell the agent to read `AGENTS.md` in this folder.
+That is the name in Claude Code. In Codex it is `$muttiway:engineer`, and installed with `npx skills` it is `/engineer`. Without installing, tell the agent to read `AGENTS.md` in this folder.
 
 ### Update
 
@@ -50,7 +50,7 @@ That is the name in Claude Code. In Codex it is `$muttiway:mode`, and installed 
 
 | Kind | Skill | Answers |
 | --- | --- | --- |
-| Workflows: how to carry a task | `mode` | The entry point. Which skills does this task need, who does the work and what proves it? |
+| Workflows: how to carry a task | `engineer` | The entry point. How much process does this task deserve, which skills does it need and what evidence proves it? |
 | | `create-project` | How to start a project with the framework's official generator and the conventions. |
 | | `add-feature` | How to add a behaviour as a vertical slice, inside the project's own structure. |
 | | `code-review` | Does a change keep the conventions? Read-only, with findings by severity. |
@@ -80,13 +80,17 @@ For how a framework or a library works, each skill names the official skill or t
 ## Change it
 
 ```sh
-node --test
+node --test "tests/*.test.ts"
 ```
 
-It needs Node 24, and `npx` for the second test.
+It needs Node 24, and `npx` for the tests that run the tools.
 
 - `tests/skills.test.ts` checks the front matter, that a skill links only inside its own folder, that every file a skill ships is reachable from its `SKILL.md`, that no skill depends on this repository, and that no workflow names a technology.
 - `tests/import-rules.test.ts` runs the import rules against a small tree: every import the conventions allow passes, and each forbidden one is reported under its own rule.
+- `tests/quality-assets.test.ts` runs the lint, compiler and import assets against code they must accept and code they must refuse.
+- `tests/evals.test.ts` grades the reference solution of each eval case, and a broken one.
+
+Those tests prove the skills are well formed. [`evals/`](evals/README.md) proves what they change: it runs an agent on the same task without the skills, with the previous version and with the new one, and compares the result, the conventions kept, the regressions, the size of the change, the delegation and the cost.
 
 Add a rule only after the same problem has happened twice.
 

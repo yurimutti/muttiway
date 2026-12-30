@@ -1,0 +1,36 @@
+diff --git a/src/libs/http.ts b/src/libs/http.ts
+index d6ad778..e2a263d 100644
+--- a/src/libs/http.ts
++++ b/src/libs/http.ts
+@@ -22,7 +22,12 @@ export function sendHtml(response: ServerResponse, status: number, html: string)
+ 
+ export function userOf(request: IncomingMessage): string | null {
+   const match = /(?:^|;\s*)user=([^;]+)/.exec(request.headers.cookie ?? "");
+-  return match?.[1] ? decodeURIComponent(match[1]) : null;
++  if (!match?.[1]) return null;
++  try {
++    return decodeURIComponent(match[1]);
++  } catch {
++    return null;
++  }
+ }
+ 
+ export function escapeHtml(text: string): string {
+diff --git a/tests/app.test.ts b/tests/app.test.ts
+index 59f9758..74c1a0b 100644
+--- a/tests/app.test.ts
++++ b/tests/app.test.ts
+@@ -46,6 +46,13 @@ test("a request with no person is refused", async () => {
+   assert.equal((await fetch(origin + "/notes")).status, 401);
+ });
+ 
++test("a cookie that cannot be decoded is refused and the app keeps answering", async () => {
++  const refused = await fetch(origin + "/notes", { headers: { cookie: "user=%" } });
++
++  assert.equal(refused.status, 401);
++  assert.equal((await as("ana", "/notes")).status, 200);
++});
++
+ test("the page shows the person's notes and the form to add one", async () => {
+   await create("caio", "<b>water the plants</b>");
+ 
