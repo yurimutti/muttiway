@@ -18,6 +18,7 @@ description: Where code belongs in a frontend and what may depend on what, in an
 - The type the server exports is the API contract. Do not validate a response a second time. Where a shape must be declared again, tie the copy to the contract's type, so a drift fails the type check.
 - Import a third-party client library through one facade file, so a version bump or a swap touches one file. A facade holds no business logic. The framework itself gets no facade: a domain's interface and hooks use its native components, links and navigation directly. What stays free of the framework is the business logic, not the interface.
 - Each kind of state has one owner, and owners do not overlap: data from the API in the server-state cache, selection and filters in the URL, client-only state that several components of a screen share in a store, and what dies with a component inside it. Derive a value instead of keeping a second copy: nothing is copied from the server-state cache into a store, and no effect keeps two copies in step.
+- Code that runs after rendering to keep something in step, and memoisation, are never the first form reached for, and neither is forbidden. Look first for the form that needs none: a value computed while rendering, the handler of the event that causes the work, or a mechanism the platform or the framework already has. The simplest form that keeps the required behaviour wins. The reference for the library in use names the forms and the official guidance that tells them apart.
 - Keep interface, state and business logic apart. A rule is a plain function that imports no interface library, and a component calls it. Where a frontend owns business logic and persistence, with no backend behind it, that logic keeps the principles: dependencies passed explicitly and effects at the edges. The use case shape of a backend is not required of a frontend.
 - Data keeps the domain's name. Screens, routes and folders are named after the user's job. One file per domain maps one vocabulary to the other. A file inside a domain is named as the engineering principles say: for its context and its responsibility.
 - Shared presentational components live in the shared UI library. It owns the design tokens and depends on no business domain, data or route. A screen styles with those tokens only. A one-off value in a screen means a token is missing.
@@ -33,6 +34,8 @@ description: Where code belongs in a frontend and what may depend on what, in an
 Use official skills and version-matched documentation for how a framework or a library works. Apply these conventions when deciding where code belongs and how the parts interact. When the two disagree about where code goes, the convention wins. When they disagree about how to call an API, the library wins.
 
 ## References
+
+Read the reference for the library in use before writing or reviewing interface code, however small the change. It holds what this file leaves out.
 
 - [React](references/react.md): where each convention lives in a React app.
 - [TanStack Start](references/tanstack-start.md): what the framework adds.
