@@ -97,7 +97,8 @@ async function run(options: Record<string, string | undefined>) {
   // The agent must not learn from its path that it is being measured.
   const dir = path.join(options["out"], "work", randomBytes(4).toString("hex"), task.fixture === "empty" ? "reading-list" : "notes");
   if (task.fixture === "empty") fs.mkdirSync(dir, { recursive: true });
-  else fs.cpSync(path.join(import.meta.dirname, "fixtures", task.fixture), dir, { recursive: true });
+  else fs.cpSync(path.join(import.meta.dirname, "fixtures", task.fixture), dir, { recursive: true, filter: (file) => path.basename(file) !== "node_modules" });
+  if (task.fixture === "interface") sh(dir, "npm", ["install", "--no-audit", "--no-fund"]);
   if (options["skills"]) sh(dir, "npx", ["--yes", "skills", "add", path.resolve(options["skills"]), "--skill", "*", "-a", harness.installAs, "-y"]);
   sh(dir, "git", ["init", "-q"]);
   sh(dir, "git", ["add", "-A"]);
