@@ -27,6 +27,9 @@ Read the root `AGENTS.md` and the nearest one, when they exist, and the live cod
    - a value converted in one place, validated where it crosses an untrusted edge
    - thin composition, dependencies pointing one way, and the framework's own mechanism used instead of a local one
    - an effect or a manual synchronisation that a value computed while rendering, the handler of the event that causes it, or a mechanism the platform already has would replace with the same behaviour, and a memoisation with no measured cost and no consumer that needs the stable identity. One that stays shows what it synchronises with or what it saves. One swapped for another kind, or moved into a helper, to pass a check is the same finding. The finding names the simpler form and the behaviour it must keep, such as focus or what the user typed
+   - a magic text or number: a status, a kind or an option written as text where it is produced or compared, a set of values with no single constant that holds them all, or a limit, a duration or a separator with no name. What a protocol, the platform or a library defines is not one
+   - a type written by hand that the project, a schema or a library already gives, or that follows from one. Not the dependencies a use case declares, nor two shapes with different owners
+   - a handler in the markup that does more than one call, or an object built there that converts a domain's values
    - tests whose expected result could disagree with the implementation
 6. Report only what someone can act on. Leave out style preferences, general clean-code advice, speculative abstractions and redesigns nobody asked for.
 

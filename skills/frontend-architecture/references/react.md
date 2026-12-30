@@ -19,7 +19,14 @@ Where the [frontend conventions](../SKILL.md) live in a React app. Paths are ins
 
 - Two things never enter a store: data a query already owns, and a result another owner produced. Either would make one fact answerable from two places.
 - A query that several parts of a screen read is subscribed to by each consumer, with the `select` that names what it draws. Never once at the top and passed down.
-- An event handler stays inline only while it does one thing. When it reads a second value, awaits or branches, it becomes a named `handleXxx` function.
+- An event handler stays inline only while it makes one call: `onClick={() => retry()}`. With a second statement, a condition or an `await`, it becomes a named `handleXxx` function in the component, and the markup passes its name.
+- A closed set of values is an `as const` object in capitals, never an `enum`, and its type is derived from it. The state, the comparison and the options drawn on the screen all read it:
+
+  ```ts
+  export const TASK_FILTER = { ALL: "all", OPEN: "open", DONE: "done" } as const;
+  export type TaskFilter = (typeof TASK_FILTER)[keyof typeof TASK_FILTER];
+  ```
+
 - Optional content is `condition && <Component />`. Exclusive branches are two explicit conditions, `{ok && <A />}` beside `{!ok && <B />}`. No nested ternary in JSX. A conditional that produces a value is a named function with early returns.
 - `useEffect`, `useMemo` and `useCallback` are never the first form reached for, and none of them is forbidden. Before an effect, look for the form that needs none: a value computed while rendering, the handler of the event that causes the work, a `key`, a controlled value whose state is adjusted while rendering, or an API the platform, React or the framework already has. Before memoising, there is a measured cost or a consumer that needs the stable identity. The simplest form that keeps the required behaviour wins, and a hook of these three that stays says what it synchronises with or what it saves. The guard is on the effect, not on a hook's name: an effect is not swapped for another kind of effect, nor moved into a custom hook, to get past it. The sources under Official guidance say how to tell. This file does not repeat them.
 - Tailwind: token utilities only. No arbitrary value, no `dark:` in a screen, and no class built by concatenation, because Tailwind reads the source as text.

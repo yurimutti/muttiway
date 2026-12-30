@@ -11,7 +11,7 @@ They hold in any language and framework.
 2. **Keep decisions pure and effects at the edges.** Business rules do not know HTTP, the framework or the provider.
 3. **Pass dependencies explicitly.** Code receives what it needs as arguments. One place wires it.
 4. **Give each module a small public surface.** Others use that and nothing deeper.
-5. **Give every fact one owner.** This covers types, state, configuration and documentation.
+5. **Give every fact one owner.** This covers types, state, configuration, documentation and the values the code compares: no magic text or number. A closed set of values, such as the statuses of a result or the options of a choice, is one constant that holds every option, and its type is derived from it. A limit, a duration or a separator is a named constant, even when it is used once. Before declaring a type, look for the one that exists, in the project, in the schema or in the library, and use it or derive from it. A new type is for a shape nothing else owns.
 6. **Validate where data is not trusted,** then rely on types.
 7. **Return expected failures. Throw surprises.** The caller must see every outcome it has to handle.
 8. **Start simple.** Use what the platform and the installed libraries already offer, and earn every abstraction with a real need. A project is born ready to grow, not oversized: add a capability when its need is real.
