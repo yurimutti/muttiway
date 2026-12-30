@@ -1,0 +1,39 @@
+diff --git a/src/notes/list-notes/notes-page.ts b/src/notes/list-notes/notes-page.ts
+index fd223c4..ca60faf 100644
+--- a/src/notes/list-notes/notes-page.ts
++++ b/src/notes/list-notes/notes-page.ts
+@@ -3,6 +3,7 @@ import type { Note } from "../note.ts";
+ 
+ export function notesPage(owner: string, notes: Note[]): string {
+   const items = notes.map((note) => `<li>${escapeHtml(note.text)}</li>`).join("");
++  const list = notes.length === 0 ? "<p>No notes yet.</p>" : `<ul>${items}</ul>`;
+ 
+   return `<!doctype html>
+ <html lang="en">
+@@ -25,7 +26,7 @@ export function notesPage(owner: string, notes: Note[]): string {
+       <input id="text" name="text" required />
+       <button type="submit">Add</button>
+     </form>
+-    <ul>${items}</ul>
++    ${list}
+     <script>
+       document.getElementById("create-note").addEventListener("submit", async (event) => {
+         event.preventDefault();
+diff --git a/tests/app.test.ts b/tests/app.test.ts
+index 59f9758..f8cd853 100644
+--- a/tests/app.test.ts
++++ b/tests/app.test.ts
+@@ -42,6 +42,13 @@ test("a note with no text is refused", async () => {
+   assert.deepEqual(await refused.json(), { error: "empty-text" });
+ });
+ 
++test("a person with no notes reads that there are none", async () => {
++  assert.match(await (await as("gil", "/")).text(), /<p>No notes yet\.<\/p>/);
++
++  await create("gil", "first");
++  assert.doesNotMatch(await (await as("gil", "/")).text(), /No notes yet/);
++});
++
+ test("a request with no person is refused", async () => {
+   assert.equal((await fetch(origin + "/notes")).status, 401);
+ });

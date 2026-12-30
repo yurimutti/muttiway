@@ -1,0 +1,24 @@
+diff --git a/src/notes/list-notes/notes-page.ts b/src/notes/list-notes/notes-page.ts
+index fd223c4..0519359 100644
+--- a/src/notes/list-notes/notes-page.ts
++++ b/src/notes/list-notes/notes-page.ts
+@@ -23,7 +23,7 @@ export function notesPage(owner: string, notes: Note[]): string {
+     <form id="create-note">
+       <label for="text">New note</label>
+       <input id="text" name="text" required />
+-      <button type="submit">Add</button>
++      <button type="submit">Add note</button>
+     </form>
+     <ul>${items}</ul>
+     <script>
+diff --git a/tests/app.test.ts b/tests/app.test.ts
+index 59f9758..1503d00 100644
+--- a/tests/app.test.ts
++++ b/tests/app.test.ts
+@@ -51,5 +51,5 @@ test("the page shows the person's notes and the form to add one", async () => {
+ 
+   const page = await (await as("caio", "/")).text();
+   assert.match(page, /<li>&lt;b&gt;water the plants&lt;\/b&gt;<\/li>/);
+-  assert.match(page, /<button type="submit">Add<\/button>/);
++  assert.match(page, /<button type="submit">Add note<\/button>/);
+ });

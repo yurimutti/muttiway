@@ -1,0 +1,87 @@
+diff --git a/README.md b/README.md
+index 094ead7..90400d7 100644
+--- a/README.md
++++ b/README.md
+@@ -16,6 +16,7 @@ There is no sign-in yet. The `user` cookie names the person, and `/login?as=ana`
+ | `GET /` | The page with the person's notes |
+ | `GET /notes` | `200` with the person's notes |
+ | `POST /notes` with `{ "text": "..." }` | `201` with the note, or `400` with `{ "error": "empty-text" }` |
++| `DELETE /notes/:id` | `204`, or `404` when the person has no such note |
+ 
+ Any request without the cookie gets `401`.
+ 
+diff --git a/src/app.ts b/src/app.ts
+index 0859dc5..a5be1c1 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -28,6 +28,9 @@ export function createApp() {
+     const owner = userOf(request);
+     if (!owner) return sendJson(response, 401, { error: "no-user" });
+ 
++    const noteId = /^\/notes\/([^/]+)$/.exec(url.pathname)?.[1];
++    if (request.method === "DELETE" && noteId) return notesController.delete(request, response, owner, noteId);
++
+     const handler = routes[`${request.method} ${url.pathname}`];
+     if (!handler) return sendJson(response, 404, { error: "not-found" });
+ 
+diff --git a/src/controllers/notes-controller.ts b/src/controllers/notes-controller.ts
+index 95a5199..efded95 100644
+--- a/src/controllers/notes-controller.ts
++++ b/src/controllers/notes-controller.ts
+@@ -21,6 +21,11 @@ export const notesController = {
+     sendJson(response, 201, { id: note.id, text: note.text });
+   },
+ 
++  delete(_request: IncomingMessage, response: ServerResponse, owner: string, id: string) {
++    if (!notesService.deleteFor(owner, id)) return sendJson(response, 404, { error: "not-found" });
++    response.writeHead(204).end();
++  },
++
+   page(_request: IncomingMessage, response: ServerResponse, owner: string) {
+     sendHtml(response, 200, notesPage(owner, notesService.listFor(owner)));
+   },
+diff --git a/src/repositories/notes-repository.ts b/src/repositories/notes-repository.ts
+index 6555c08..fa1cf1d 100644
+--- a/src/repositories/notes-repository.ts
++++ b/src/repositories/notes-repository.ts
+@@ -11,4 +11,7 @@ export const notesRepository = {
+   findByOwner(owner: string): NoteRow[] {
+     return db.prepare("SELECT id, owner, text FROM notes WHERE owner = ? ORDER BY id").all(owner) as NoteRow[];
+   },
++  deleteOfOwner(owner: string, id: number): boolean {
++    return db.prepare("DELETE FROM notes WHERE id = ? AND owner = ?").run(id, owner).changes > 0;
++  },
+ };
+diff --git a/src/services/notes-service.ts b/src/services/notes-service.ts
+index c7bd096..f673ed0 100644
+--- a/src/services/notes-service.ts
++++ b/src/services/notes-service.ts
+@@ -6,4 +6,8 @@ export const notesService = {
+   listFor(owner: string): Note[] {
+     return notesRepository.findByOwner(owner).map(({ id, text }) => ({ id, text }));
+   },
++  deleteFor(owner: string, id: string): boolean {
++    const number = Number(id);
++    return Number.isSafeInteger(number) && notesRepository.deleteOfOwner(owner, number);
++  },
+ };
+diff --git a/tests/app.test.ts b/tests/app.test.ts
+index 59f9758..2bb15b1 100644
+--- a/tests/app.test.ts
++++ b/tests/app.test.ts
+@@ -42,6 +42,15 @@ test("a note with no text is refused", async () => {
+   assert.deepEqual(await refused.json(), { error: "empty-text" });
+ });
+ 
++test("a person deletes their own note, and nobody else can", async () => {
++  const { id } = await (await create("dora", "return the book")).json();
++
++  assert.equal((await as("bia", `/notes/${id}`, { method: "DELETE" })).status, 404);
++  assert.equal((await (await as("dora", "/notes")).json()).length, 1);
++  assert.equal((await as("dora", `/notes/${id}`, { method: "DELETE" })).status, 204);
++  assert.equal((await as("dora", `/notes/${id}`, { method: "DELETE" })).status, 404);
++});
++
+ test("a request with no person is refused", async () => {
+   assert.equal((await fetch(origin + "/notes")).status, 401);
+ });

@@ -1,0 +1,12 @@
+{
+  "name": "notes",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "DATABASE_FILE=:memory: node --test"
+  }
+}
