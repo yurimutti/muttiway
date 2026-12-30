@@ -1,0 +1,29 @@
+# pre-commit is fast and sees only what is staged. pre-push is the cheapest
+# gate that catches a broken build. The full suite belongs to CI.
+# The runner is npm's. With another package manager, replace `npx` and `npm run`.
+
+output:
+  - execution
+  - failure
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: format
+      glob: "*.{ts,tsx,js,mjs,cjs,json,css}"
+      run: npx oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+
+    - name: lint
+      glob: "*.{ts,tsx}"
+      run: npx oxlint {staged_files}
+
+pre-push:
+  jobs:
+    - name: typecheck
+      run: npm run typecheck
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: npx commitlint --edit {1}

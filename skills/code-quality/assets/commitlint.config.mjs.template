@@ -1,7 +1,10 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 
+// A single app has no workspace folders, and then only the fixed scopes remain.
 function foldersOf(path) {
-  return readdirSync(new URL(path, import.meta.url), { withFileTypes: true })
+  const folder = new URL(path, import.meta.url);
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
 }
