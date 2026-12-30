@@ -77,11 +77,6 @@ A library teaches how to use its API. These skills say where, when and under whi
 
 For how a framework or a library works, each skill names the official skill or the version-matched documentation and restates nothing.
 
-## Not here
-
-- Project generation. The skills use each framework's official generator. A generator of our own is paused in the `scaffolding` branch.
-- Sign-in, billing, background jobs and file uploads. A project adds each one from the library's official guidance, in the place the architecture skills give it.
-
 ## Change it
 
 ```sh
